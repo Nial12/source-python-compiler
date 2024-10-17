@@ -1,3 +1,4 @@
+//! @file token.hpp
 #pragma once
 
 typedef enum {
@@ -18,6 +19,7 @@ typedef enum {
   NONE,
   OR,
   AND,
+  NOT,
   COMP,
   PLUS,
   MINUS,
@@ -28,5 +30,8 @@ typedef enum {
   LPAREN,
   RPAREN,
   COMMA,
-  IDENT
+  IDENT,
+  COLON,
+  MOD,
+  ERROR,
 } Token;
