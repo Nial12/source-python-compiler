@@ -7,35 +7,10 @@ void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
 
 Lexeme string_lit(int *i, std::string *buffer, std::string *source) {}
 
+Lexeme int_lit(int *i, std::string *buffer, std::string *source) {}
+
 Lexeme keyword(int *i, std::string *buffer, std::string *source) {
-  for (;;) {
-    switch ((*source)[*i]) {
-    case 'f':
-      if ((*source)[*i + 1] == 'o')
-        if ((*source)[*i + 2] == 'r')
-          if ((*source)[*i + 3]) {
-            buffer->insert(buffer->end(), (*source)[*i]);
-            buffer->insert(buffer->end(), (*source)[*i + 1]);
-            buffer->insert(buffer->end(), (*source)[*i + 2]);
-          }
-      break;
-    case 'i':
-      break;
-    case 'e':
-      break;
-    case 'T':
-      break;
-    case 'F':
-      break;
-    case 'w':
-      break;
-    case 'p':
-      break;
-    case 'r':
-      break;
-    case 'N':
-      break;
-    }
+  for (;; *i++) {
   }
 }
 std::vector<Lexeme> generate_lexemes(std::string source) {
@@ -51,6 +26,20 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     switch (source[i]) {
     case ',':
 
+      break;
+    case '0':
+
+      break;
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+      int_lit(&i, &buffer, &source);
       break;
 
     case 'f':
