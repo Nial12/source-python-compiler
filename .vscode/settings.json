@@ -1,4 +1,10 @@
 {
+<<<<<<< HEAD
+    "files.associations": {
+        "*.tcc": "cpp"
+    }
+}
+=======
   "files.associations": {
     "array": "cpp",
     "atomic": "cpp",
@@ -46,3 +52,4 @@
     "typeinfo": "cpp"
   }
 }
+>>>>>>> eliott

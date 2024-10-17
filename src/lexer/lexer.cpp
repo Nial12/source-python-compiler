@@ -8,7 +8,7 @@ void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
 
 Lexeme string_lit(int *i, std::string *buffer, std::string *source) {}
 
-void int_lit(int *i, std::string *buffer, std::string *source, std::vector<Lexeme> *out){
+void int_lit(int *i, std::string *buffer, std::string *source, std::vector<Lexeme> *out) {
   for(*i++;*i<source->length();*i++){
     char c = peek(*i,source);
     if(isalpha(c) || c=='_')
@@ -32,6 +32,10 @@ void push(char c, std::string* buffer){
   buffer->insert(buffer->end(),c);
 }
 
+Lexeme keyword(int *i, std::string *buffer, std::string *source) {
+  for (;; *i++) {
+  }
+}
 std::vector<Lexeme> generate_lexemes(std::string source) {
   int cur_indent = 0;
   int glob_indent = 0;
@@ -97,6 +101,18 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case '9':
       buffer.push_back(source[i]);
       int_lit(&i, &buffer, &source, &out);
+      break;
+
+    case 'f':
+    case 'i':
+    case 'e':
+    case 'T':
+    case 'F':
+    case 'w':
+    case 'p':
+    case 'r':
+    case 'N':
+      keyword(&i, &buffer, &source);
       break;
     }
   }
