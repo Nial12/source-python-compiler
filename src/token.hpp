@@ -3,7 +3,7 @@
 typedef enum {
   INT,
   STR,
-  NEWWLINE,
+  NEWLINE,
   BEGIN,
   END,
   DEF,
