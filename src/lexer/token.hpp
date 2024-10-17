@@ -19,6 +19,7 @@ typedef enum {
   NONE,
   OR,
   AND,
+  NOT,
   COMP,
   PLUS,
   MINUS,
@@ -30,5 +31,7 @@ typedef enum {
   RPAREN,
   COMMA,
   IDENT,
+  COLON,
+  MOD,
   ERROR,
 } Token;
