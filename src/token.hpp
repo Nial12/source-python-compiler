@@ -17,5 +17,16 @@ typedef enum {
   RETURN,
   NONE,
   OR,
-  AND
+  AND,
+  COMP,
+  PLUS,
+  MINUS,
+  STAR,
+  DIV,
+  LBRACK,
+  RBRACK,
+  LPAREN,
+  RPAREN,
+  COMMA,
+  IDENT
 } Token;
