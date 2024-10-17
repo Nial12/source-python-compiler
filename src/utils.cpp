@@ -2,6 +2,4 @@
 
 #include <cctype>
 
-int is_idchar(char c){
-  return isalnum(c) or c=='_';
-}
+int is_idchar(char c) { return isalnum(c) or c == '_'; }
