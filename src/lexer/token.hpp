@@ -28,5 +28,6 @@ typedef enum {
   LPAREN,
   RPAREN,
   COMMA,
-  IDENT
+  IDENT,
+  ERROR,
 } Token;
