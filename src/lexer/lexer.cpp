@@ -7,6 +7,10 @@ void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
 
 Lexeme string_lit(int *i, std::string *buffer, std::string *source) {}
 
+Lexeme int_lit(int *i, std::string *buffer, std::string *source){
+
+}
+
 std::vector<Lexeme> generate_lexemes(std::string source) {
   int cur_indent = 0;
   int glob_indent = 0;
@@ -20,6 +24,20 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     switch (source[i]) {
     case ',':
 
+      break;
+    case '0':
+
+      break;
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+      int_lit(&i, &buffer, &source);
       break;
     }
   }
