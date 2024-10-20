@@ -1,11 +1,12 @@
 #include "lexer/lexer.hpp"
 #include <cstdio>
 #include <fstream>
+#include <print>
 #include <sstream>
 #include <string>
 #include <vector>
 
-void print_help() { printf("uwu"); }
+void print_help() { printf("uwu\n"); }
 
 int main(int argc, char **argv) {
   std::vector<std::string> arguments(argv + 1, argv + argc);
@@ -17,7 +18,7 @@ int main(int argc, char **argv) {
     }
 
     if (arguments.size() == 1) {
-      std::ifstream t("file.txt");
+      std::ifstream t(arguments[0]);
       std::stringstream buffer;
       buffer << t.rdbuf();
       source = buffer.str();
@@ -32,5 +33,8 @@ int main(int argc, char **argv) {
     return 1;
   }
 
-  generate_lexemes(source);
+  std::vector<Lexeme> lexemes = generate_lexemes(source);
+  for (Lexeme l : lexemes) {
+    std::print("({},{})\n", TOKEN_TXT[l.first], l.second);
+  }
 }
