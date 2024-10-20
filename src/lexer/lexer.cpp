@@ -14,7 +14,7 @@ void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
 Lexeme string_lit(int *i, std::string *buffer, std::string *source,
                   std::vector<Lexeme> *out) {
   (*i)++;
-  for (;;) {
+  for (;; (*i)++) {
     if (*i >= source->length()) {
       // error : non terminated string (aled)
       return std::pair(ERROR, "unterminated string");
