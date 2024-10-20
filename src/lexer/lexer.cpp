@@ -145,9 +145,11 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       break;
     }
     case '/': {
-      if (peek(i + 1, &source) == '/')
+      if (peek(i + 1, &source) == '/') {
         empty_and_push(&buffer, DIV, &out);
-      out.emplace_back(ERROR, "character '/' can only be part of \"//\"");
+        i++;
+      } else
+        out.emplace_back(ERROR, "character '/' can only be part of \"//\"");
       break;
     }
     // int literals
