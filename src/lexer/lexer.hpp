@@ -1,6 +1,7 @@
 //! @file lexer.hpp
 #pragma once
 
+#include <format>
 #include <string>
 #include <utility>
 #include <vector>
