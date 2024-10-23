@@ -185,6 +185,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case 'n':
     case 'o': {
       empty_and_push(&buffer, keyword(&i, &buffer, &source), &out);
+      i--;
       break;
     }
     default: { // The default case is for IDENTIFIER, otherwise there would be a
@@ -193,6 +194,8 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         for (; is_idchar((source)[i]); i++) {
           buffer.push_back((source)[i]);
         }
+        empty_and_push(&buffer, IDENT, &out);
+        i--;
       } else {
         buffer = "Unexpected character";
         empty_and_push(&buffer, ERROR, &out);
