@@ -46,7 +46,7 @@ clean:
 	rm -f main test
 
 run: all
-	./main
+	sh -c "./main $(args)"
 
 test_run: test
-	valgrind ./test
+	sh-c "valgrind ./test $(args)"
