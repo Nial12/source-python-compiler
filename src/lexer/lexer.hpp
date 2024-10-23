@@ -17,4 +17,5 @@ Token keyword(int *i, std::string *buffer, std::string *source);
 //! generates a vector of lexemes corresponding to the source code provided
 std::vector<Lexeme> generate_lexemes(std::string source);
 
+//! the lexeme `(tok,*buffer)` is pushed into `out` and `buffer` is emptied
 void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out);
