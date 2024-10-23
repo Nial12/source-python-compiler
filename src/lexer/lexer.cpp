@@ -159,6 +159,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         i++;
       } else
         out.emplace_back(ERROR, "character '/' can only be part of \"//\"");
+        empty_and_push(&buffer, DIV, &out);
       break;
     }
     // int literals
@@ -250,7 +251,6 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       } else {
         buffer = "Unexpected character";
         empty_and_push(&buffer, ERROR, &out);
-        i++;
       }
       break;
     }
