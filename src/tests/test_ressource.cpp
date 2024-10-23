@@ -14,9 +14,10 @@ bool lexeme_compare(Lexeme lexeme_test, Lexeme lexeme_file,
 bool lexeme_vec_compare(std::vector<Lexeme> v_test, std::vector<Lexeme> v_file,
                         std::vector<std::pair<Lexeme, Lexeme>> v_error) {
   bool passed = true;
-  for (int k; k < v_test.size(); k++) {
+  for (size_t k; k < v_test.size(); k++) {
     if (!lexeme_compare(v_test[k], v_file[k], v_error)) {
       passed = false;
     }
   }
+  return passed;
 }
