@@ -57,16 +57,20 @@ char not_peek(size_t i, std::string *source) {
 void int_lit(size_t *i, std::string *buffer, std::string *source,
              std::vector<Lexeme> *out) {
   for ((*i)++; *i < source->length(); (*i)++) {
-    char c = not_peek(*i, source);
-    if (isalpha(c) || c == '_')
+    char c = (*source)[*i];
+    if (isalpha(c) || c == '_') {
       out->emplace_back(ERROR, "IDs cannot start with digits");
-    return buffer->clear();
-
+      return buffer->clear();
+    }
     if (isdigit(c))
-      buffer->push_back(not_peek(*i, source));
-    else
+      buffer->push_back((*source)[*i]);
+    else {
+      (*i)--;
       return empty_and_push(buffer, INT, out);
+    }
   }
+  (*i)--;
+  return empty_and_push(buffer, INT, out);
 }
 
 void push(char c, std::string *buffer) { buffer->insert(buffer->end(), c); }
@@ -81,7 +85,7 @@ Token keyword(size_t *i, std::string *buffer, std::string *source) {
   keyword_lex("else", ELSE);
   keyword_lex("True", TRUE);
   keyword_lex("False", FALSE);
-  // keyword_lex("while", WHILE)
+  // keyword_lex("while", WHILE);
   keyword_lex("print", PRINT);
   keyword_lex("return", RETURN);
   keyword_lex("None", NONE);
@@ -161,6 +165,10 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case '0': {
       if (is_idchar(peek(i, &source)))
         out.emplace_back(ERROR, "Leading 0s are not allowed");
+      else {
+        buffer.push_back(source[i]);
+        empty_and_push(&buffer, INT, &out);
+      }
       break;
     }
     case '1':
@@ -190,6 +198,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case 'n':
     case 'o': {
       empty_and_push(&buffer, keyword(&i, &buffer, &source), &out);
+      i--;
       break;
     }
     case '=':
@@ -236,6 +245,8 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         for (; is_idchar((source)[i]); i++) {
           buffer.push_back((source)[i]);
         }
+        empty_and_push(&buffer, IDENT, &out);
+        i--;
       } else {
         buffer = "Unexpected character";
         empty_and_push(&buffer, ERROR, &out);
