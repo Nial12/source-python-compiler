@@ -11,7 +11,7 @@ void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
   buffer->clear();
 }
 
-Lexeme string_lit(int *i, std::string *buffer, std::string *source,
+Lexeme string_lit(u_int *i, std::string *buffer, std::string *source,
                   std::vector<Lexeme> *out) {
   (*i)++;
   for (;; (*i)++) {
@@ -42,13 +42,13 @@ Lexeme string_lit(int *i, std::string *buffer, std::string *source,
   __builtin_unreachable();
 }
 
-char peek(int i, std::string *source) {
+char peek(u_int i, std::string *source) {
   if (i < source->length())
     return (*source)[i];
   return EOF;
 }
 
-void int_lit(int *i, std::string *buffer, std::string *source,
+void int_lit(u_int *i, std::string *buffer, std::string *source,
              std::vector<Lexeme> *out) {
   for ((*i)++; *i < source->length(); (*i)++) {
     char c = peek(*i, source);
@@ -65,7 +65,7 @@ void int_lit(int *i, std::string *buffer, std::string *source,
 
 void push(char c, std::string *buffer) { buffer->insert(buffer->end(), c); }
 
-Token keyword(int *i, std::string *buffer, std::string *source) {
+Token keyword(u_int *i, std::string *buffer, std::string *source) {
   for (; is_idchar((*source)[*i]); (*i)++) {
     buffer->push_back((*source)[*i]);
   }
@@ -94,7 +94,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
   std::vector<Lexeme> out;
   out.reserve(source.length() / 5);
 
-  for (int i = 0; i < source.length();
+  for (u_int i = 0; i < source.length();
        i++) { // we assume that the buffer is clear at the start of every
               // iteration of the loop, if not it has to be fixed URGENTLY
     switch (source[i]) {
