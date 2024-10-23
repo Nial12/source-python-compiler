@@ -11,7 +11,7 @@ void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
   buffer->clear();
 }
 
-Lexeme string_lit(u_int *i, std::string *buffer, std::string *source,
+Lexeme string_lit(size_t *i, std::string *buffer, std::string *source,
                   std::vector<Lexeme> *out) {
   (*i)++;
   for (;; (*i)++) {
@@ -42,30 +42,40 @@ Lexeme string_lit(u_int *i, std::string *buffer, std::string *source,
   __builtin_unreachable();
 }
 
-char peek(u_int i, std::string *source) {
+char peek(size_t i, std::string *source) {
+  if (i + 1 < source->length())
+    return (*source)[i + 1];
+  return EOF;
+}
+
+char not_peek(size_t i, std::string *source) {
   if (i < source->length())
     return (*source)[i];
   return EOF;
 }
 
-void int_lit(u_int *i, std::string *buffer, std::string *source,
+void int_lit(size_t *i, std::string *buffer, std::string *source,
              std::vector<Lexeme> *out) {
   for ((*i)++; *i < source->length(); (*i)++) {
-    char c = peek(*i, source);
-    if (isalpha(c) || c == '_')
+    char c = (*source)[*i];
+    if (isalpha(c) || c == '_') {
       out->emplace_back(ERROR, "IDs cannot start with digits");
-    return buffer->clear();
-
+      return buffer->clear();
+    }
     if (isdigit(c))
-      buffer->push_back(peek(*i, source));
-    else
+      buffer->push_back((*source)[*i]);
+    else {
+      (*i)--;
       return empty_and_push(buffer, INT, out);
+    }
   }
+  (*i)--;
+  return empty_and_push(buffer, INT, out);
 }
 
 void push(char c, std::string *buffer) { buffer->insert(buffer->end(), c); }
 
-Token keyword(u_int *i, std::string *buffer, std::string *source) {
+Token keyword(size_t *i, std::string *buffer, std::string *source) {
   for (; is_idchar((*source)[*i]); (*i)++) {
     buffer->push_back((*source)[*i]);
   }
@@ -86,7 +96,6 @@ Token keyword(u_int *i, std::string *buffer, std::string *source) {
   return IDENT;
 }
 std::vector<Lexeme> generate_lexemes(std::string source) {
-  int cur_indent = 0;
   int glob_indent = 0;
 
   std::string buffer;
@@ -94,7 +103,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
   std::vector<Lexeme> out;
   out.reserve(source.length() / 5);
 
-  for (u_int i = 0; i < source.length();
+  for (size_t i = 0; i < source.length();
        i++) { // we assume that the buffer is clear at the start of every
               // iteration of the loop, if not it has to be fixed URGENTLY
     switch (source[i]) {
@@ -145,17 +154,22 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       break;
     }
     case '/': {
-      if (peek(i + 1, &source) == '/') {
+      if (peek(i, &source) == '/') {
         empty_and_push(&buffer, DIV, &out);
         i++;
       } else
         out.emplace_back(ERROR, "character '/' can only be part of \"//\"");
+      empty_and_push(&buffer, DIV, &out);
       break;
     }
     // int literals
     case '0': {
-      if (is_idchar(peek(i + 1, &source)))
-        out.emplace_back(ERROR, "Trailing 0s are not allowed");
+      if (is_idchar(peek(i, &source)))
+        out.emplace_back(ERROR, "Leading 0s are not allowed");
+      else {
+        buffer.push_back(source[i]);
+        empty_and_push(&buffer, INT, &out);
+      }
       break;
     }
     case '1':
@@ -188,6 +202,51 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       i--;
       break;
     }
+    case '=':
+    case '<':
+    case '>':
+    case '!': {
+      buffer.push_back(source[i]);
+      char n = peek(i, &source);
+      if (n == '=') {
+        i++;
+        buffer.push_back(source[i]);
+        empty_and_push(&buffer, COMP, &out);
+      } else {
+        if (source[i] == '=') {
+          empty_and_push(&buffer, ASSIGN, &out);
+        } else if (source[i] == '!') {
+          buffer = "Unexpected character";
+          empty_and_push(&buffer, ERROR, &out);
+        } else {
+          empty_and_push(&buffer, COMP, &out);
+        }
+      }
+      break;
+    }
+    case '\n': {
+      empty_and_push(&buffer, NEWLINE, &out);
+      int cur_indent = 0;
+      while (peek(i, &source) == ' ') {
+        cur_indent++;
+        i++;
+      }
+      int delta = glob_indent - cur_indent;
+      if (delta < 0) {
+        for (; delta != 0; delta++) {
+          empty_and_push(&buffer, BEGIN, &out);
+        }
+      } else {
+        for (; delta != 0; delta--) {
+          empty_and_push(&buffer, END, &out);
+        }
+      }
+      glob_indent = cur_indent;
+      break;
+    }
+    case ' ': {
+      break;
+    }
     default: { // The default case is for IDENTIFIER, otherwise there would be a
                // LOT of cases.
       if (isalpha((source)[i])) {
@@ -199,11 +258,14 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       } else {
         buffer = "Unexpected character";
         empty_and_push(&buffer, ERROR, &out);
-        i++;
       }
       break;
     }
     }
+  }
+
+  while (glob_indent-- != 0) {
+    empty_and_push(&buffer, END, &out);
   }
 
   return out;

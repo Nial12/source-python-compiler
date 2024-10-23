@@ -27,6 +27,7 @@ typedef enum {
   MINUS,
   STAR,
   DIV,
+  ASSIGN,
   LBRACK,
   RBRACK,
   LPAREN,
@@ -39,8 +40,9 @@ typedef enum {
 } Token;
 
 const std::string TOKEN_TXT[] = {
-    "INT",    "STR",    "NEWLINE", "BEGIN", "END",   "DEF",    "ELSE", "FOR",
-    "IF",     "TRUE",   "FALSE",   "IN",    "PRINT", "RETURN", "NONE", "OR",
-    "AND",    "NOT",    "COMP",    "PLUS",  "MINUS", "STAR",   "DIV",  "LBRACK",
-    "RBRACK", "LPAREN", "RPAREN",  "COMMA", "IDENT", "COLON",  "MOD",  "ERROR",
+    "INT",   "STR",   "NEWLINE", "BEGIN",  "END",    "DEF",    "ELSE",
+    "FOR",   "IF",    "TRUE",    "FALSE",  "IN",     "PRINT",  "RETURN",
+    "NONE",  "OR",    "AND",     "NOT",    "COMP",   "PLUS",   "MINUS",
+    "STAR",  "DIV",   "ASSIGN",  "LBRACK", "RBRACK", "LPAREN", "RPAREN",
+    "COMMA", "IDENT", "COLON",   "MOD",    "ERROR",
 };
