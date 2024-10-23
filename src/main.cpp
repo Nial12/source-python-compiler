@@ -35,6 +35,6 @@ int main(int argc, char **argv) {
 
   std::vector<Lexeme> lexemes = generate_lexemes(source);
   for (Lexeme l : lexemes) {
-    std::print("({},{})\n", TOKEN_TXT[l.first], l.second);
+    std::print("({},\"{}\")\n", TOKEN_TXT[l.first], l.second);
   }
 }
