@@ -1,4 +1,5 @@
 #include "test_ressource.hpp"
+#include "test.hpp"
 
 bool lexeme_compare(Lexeme lexeme_test, Lexeme lexeme_file,
                     std::vector<std::pair<Lexeme, Lexeme>> v) {
@@ -40,4 +41,20 @@ void test_ending(std::string file, std::vector<Lexeme> v_test,
     printf("FAILED\n");
     lexeme_vec_error(out);
   }
+}
+
+void test() {
+  test_array();
+  test_blocks();
+  test_comp();
+  test_for();
+  test_func();
+  test_if();
+  test_invalid_escape_sequence();
+  test_keyword();
+  test_letters_in_digit();
+  test_operators();
+  test_strings();
+  test_leading_zeros();
+  test_comment();
 }

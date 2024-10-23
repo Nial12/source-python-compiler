@@ -1,4 +1,5 @@
 #include "lexer/lexer.hpp"
+#include "tests/test_ressource.hpp"
 #include <cstdio>
 #include <fstream>
 #include <print>
@@ -24,6 +25,8 @@ int main(int argc, char **argv) {
       source = buffer.str();
     } else if (arguments.size() == 2 && arguments[0] == "-stdin") {
       source = arguments[1];
+    } else if (arguments.size() == 1 && arguments[0] == "-test") {
+      test();
     } else {
       print_help();
       return 1;
@@ -35,6 +38,6 @@ int main(int argc, char **argv) {
 
   std::vector<Lexeme> lexemes = generate_lexemes(source);
   for (Lexeme l : lexemes) {
-    std::print("({},{})\n", TOKEN_TXT[l.first], l.second);
+    std::print("({},\"{}\")\n", TOKEN_TXT[l.first], l.second);
   }
 }

@@ -12,3 +12,5 @@ void lexeme_vec_error(std::vector<std::pair<Lexeme, Lexeme>> v_error);
 
 void test_ending(std::string file, std::vector<Lexeme> v_test,
                  std::vector<Lexeme> lexemes);
+
+void test();
