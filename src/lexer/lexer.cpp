@@ -75,7 +75,7 @@ Token keyword(int *i, std::string *buffer, std::string *source) {
   keyword_lex("else", ELSE);
   keyword_lex("True", TRUE);
   keyword_lex("False", FALSE);
-  // keyword_lex("while", WHILE)
+  // keyword_lex("while", WHILE);
   keyword_lex("print", PRINT);
   keyword_lex("return", RETURN);
   keyword_lex("None", NONE);
