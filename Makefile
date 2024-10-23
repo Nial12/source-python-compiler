@@ -2,14 +2,14 @@ CC = clang++
 
 ifeq ($(CC), g++)
 CFLAGS = -std=gnu++2b -Wall -Wextra -pedantic -O2
-else # we assume it's clang
+else # we assume it's clang++
 CFLAGS = -std=gnu++2b -Wall -Wextra -pedantic -O2
 endif
 
-CFLAGS += $(shell pkg-config --cflags)
+#CFLAGS += $(shell pkg-config --cflags)
 CFLAGS += -g -fno-omit-frame-pointer #-fsanitize=address
 
-LIBS = $(shell pkg-config --libs) -lm
+#LIBS = $(shell pkg-config --libs)
 
 SRC=$(subst src,build/src,$(subst .cpp,.o,$(shell find src/ -type f -name '*.cpp')))
 TEST_SRC=$(subst tests/,build/tests/,$(subst .cpp,.o,$(wildcard tests/*.cpp)))
@@ -17,7 +17,7 @@ TEST_SRC=$(subst tests/,build/tests/,$(subst .cpp,.o,$(wildcard tests/*.cpp)))
 .PHONY: all test format clean run test_run doc
 
 all: $(SRC)
-	$(CC) -o main $(SRC) $(CFLAGS) $(LIBS)
+	$(CC) -o main $(SRC) $(CFLAGS) $(LIBS) -lm
 
 build/%.o: %.cpp
 	mkdir -p $(shell dirname $@)
