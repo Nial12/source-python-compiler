@@ -159,7 +159,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         i++;
       } else
         out.emplace_back(ERROR, "character '/' can only be part of \"//\"");
-        empty_and_push(&buffer, DIV, &out);
+      empty_and_push(&buffer, DIV, &out);
       break;
     }
     // int literals
@@ -204,7 +204,8 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     }
     case '=':
     case '<':
-    case '>': {
+    case '>':
+    case '!': {
       buffer.push_back(source[i]);
       char n = peek(i, &source);
       if (n == '=') {
@@ -214,6 +215,9 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       } else {
         if (source[i] == '=') {
           empty_and_push(&buffer, ASSIGN, &out);
+        } else if (source[i] == '!') {
+          buffer = "Unexpected character";
+          empty_and_push(&buffer, ERROR, &out);
         } else {
           empty_and_push(&buffer, COMP, &out);
         }
@@ -223,7 +227,6 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case '\n': {
       empty_and_push(&buffer, NEWLINE, &out);
       int cur_indent = 0;
-      printf("%i", peek(i, &source));
       while (peek(i, &source) == ' ') {
         cur_indent++;
         i++;
@@ -239,6 +242,10 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         }
       }
       glob_indent = cur_indent;
+      break;
+    }
+    case ' ': {
+      break;
     }
     default: { // The default case is for IDENTIFIER, otherwise there would be a
                // LOT of cases.
