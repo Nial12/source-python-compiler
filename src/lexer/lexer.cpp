@@ -84,6 +84,18 @@ void int_lit(size_t *i, std::string *buffer, std::string *source,
   return empty_and_push(buffer, INT, out);
 }
 
+bool is_line_empty(int i, std::string *source) {
+  while ((*source)[i] != '\n') {
+    if ((*source)[i] == ' ')
+      i++;
+    else if ((*source)[i] == '#')
+      return true;
+    else
+      return false;
+  }
+  return true;
+}
+
 void push(char c, std::string *buffer) { buffer->insert(buffer->end(), c); }
 
 Token keyword(size_t *i, std::string *buffer, std::string *source) {
@@ -171,11 +183,12 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       if (peek(i, &source) == '/') {
         empty_and_push(&buffer, DIV, &out);
         i++;
-      } else
+      } else {
         out.emplace_back(ERROR,
                          gen_error(line_number, i, newline_pos,
                                    "character '/' can only be part of \"//\""));
-      empty_and_push(&buffer, DIV, &out);
+        empty_and_push(&buffer, DIV, &out);
+      }
       break;
     }
     // int literals
@@ -247,6 +260,14 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       empty_and_push(&buffer, NEWLINE, &out);
       line_number++;
       newline_pos = i;
+      while (is_line_empty(i + 1, &source)) {
+        // we do not count empty lines for the scope
+        i++;
+        while (source[i] != '\n')
+          i++;
+        line_number++;
+        newline_pos = i;
+      }
       int cur_indent = 0;
       while (peek(i, &source) == ' ') {
         cur_indent++;
@@ -267,6 +288,11 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     }
     case ' ': {
       break;
+    }
+    case '#': {
+      while (peek(i, &source) != '\n') {
+        i++;
+      }
     }
     default: { // The default case is for IDENTIFIER, otherwise there would be a
                // LOT of cases.
