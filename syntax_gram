@@ -1,0 +1,75 @@
+File -> NEWLINE_s Stmt_s Stmt_m .
+Stmt -> Instmt .
+Stmt -> Funblock .
+Stmt -> Ifblock Elseblock_m .
+Stmt -> Forblock .
+
+Expr -> Irr .
+Expr -> LPAREN Expr RPAREN LBRACK Expr RBRACK .
+Expr -> Ident LBRACK Expr RBRACK .
+Expr -> STR LBRACK Expr RBRACK .
+Expr -> MINUS Expr .
+Expr -> NOT Irr .
+Expr -> NOT LBRACK Expr RBRACK .
+Expr -> Expr Binop Expr .
+Expr -> IDENT LBRACK Expr_f RBRACK .
+Expr -> LBRACK Expr_f RBRACK .
+Expr -> LPAREN Expr RPAREN .
+
+Assign -> IDENT ASSIGN Expr .
+Printexp -> PRINT Expr .
+Retexp -> RETURN Expr .
+Ifblock -> IF Expr COLON Block .
+Elseblock -> ELSE COLON Block .
+Forblock -> FOR IDENT IN Expr COLON Block .
+Block -> Instmt .
+Block -> NEWLINE BEGIN NEWLINE_s Stmt_s Stmt_m .
+
+Irr -> INT .
+Irr -> STR .
+Irr -> TRUE .
+Irr -> FALSE .
+Irr -> NONE .
+Irr -> IDENT .
+
+Instmt -> Expr .
+Instmt -> Assign .
+Instmt -> Printexp .
+Instmt -> Retexp .
+
+Funblock -> DEF IDENT LPAREN IDENT_f RPAREN COMMA Block .
+Binop -> OR .
+Binop -> AND .
+Binop -> NOT .
+Binop -> COMP .
+Binop -> PLUS .
+Binop -> MINUS .
+Binop -> STAR .
+Binop -> DIV .
+Binop -> MOD .
+
+NEWLINE_s -> NEWLINE NEWLINE_s .
+NEWLINE_s -> .
+
+NEWLINE_p -> NEWLINE NEWLINE_s .
+
+Stmt_s -> Stmt NEWLINE_p Stmt_s .
+Stmt_s -> .
+
+Stmt_m -> Stmt .
+Stmt_m -> .
+
+Elseblock_m -> NEWLINE Elseblock .
+Elseblock_m -> .
+
+Expr_s -> Expr COMMA Expr_s .
+Expr_s -> .
+
+Expr_f -> Expr_s Expr .
+Expr_f -> .
+
+IDENT_s -> IDENT COMMA IDENT_s .
+IDENT_s -> .
+
+IDENT_f -> IDENT_s IDENT .
+IDENT_f -> .

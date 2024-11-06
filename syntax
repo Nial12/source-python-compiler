@@ -1,0 +1,50 @@
+File -> NEWLINE* ( Stmt NEWLINE+ )* Stmt?
+Stmt -> Instmt
+     -> Funblock
+     -> Iflock ( NEWLINE Elseblock )?
+     -> Forblock
+
+Expr -> Irr
+     -> LPAREN Expr RPAREN LBRACK Expr RBRACK
+     -> Ident LBRACK Expr RBRACK
+     -> STR LBRACK Expr RBRACK
+     -> MINUS Expr
+     -> NOT Irr
+     -> NOT LBRACK Expr RBRACK
+     -> Expr Binop Expr
+     -> IDENT LBRACK (( Expr COMMA )* Expr )? RBRACK
+     -> LBRACK (( Expr COMMA )* Expr )? RBRACK
+     -> LPAREN Expr RPAREN
+
+Assign -> IDENT ASSIGN Expr
+Printexp -> PRINT Expr
+Retexp -> RETURN Expr
+Ifblock -> IF Expr COLON Block
+Ifblock -> ELSE COLON Block
+Forblock -> FOR IDENT IN Expr COLON Block
+Block -> Instmt
+      -> NEWLINE BEGIN NEWLINE* ( Stmt NEWLINE+ )* Stmt?
+
+Irr -> INT
+    -> STR
+    -> TRUE
+    -> FALSE
+    -> NONE
+    -> IDENT
+
+Instmt -> Expr
+       -> Assign
+       -> Printexp
+       -> Retexp
+
+Funblock -> DEF IDENT LPAREN ((IDENT COMMA)* IDENT)? RPAREN COMMA Block
+Binop -> OR
+      -> AND
+      -> NOT
+      -> COMP
+      -> PLUS
+      -> MINUS
+      -> STAR
+      -> DIV
+      -> MOD
+
