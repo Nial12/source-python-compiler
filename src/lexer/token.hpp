@@ -71,13 +71,15 @@ typedef enum {
   MOD,
   //! lexer error
   ERROR,
+  //! token vectors size mismatch
+  SIZE_MISMATCH,
 } Token;
 
 //! string array containing token names for printing purposes
 const std::string TOKEN_TXT[] = {
-    "INT",   "STR",   "NEWLINE", "BEGIN",  "END",    "DEF",    "ELSE",
-    "FOR",   "IF",    "TRUE",    "FALSE",  "IN",     "PRINT",  "RETURN",
-    "NONE",  "OR",    "AND",     "NOT",    "COMP",   "PLUS",   "MINUS",
-    "STAR",  "DIV",   "ASSIGN",  "LBRACK", "RBRACK", "LPAREN", "RPAREN",
-    "COMMA", "IDENT", "COLON",   "MOD",    "ERROR",
+    "INT",   "STR",   "NEWLINE", "BEGIN",  "END",    "DEF",           "ELSE",
+    "FOR",   "IF",    "TRUE",    "FALSE",  "IN",     "PRINT",         "RETURN",
+    "NONE",  "OR",    "AND",     "NOT",    "COMP",   "PLUS",          "MINUS",
+    "STAR",  "DIV",   "ASSIGN",  "LBRACK", "RBRACK", "LPAREN",        "RPAREN",
+    "COMMA", "IDENT", "COLON",   "MOD",    "ERROR",  "SIZE_MISMATCH",
 };

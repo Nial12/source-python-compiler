@@ -18,7 +18,9 @@ int main(int argc, char **argv) {
       return 0;
     }
 
-    if (arguments.size() == 1) {
+    if (arguments.size() == 1 &&
+        arguments[0][0] !=
+            '-') { // Files that will be compiled must not start with a `-`
       std::ifstream t(arguments[0]);
       std::stringstream buffer;
       buffer << t.rdbuf();

@@ -5,31 +5,30 @@
 
 #include "test_ressource.hpp"
 
-bool test_for() {
+void test_for() {
   std::string file = "for.spy";
   std::ifstream t("tests/spy_base_tests/" + file);
   std::stringstream buffer;
   buffer << t.rdbuf();
   std::string source = buffer.str();
   std::vector<Lexeme> lexemes = generate_lexemes(source);
-  std::vector<Lexeme> expected;
-  expected.emplace_back(FOR, "");
-  expected.emplace_back(IDENT, "i");
-  expected.emplace_back(IN, "");
-  expected.emplace_back(LBRACK, "");
-  expected.emplace_back(INT, "0");
-  expected.emplace_back(COMMA, "");
-  expected.emplace_back(INT, "1");
-  expected.emplace_back(COMMA, "");
-  expected.emplace_back(INT, "2");
-  expected.emplace_back(RBRACK, "");
-  expected.emplace_back(COLON, "");
-  expected.emplace_back(NEWLINE, "");
-  expected.emplace_back(BEGIN, "");
-  expected.emplace_back(PRINT, "");
-  expected.emplace_back(IDENT, "i");
-  expected.emplace_back(NEWLINE, "");
-  expected.emplace_back(END, "");
-  std::vector<std::pair<Lexeme, Lexeme>> out;
-  return lexeme_vec_compare(lexemes, expected, out);
+  std::vector<Lexeme> v_test;
+  v_test.emplace_back(FOR, "");
+  v_test.emplace_back(IDENT, "i");
+  v_test.emplace_back(IN, "");
+  v_test.emplace_back(LBRACK, "");
+  v_test.emplace_back(INT, "0");
+  v_test.emplace_back(COMMA, "");
+  v_test.emplace_back(INT, "1");
+  v_test.emplace_back(COMMA, "");
+  v_test.emplace_back(INT, "2");
+  v_test.emplace_back(RBRACK, "");
+  v_test.emplace_back(COLON, "");
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(BEGIN, "");
+  v_test.emplace_back(PRINT, "");
+  v_test.emplace_back(IDENT, "i");
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(END, "");
+  test_ending(file, v_test, lexemes);
 }

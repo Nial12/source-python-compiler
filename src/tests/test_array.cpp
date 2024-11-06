@@ -6,7 +6,7 @@
 #include "test_ressource.hpp"
 
 void test_array() {
-  std::string file = "blocks.spy";
+  std::string file = "array.spy";
   std::ifstream t("tests/spy_base_tests/" + file);
   std::stringstream buffer;
   buffer << t.rdbuf();
