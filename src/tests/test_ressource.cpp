@@ -54,16 +54,16 @@ void test_ending(std::string file, std::vector<Lexeme> v_test,
 }
 
 void test() {
-  // test_array();
-  // test_blocks();
-  // test_comp();
-  // test_for();
-  // test_func();
-  // test_if();
-  // test_invalid_escape_sequence();
-  // test_keyword();
-  // test_letters_in_digit();
-  // test_operators();
+  test_array();
+  test_blocks();
+  test_comp();
+  test_for();
+  test_func();
+  test_if();
+  test_invalid_escape_sequence();
+  test_keyword();
+  test_letters_in_digit();
+  test_operators();
   test_strings();
   test_leading_zeros();
   test_comment();

@@ -11,7 +11,6 @@ void test_comment() {
   std::stringstream buffer;
   buffer << t.rdbuf();
   std::string source = buffer.str();
-  printf("1\n");
   std::vector<Lexeme> lexemes = generate_lexemes(source);
   std::vector<Lexeme> v_test;
 
