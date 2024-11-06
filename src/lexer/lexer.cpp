@@ -6,18 +6,25 @@
     buffer->clear();                                                           \
     return tok;                                                                \
   }
+
+std::string gen_error(int line_number, int i, int newline_pos,
+                      std::string msg) {
+  return std::format("({}:{}): {}", line_number, i - newline_pos, msg);
+}
+
 void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out) {
   out->emplace_back(tok, *buffer);
   buffer->clear();
 }
 
 Lexeme string_lit(size_t *i, std::string *buffer, std::string *source,
-                  std::vector<Lexeme> *out) {
+                  std::vector<Lexeme> *out, int line_number, int newline_pos) {
   (*i)++;
   for (;; (*i)++) {
     if (*i >= source->length()) {
       // error : non terminated string (aled)
-      return std::pair(ERROR, "unterminated string");
+      return std::pair(ERROR, gen_error(line_number, *i, newline_pos,
+                                        "unterminated string"));
     }
     if ((*source)[*i] == '\\') {
       (*i)++;
@@ -29,7 +36,10 @@ Lexeme string_lit(size_t *i, std::string *buffer, std::string *source,
         buffer->push_back('"');
         break;
       default:
-        out->emplace_back(ERROR, "invalid escape sequence");
+        out->emplace_back(
+            ERROR, gen_error(line_number, *i, newline_pos,
+                             std::format("invalid escape sequence '\\{}'",
+                                         (*source)[*i])));
         break;
       }
     } else if ((*source)[*i] == '"') {
@@ -55,11 +65,12 @@ char not_peek(size_t i, std::string *source) {
 }
 
 void int_lit(size_t *i, std::string *buffer, std::string *source,
-             std::vector<Lexeme> *out) {
+             std::vector<Lexeme> *out, int line_number, int newline_pos) {
   for ((*i)++; *i < source->length(); (*i)++) {
     char c = (*source)[*i];
     if (isalpha(c) || c == '_') {
-      out->emplace_back(ERROR, "IDs cannot start with digits");
+      out->emplace_back(ERROR, gen_error(line_number, *i, newline_pos,
+                                         "IDs cannot start with digits"));
       return buffer->clear();
     }
     if (isdigit(c))
@@ -71,6 +82,18 @@ void int_lit(size_t *i, std::string *buffer, std::string *source,
   }
   (*i)--;
   return empty_and_push(buffer, INT, out);
+}
+
+bool is_line_empty(int i, std::string *source) {
+  while ((*source)[i] != '\n' && (*source)[i] != EOF) {
+    if ((*source)[i] == ' ')
+      i++;
+    else if ((*source)[i] == '#')
+      return true;
+    else
+      return false;
+  }
+  return true;
 }
 
 void push(char c, std::string *buffer) { buffer->insert(buffer->end(), c); }
@@ -97,6 +120,8 @@ Token keyword(size_t *i, std::string *buffer, std::string *source) {
 }
 std::vector<Lexeme> generate_lexemes(std::string source) {
   int glob_indent = 0;
+  int line_number = 0;
+  int newline_pos = 0;
 
   std::string buffer;
 
@@ -112,7 +137,8 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       break;
     }
     case '"': {
-      Lexeme l = string_lit(&i, &buffer, &source, &out);
+      Lexeme l =
+          string_lit(&i, &buffer, &source, &out, line_number, newline_pos);
       empty_and_push(&buffer, STR, &out);
       break;
     }
@@ -157,15 +183,19 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       if (peek(i, &source) == '/') {
         empty_and_push(&buffer, DIV, &out);
         i++;
-      } else
-        out.emplace_back(ERROR, "character '/' can only be part of \"//\"");
-      empty_and_push(&buffer, DIV, &out);
+      } else {
+        out.emplace_back(ERROR,
+                         gen_error(line_number, i, newline_pos,
+                                   "character '/' can only be part of \"//\""));
+        empty_and_push(&buffer, DIV, &out);
+      }
       break;
     }
     // int literals
     case '0': {
       if (is_idchar(peek(i, &source)))
-        out.emplace_back(ERROR, "Leading 0s are not allowed");
+        out.emplace_back(ERROR, gen_error(line_number, i, newline_pos,
+                                          "Leading 0s are not allowed"));
       else {
         buffer.push_back(source[i]);
         empty_and_push(&buffer, INT, &out);
@@ -182,7 +212,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case '8':
     case '9': {
       buffer.push_back(source[i]);
-      int_lit(&i, &buffer, &source, &out);
+      int_lit(&i, &buffer, &source, &out, line_number, newline_pos);
       break;
     }
     case 'f':
@@ -216,7 +246,9 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         if (source[i] == '=') {
           empty_and_push(&buffer, ASSIGN, &out);
         } else if (source[i] == '!') {
-          buffer = "Unexpected character";
+          buffer = gen_error(
+              line_number, i, newline_pos,
+              std::format("Unexpected character '{}': expected '='", n));
           empty_and_push(&buffer, ERROR, &out);
         } else {
           empty_and_push(&buffer, COMP, &out);
@@ -226,6 +258,17 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     }
     case '\n': {
       empty_and_push(&buffer, NEWLINE, &out);
+      line_number++;
+      newline_pos = i;
+      while (is_line_empty(i + 1, &source)) {
+        // we do not count empty lines for the scope
+        i++;
+        while (source[i] != '\n' && source[i] != EOF)
+          i++;
+        empty_and_push(&buffer, NEWLINE, &out);
+        line_number++;
+        newline_pos = i;
+      }
       int cur_indent = 0;
       while (peek(i, &source) == ' ') {
         cur_indent++;
@@ -247,6 +290,12 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case ' ': {
       break;
     }
+    case '#': {
+      while (peek(i, &source) != '\n' && peek(i, &source) != EOF) {
+        i++;
+      }
+      break;
+    }
     default: { // The default case is for IDENTIFIER, otherwise there would be a
                // LOT of cases.
       if (isalpha((source)[i])) {
@@ -256,7 +305,8 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         empty_and_push(&buffer, IDENT, &out);
         i--;
       } else {
-        buffer = "Unexpected character";
+        buffer = gen_error(line_number, i, newline_pos,
+                           std::format("Unexpected character: {}", source[i]));
         empty_and_push(&buffer, ERROR, &out);
       }
       break;

@@ -1,7 +1,0 @@
-a = 0
-b = 0
-while not a:
-    a = a + 1
-
-while a - b:
-    b = a
