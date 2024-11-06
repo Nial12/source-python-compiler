@@ -16,7 +16,7 @@ void test_invalid_escape_sequence() {
 
   v_test.emplace_back(IDENT, "a");
   v_test.emplace_back(ASSIGN, "=");
-  v_test.emplace_back(ERROR, "(0:7): invalid escape sequence '\t'");
+  v_test.emplace_back(ERROR, "(0:7): invalid escape sequence '\\t'");
   v_test.emplace_back(STR, "UwUOwO");
   v_test.emplace_back(NEWLINE, "");
   test_ending(file, v_test, lexemes);
