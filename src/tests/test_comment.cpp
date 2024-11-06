@@ -5,19 +5,18 @@
 
 #include "test_ressource.hpp"
 
-bool test_comment() {
+void test_comment() {
   std::string file = "comment.spy";
   std::ifstream t("tests/spy_base_tests/" + file);
   std::stringstream buffer;
   buffer << t.rdbuf();
   std::string source = buffer.str();
   std::vector<Lexeme> lexemes = generate_lexemes(source);
-  std::vector<Lexeme> expected;
+  std::vector<Lexeme> v_test;
 
-  expected.emplace_back(NEWLINE,"");
-  expected.emplace_back(NEWLINE,"");
-  expected.emplace_back(NEWLINE,"");
-  expected.emplace_back(STR,"nya # uwu ");
-  std::vector<std::pair<Lexeme, Lexeme>> out;
-  return lexeme_vec_compare(lexemes, expected, out);
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(STR, "nya # uwu ");
+  test_ending(file, v_test, lexemes);
 }
