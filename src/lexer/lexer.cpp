@@ -85,7 +85,7 @@ void int_lit(size_t *i, std::string *buffer, std::string *source,
 }
 
 bool is_line_empty(int i, std::string *source) {
-  while ((*source)[i] != '\n') {
+  while ((*source)[i] != '\n' && (*source)[i] != EOF) {
     if ((*source)[i] == ' ')
       i++;
     else if ((*source)[i] == '#')
@@ -263,8 +263,9 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       while (is_line_empty(i + 1, &source)) {
         // we do not count empty lines for the scope
         i++;
-        while (source[i] != '\n')
+        while (source[i] != '\n' && source[i] != EOF)
           i++;
+        empty_and_push(&buffer, NEWLINE, &out);
         line_number++;
         newline_pos = i;
       }
@@ -290,9 +291,10 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       break;
     }
     case '#': {
-      while (peek(i, &source) != '\n') {
+      while (peek(i, &source) != '\n' && peek(i, &source) != EOF) {
         i++;
       }
+      break;
     }
     default: { // The default case is for IDENTIFIER, otherwise there would be a
                // LOT of cases.
@@ -303,7 +305,8 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         empty_and_push(&buffer, IDENT, &out);
         i--;
       } else {
-        buffer = gen_error(line_number, i, newline_pos, "Unexpected character");
+        buffer = gen_error(line_number, i, newline_pos,
+                           std::format("Unexpected character: {}", source[i]));
         empty_and_push(&buffer, ERROR, &out);
       }
       break;
