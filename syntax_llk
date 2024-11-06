@@ -1,0 +1,125 @@
+File -> NEWLINE_s Stmt_s Stmt_m                                         .
+Stmt -> Instmt                                                          .
+Stmt -> Funblock                                                        .
+Stmt -> Ifblock Elseblock_m                                             .
+Stmt -> Forblock                                                        .
+Expr -> NOT Exprpp Exprppp                                              .
+Expr -> LPAREN Expr RPAREN Exprp Exprppp                                .
+Expr -> Irr Exprppp                                                     .
+Expr -> Ident LBRACK Expr RBRACK Exprppp                                .
+Expr -> STR LBRACK Expr RBRACK Exprppp                                  .
+Expr -> MINUS Expr Exprppp                                              .
+Expr -> IDENT LBRACK Expr_f RBRACK Exprppp                              .
+Expr -> LBRACK Expr_f RBRACK Exprppp                                    .
+Assign -> IDENT ASSIGN Expr                                             .
+Printexp -> PRINT Expr                                                  .
+Retexp -> RETURN Expr                                                   .
+Ifblock -> IF Expr COLON Block                                          .
+Elseblock -> ELSE COLON Block                                           .
+Forblock -> FOR IDENT IN Expr COLON Block                               .
+Block -> Instmt                                                         .
+Block -> NEWLINE BEGIN NEWLINE_s Stmt_s Stmt_m                          .
+Irr -> INT                                                              .
+Irr -> STR                                                              .
+Irr -> TRUE                                                             .
+Irr -> FALSE                                                            .
+Irr -> NONE                                                             .
+Irr -> IDENT                                                            .
+Instmt -> NOT Exprpp Exprppp                                            .
+Instmt -> LPAREN Expr RPAREN Exprp Exprppp                              .
+Instmt -> INT Exprppp                                                   .
+Instmt -> STR Exprppp                                                   .
+Instmt -> TRUE Exprppp                                                  .
+Instmt -> FALSE Exprppp                                                 .
+Instmt -> NONE Exprppp                                                  .
+Instmt -> IDENT Exprppp                                                 .
+Instmt -> Ident LBRACK Expr RBRACK Exprppp                              .
+Instmt -> STR LBRACK Expr RBRACK Exprppp                                .
+Instmt -> MINUS Expr Exprppp                                            .
+Instmt -> IDENT LBRACK Expr_f RBRACK Exprppp                            .
+Instmt -> LBRACK Expr_f RBRACK Exprppp                                  .
+Instmt -> IDENT ASSIGN Expr                                             .
+Instmt -> PRINT Expr                                                    .
+Instmt -> RETURN Expr                                                   .
+Funblock -> DEF IDENT LPAREN IDENT_f RPAREN COMMA Block                 .
+Binop -> OR                                                             .
+Binop -> AND                                                            .
+Binop -> NOT                                                            .
+Binop -> COMP                                                           .
+Binop -> PLUS                                                           .
+Binop -> MINUS                                                          .
+Binop -> STAR                                                           .
+Binop -> DIV                                                            .
+Binop -> MOD                                                            .
+NEWLINE_s -> NEWLINE NEWLINE_s                                          .
+NEWLINE_s ->                                                            .
+NEWLINE_p -> NEWLINE NEWLINE_s                                          .
+Stmt_s ->  Stmt_sp                                                      .
+Stmt_s -> NOT Exprpp Exprppp NEWLINE_p Stmt_s                           .
+Stmt_s -> LPAREN Expr RPAREN Exprp Exprppp NEWLINE_p Stmt_s             .
+Stmt_s -> INT Exprppp NEWLINE_p Stmt_s                                  .
+Stmt_s -> STR Exprppp NEWLINE_p Stmt_s                                  .
+Stmt_s -> TRUE Exprppp NEWLINE_p Stmt_s                                 .
+Stmt_s -> FALSE Exprppp NEWLINE_p Stmt_s                                .
+Stmt_s -> NONE Exprppp NEWLINE_p Stmt_s                                 .
+Stmt_s -> IDENT Exprppp NEWLINE_p Stmt_s                                .
+Stmt_s -> Ident LBRACK Expr RBRACK Exprppp NEWLINE_p Stmt_s             .
+Stmt_s -> STR LBRACK Expr RBRACK Exprppp NEWLINE_p Stmt_s               .
+Stmt_s -> MINUS Expr Exprppp NEWLINE_p Stmt_s                           .
+Stmt_s -> IDENT LBRACK Expr_f RBRACK Exprppp NEWLINE_p Stmt_s           .
+Stmt_s -> LBRACK Expr_f RBRACK Exprppp NEWLINE_p Stmt_s                 .
+Stmt_s -> IDENT ASSIGN Expr NEWLINE_p Stmt_s                            .
+Stmt_s -> PRINT Expr NEWLINE_p Stmt_s                                   .
+Stmt_s -> RETURN Expr NEWLINE_p Stmt_s                                  .
+Stmt_s -> DEF IDENT LPAREN IDENT_f RPAREN COMMA Block NEWLINE_p Stmt_s  .
+Stmt_s -> IF Expr COLON Block Elseblock_m NEWLINE_p Stmt_s              .
+Stmt_s -> FOR IDENT IN Expr COLON Block NEWLINE_p Stmt_s                .
+Elseblock_m -> NEWLINE Elseblock                                        .
+Elseblock_m ->                                                          .
+Expr_s -> NOT Exprpp Exprppp COMMA Expr_s                               .
+Expr_s -> LPAREN Expr RPAREN Exprp Exprppp COMMA Expr_s                 .
+Expr_s -> INT Exprppp COMMA Expr_s                                      .
+Expr_s -> STR Exprppp COMMA Expr_s                                      .
+Expr_s -> TRUE Exprppp COMMA Expr_s                                     .
+Expr_s -> FALSE Exprppp COMMA Expr_s                                    .
+Expr_s -> NONE Exprppp COMMA Expr_s                                     .
+Expr_s -> IDENT Exprppp COMMA Expr_s                                    .
+Expr_s -> Ident LBRACK Expr RBRACK Exprppp COMMA Expr_s                 .
+Expr_s -> STR LBRACK Expr RBRACK Exprppp COMMA Expr_s                   .
+Expr_s -> MINUS Expr Exprppp COMMA Expr_s                               .
+Expr_s -> IDENT LBRACK Expr_f RBRACK Exprppp COMMA Expr_s               .
+Expr_s -> LBRACK Expr_f RBRACK Exprppp COMMA Expr_s                     .
+Expr_s ->                                                               .
+Expr_f -> NOT Exprpp Exprppp COMMA Expr_s Expr                          .
+Expr_f -> LPAREN Expr RPAREN Exprp Exprppp COMMA Expr_s Expr            .
+Expr_f -> INT Exprppp COMMA Expr_s Expr                                 .
+Expr_f -> STR Exprppp COMMA Expr_s Expr                                 .
+Expr_f -> TRUE Exprppp COMMA Expr_s Expr                                .
+Expr_f -> FALSE Exprppp COMMA Expr_s Expr                               .
+Expr_f -> NONE Exprppp COMMA Expr_s Expr                                .
+Expr_f -> IDENT Exprppp COMMA Expr_s Expr                               .
+Expr_f -> Ident LBRACK Expr RBRACK Exprppp COMMA Expr_s Expr            .
+Expr_f -> STR LBRACK Expr RBRACK Exprppp COMMA Expr_s Expr              .
+Expr_f -> MINUS Expr Exprppp COMMA Expr_s Expr                          .
+Expr_f -> IDENT LBRACK Expr_f RBRACK Exprppp COMMA Expr_s Expr          .
+Expr_f -> LBRACK Expr_f RBRACK Exprppp COMMA Expr_s Expr                .
+Expr_f ->  Expr                                                         .
+Expr_f ->                                                               .
+IDENT_s -> IDENT COMMA IDENT_s                                          .
+IDENT_s ->                                                              .
+IDENT_f -> IDENT COMMA IDENT_s IDENT                                    .
+IDENT_f ->  IDENT                                                       .
+IDENT_f ->                                                              .
+Exprp -> LBRACK Expr RBRACK                                             .
+Exprp ->                                                                .
+Exprpp -> INT                                                           .
+Exprpp -> STR                                                           .
+Exprpp -> TRUE                                                          .
+Exprpp -> FALSE                                                         .
+Exprpp -> NONE                                                          .
+Exprpp -> IDENT                                                         .
+Exprpp -> LBRACK Expr RBRACK                                            .
+Stmt_sp ->                                                              .
+Stmt_sp ->                                                              .
+Exprppp -> Binop Expr Exprppp                                           .
+Exprppp ->                                                              .

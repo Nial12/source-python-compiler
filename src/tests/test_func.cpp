@@ -35,6 +35,9 @@ void test_func() {
   v_test.emplace_back(PLUS, "");
   v_test.emplace_back(STR, "  j  ");
   v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(NEWLINE, "");
+  v_test.emplace_back(NEWLINE, "");
   v_test.emplace_back(RETURN, "");
   v_test.emplace_back(IDENT, "uwu");
   v_test.emplace_back(PLUS, "");
