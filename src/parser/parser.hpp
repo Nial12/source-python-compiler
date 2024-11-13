@@ -18,7 +18,7 @@ const int END_OF_TOKEN_STREAM = EMPTY_WORD + 1;
 
 typedef int Object;
 
-const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SETS = {
+const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {FIL,
      {NEWLINE, LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, INT,
       TRUE, FALSE, NONE, DEF}},
@@ -34,4 +34,16 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     // ...
 };
 
+const std::unordered_map<NonTerminal, bool> NULLABLE = {
+    {FIL, true},
+    {NEWLINE_S, true},
+};
+
 typedef std::vector<Object> Rule;
+
+struct Table {
+  Rule t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
+
+  Table(std::vector<Rule>);
+  Rule get(Object i, Object j);
+};
