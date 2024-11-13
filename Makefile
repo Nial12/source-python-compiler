@@ -1,4 +1,4 @@
-CC = clang++
+CC = clang++-19
 
 ifeq ($(CC), g++)
 CFLAGS = -std=gnu++2b -Wall -Wextra -pedantic -O2
