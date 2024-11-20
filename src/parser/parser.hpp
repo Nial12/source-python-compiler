@@ -21,7 +21,7 @@ const int END_OF_TOKEN_STREAM = NONTERMINAL_LAST;
 typedef int Object;
 
 //! Associates to each `NonTerminal` the set of `Token`s that can be genereated in first place.
-const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SETS = {
+const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {FIL,
      {NEWLINE, LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, INT,
       TRUE, FALSE, NONE, DEF}},
@@ -43,13 +43,34 @@ const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {NEWLINE_S, true},
 };
 
-const std::unordered_map<NonTerminal, bool> NULLABLE = {
-    {FIL, true},
-    {NEWLINE_S, true},
-};
-
 //! Represents a rule from a grammar, the first element is the `NonTerminal` to which the rule is reduced.
 typedef std::vector<Object> Rule;
+
+#define EXPRN(og,next,opp) \
+{EXPR##og,EXPR##next,AEXPR##next},\
+\
+  {AEXPR##next,opp,EXPR##og},\
+  {AEXPR##next},\
+
+const std::vector<Rule> RULESET = {
+  {FIL,NEWLINE_S,INTERNAL_S},
+
+  {INTERNAL_S,INTERNAL,INTERNAL_S},
+  {INTERNAL_S},
+  {INTERNAL_S,INSTMT,AFTERINSTMT},
+
+  {AFTERINSTMT},
+  {AFTERINSTMT,NEWLINE},
+
+  {INTERNAL,FORBLOCK},
+  {INTERNAL,FUNBLOCK},
+  {INTERNAL,IFBLOCK,ELSEBLOCK_M},
+
+  {EXPR,EXPR2,AEXPR2},
+
+  {AEXPR2,OR,EXPR},
+  {AEXPR2},
+};
 
 struct Table {
   Rule t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
