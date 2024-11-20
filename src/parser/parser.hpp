@@ -36,7 +36,7 @@ typedef enum {
   INSTMT,
   FUNBLOCK,
   NEWLINE_S,
-  ELSEBLOCK_m,
+  ELSEBLOCK_M,
   EXPR_S,
   EXPR_F,
   BRACKEXPR,
