@@ -20,8 +20,9 @@ const int END_OF_TOKEN_STREAM = NONTERMINAL_LAST;
 //! Indicates either a `Token`, a `NonTerminal` or `END_OF_TOKEN_STREAM`
 typedef int Object;
 
-//! Associates to each `NonTerminal` the set of `Token`s that can be genereated in first place.
-const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SETS = {
+//! Associates to each `NonTerminal` the set of `Token`s that can be genereated
+//! in first place.
+const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {FIL,
      {NEWLINE, LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, INT,
       TRUE, FALSE, NONE, DEF}},
@@ -29,7 +30,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SETS = {
     // ...
 };
 
-//! Associates to each `NonTerminal` the set of `Token`s that can follow said `NonTerminal`.
+//! Associates to each `NonTerminal` the set of `Token`s that can follow said
+//! `NonTerminal`.
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {FIL, {END, END_OF_TOKEN_STREAM}},
     {NEWLINE_S,
@@ -43,12 +45,8 @@ const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {NEWLINE_S, true},
 };
 
-const std::unordered_map<NonTerminal, bool> NULLABLE = {
-    {FIL, true},
-    {NEWLINE_S, true},
-};
-
-//! Represents a rule from a grammar, the first element is the `NonTerminal` to which the rule is reduced.
+//! Represents a rule from a grammar, the first element is the `NonTerminal` to
+//! which the rule is reduced.
 typedef std::vector<Object> Rule;
 
 struct Table {
