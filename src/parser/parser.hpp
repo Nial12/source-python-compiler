@@ -118,9 +118,19 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
 };
 
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
-    {FIL, true},
-    {NEWLINE_S, true},
-};
+    {FIL, true},          {INTERNAL_S, true},  {AFTERINSTMT, true},
+    {INTERNAL, false},    {EXPR, false},       {AEXPR2, true},
+    {EXPR2, false},       {AEXPR3, true},      {EXPR3, false},
+    {EXPR4, false},       {AEXPR5, true},      {EXPR5, false},
+    {AEXPR6, true},       {EXPR6, false},      {AEXPR7, true},
+    {EXPR7, false},       {EXPR8, false},      {EXPR_, false},
+    {PRINTEXP, false},    {RETEXP, false},     {IFBLOCK, false},
+    {ELSEBLOCK, false},   {FORBLOCK, false},   {BLOCK, false},
+    {IRR, false},         {INSTMT, false},     {FUNBLOCK, false},
+    {NEWLINE_S, true},    {ELSEBLOCK_M, true}, {EXPR_S, true},
+    {EXPR_F, true},       {IDENT_S, true},     {IDENT_F, true},
+    {BRACKEXPR, true},    {BRACKARGS, true},   {IRRPAREN, false},
+    {BRACKARGEXPR, true}, {AFTERSTR, true}};
 
 //! Represents a rule from a grammar, the first element is the `NonTerminal` to
 //! which the rule is reduced.
