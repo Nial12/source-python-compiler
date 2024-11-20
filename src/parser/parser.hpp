@@ -111,11 +111,87 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
 //! `NonTerminal`.
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {FIL, {END, END_OF_TOKEN_STREAM}},
+    {INTERNAL_S, {END, END_OF_TOKEN_STREAM}},
+    {AFTERINSTMT, {END, END_OF_TOKEN_STREAM}},
+    {INTERNAL,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
+      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {EXPR, {NEWLINE, RPAREN, RBRACK, COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {AEXPR2, {NEWLINE, RPAREN, RBRACK, COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {EXPR2,
+     {NEWLINE, OR, RPAREN, RBRACK, COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {AEXPR3,
+     {NEWLINE, OR, RPAREN, RBRACK, COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {EXPR3,
+     {NEWLINE, OR, AND, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    {EXPR4,
+     {NEWLINE, OR, AND, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    {AEXPR5,
+     {NEWLINE, OR, AND, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    {EXPR5,
+     {NEWLINE, OR, AND, COMP, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    {AEXPR6,
+     {NEWLINE, OR, AND, COMP, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    {EXPR6,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    // ...
+    {AEXPR7,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, RPAREN, RBRACK, COLON, END, COMMA,
+      END_OF_TOKEN_STREAM}},
+    {EXPR7,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {EXPR8,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {EXPR_, {NEWLINE, END, END_OF_TOKEN_STREAM}},
+    {PRINTEXP, {NEWLINE, END, END_OF_TOKEN_STREAM}},
+    {RETEXP, {NEWLINE, END, END_OF_TOKEN_STREAM}},
+    {IFBLOCK,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE, FOR, END, INT,
+      TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {ELSEBLOCK,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
+      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {FORBLOCK,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
+      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {BLOCK,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE, FOR, END, INT,
+      TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {IRR,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {INSTMT, {NEWLINE, END, END_OF_TOKEN_STREAM}},
+    {FUNBLOCK,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
+      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {NEWLINE_S,
      {LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, END, INT, TRUE,
       FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
-    // ...
-};
+    {ELSEBLOCK_M,
+     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
+      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {EXPR_F, {RPAREN, RBRACK}},
+    {IDENT_S, {RPAREN}},
+    {IDENT_F, {RPAREN}},
+    {BRACKEXPR,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {BRACKARGS,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+    {IRRPAREN, {NEWLINE, END, END_OF_TOKEN_STREAM}},
+    {BRACKARGEXPR, {NEWLINE, END, END_OF_TOKEN_STREAM}},
+    {AFTERSTR,
+     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}}};
 
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {FIL, true},          {INTERNAL_S, true},  {AFTERINSTMT, true},
@@ -137,9 +213,7 @@ const std::unordered_map<NonTerminal, bool> NULLABLE = {
 typedef std::vector<Object> Rule;
 
 #define EXPRN(og, next, opp)                                                   \
-  {EXPR##og, EXPR##next, AEXPR##next},                                         \
-                                                                               \
-      {AEXPR##next, opp, EXPR##og}, {                                          \
+  {EXPR##og, EXPR##next, AEXPR##next}, {AEXPR##next, opp, EXPR##og}, {         \
     AEXPR##next                                                                \
   }
 
