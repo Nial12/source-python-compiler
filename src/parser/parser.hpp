@@ -267,13 +267,13 @@ const std::vector<Rule> RULESET = {
     {EXPR8, LPAREN, EXPR, RPAREN, BRACKEXPR},
     {EXPR8, IDENT, BRACKARGS},
     {EXPR8, STR, AFTERSTR},
-    {EXPR8, LPAREN, EXPR_F, RBRACK},
+    {EXPR8, LBRACK, EXPR_F, RBRACK},
 
     {EXPR_, IRR},
     {EXPR_, LPAREN, EXPR, RPAREN, BRACKEXPR},
     {EXPR_, STR, AFTERSTR},
     {EXPR_, NOT, IRRPAREN},
-    {EXPR_, LPAREN, EXPR_F, RBRACK},
+    {EXPR_, LBRACK, EXPR_F, RBRACK},
 
     {PRINTEXP, PRINT, EXPR},
 
@@ -330,9 +330,9 @@ const std::vector<Rule> RULESET = {
 };
 
 struct Table {
-  Rule t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
+  std::optional<Rule> t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
 
   Table(std::vector<Rule>);
-  Rule get(Object i, Object j);
+  std::optional<Rule> get(Object i, Object j);
   Node parse(std::vector<Lexeme> input);
 };

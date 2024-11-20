@@ -27,14 +27,5 @@ struct Node {
     this->children = {};
   };
 
-  std::string to_string() {
-    if (is_terminal) {
-      return std::format(" {} ", TOKEN_TXT[this->construct]);
-    }
-    std::string childf;
-    for (auto i : this->children) {
-      childf.append(i.to_string());
-    }
-    return std::format("[.{} {}]", this->construct, childf);
-  }
+  std::string to_string();
 };
