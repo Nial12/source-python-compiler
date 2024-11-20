@@ -51,8 +51,22 @@ typedef enum {
   NONTERMINAL_LAST,
 } NonTerminal;
 
-//! Indicates the end of a token stream
-// const int END_OF_TOKEN_STREAM = NONTERMINAL_LAST;
+const std::string NONTERMINAL_TXT[] = {
+    "FIL",          "INTERNAL_S",  "AFTERINSTMT",
+    "INTERNAL",     "EXPR",        "AEXPR2",
+    "EXPR2",        "AEXPR3",      "EXPR3",
+    "EXPR4",        "AEXPR5",      "EXPR5",
+    "AEXPR6",       "EXPR6",       "AEXPR7",
+    "EXPR7",        "EXPR8",       "EXPR_",
+    "PRINTEXP",     "RETEXP",      "IFBLOCK",
+    "ELSEBLOCK",    "FORBLOCK",    "BLOCK",
+    "IRR",          "INSTMT",      "FUNBLOCK",
+    "NEWLINE_S",    "ELSEBLOCK_M", "EXPR_S",
+    "EXPR_F",       "IDENT_S",     "IDENT_F",
+    "BRACKEXPR",    "BRACKARGS",   "IRRPAREN",
+    "BRACKARGEXPR", "AFTERSTR",    "NONTERMINAL_LAST",
+};
+
 const int END_OF_RULE = NONTERMINAL_LAST + 1;
 
 //! Associates to each `NonTerminal` the set of `Token`s that can be genereated
