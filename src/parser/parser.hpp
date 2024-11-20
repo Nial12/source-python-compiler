@@ -38,5 +38,22 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     // ...
 };
 
+const std::unordered_map<NonTerminal, bool> NULLABLE = {
+    {FIL, true},
+    {NEWLINE_S, true},
+};
+
+const std::unordered_map<NonTerminal, bool> NULLABLE = {
+    {FIL, true},
+    {NEWLINE_S, true},
+};
+
 //! Represents a rule from a grammar, the first element is the `NonTerminal` to which the rule is reduced.
 typedef std::vector<Object> Rule;
+
+struct Table {
+  Rule t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
+
+  Table(std::vector<Rule>);
+  Rule get(Object i, Object j);
+};
