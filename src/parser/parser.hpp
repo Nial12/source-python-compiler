@@ -9,8 +9,41 @@
 //! Enum of non terminals
 typedef enum {
   FIL = TOKEN_LAST,
+  INTERNAL_S,
+  AFTERINSTMT,
+  INTERNAL,
+  EXPR,
+  AEXPR2,
+  EXPR2,
+  AEXPR3,
+  EXPR3,
+  EXPR4,
+  AEXPR5,
+  EXPR5,
+  AEXPR6,
+  EXPR6,
+  AEXPR7,
+  EXPR7,
+  EXPR8,
+  EXPR_,
+  PRINTEXP,
+  REXTP,
+  IFBLOCK,
+  ELSEBLOCK,
+  FORBLOCK,
+  BLOCK,
+  IRR,
+  INSTMT,
+  FUNBLOCK,
   NEWLINE_S,
-  // ...
+  ELSEBLOCK_m,
+  EXPR_S,
+  EXPR_F,
+  BRACKEXPR,
+  BRACKARgS,
+  IRRPAREN,
+  BRACKARGEXPR,
+  AFTERSTR,
   NONTERMINAL_LAST,
 } NonTerminal;
 
@@ -20,7 +53,8 @@ const int END_OF_TOKEN_STREAM = NONTERMINAL_LAST;
 //! Indicates either a `Token`, a `NonTerminal` or `END_OF_TOKEN_STREAM`
 typedef int Object;
 
-//! Associates to each `NonTerminal` the set of `Token`s that can be genereated in first place.
+//! Associates to each `NonTerminal` the set of `Token`s that can be genereated
+//! in first place.
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {FIL,
      {NEWLINE, LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, INT,
@@ -29,13 +63,19 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     // ...
 };
 
-//! Associates to each `NonTerminal` the set of `Token`s that can follow said `NonTerminal`.
+//! Associates to each `NonTerminal` the set of `Token`s that can follow said
+//! `NonTerminal`.
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {FIL, {END, END_OF_TOKEN_STREAM}},
     {NEWLINE_S,
      {LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, END, INT, TRUE,
       FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     // ...
+};
+
+const std::unordered_map<NonTerminal, bool> NULLABLE = {
+    {FIL, true},
+    {NEWLINE_S, true},
 };
 
 const std::unordered_map<NonTerminal, bool> NULLABLE = {

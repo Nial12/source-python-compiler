@@ -1,0 +1,82 @@
+\doxysubsection{parser.\+hpp File Reference}
+\hypertarget{parser_8hpp}{}\label{parser_8hpp}\index{parser.hpp@{parser.hpp}}
+{\ttfamily \#include "{}../lexer/token.\+hpp"{}}\newline
+{\ttfamily \#include $<$unordered\+\_\+map$>$}\newline
+{\ttfamily \#include $<$unordered\+\_\+set$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+Include dependency graph for parser.\+hpp\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{parser_8hpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{parser_8hpp_a9cdd48a05b716456c700e4fd34963eae}\label{parser_8hpp_a9cdd48a05b716456c700e4fd34963eae} 
+typedef int {\bfseries Object}
+\item 
+\Hypertarget{parser_8hpp_a137bcdfd1ee2dbffd39bbf307ff1ea19}\label{parser_8hpp_a137bcdfd1ee2dbffd39bbf307ff1ea19} 
+typedef std\+::vector$<$ Object $>$ {\bfseries Rule}
+\end{DoxyCompactItemize}
+\doxysubsubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{parser_8hpp_a38429c45993cf355637f136706d2dd6a}\label{parser_8hpp_a38429c45993cf355637f136706d2dd6a} 
+enum {\bfseries Non\+Terminal} \{ {\bfseries FIL} = TOKEN\+\_\+\+LAST
+, {\bfseries NEWLINE\+\_\+S}
+, {\bfseries NONTERMINAL\+\_\+\+LAST}
+ \}
+\end{DoxyCompactItemize}
+\doxysubsubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{parser_8hpp_afbd91a738c7c99b2b23e50b312ed5b10}\label{parser_8hpp_afbd91a738c7c99b2b23e50b312ed5b10} 
+const int {\bfseries EMPTY\+\_\+\+WORD} = NONTERMINAL\+\_\+\+LAST
+\item 
+\Hypertarget{parser_8hpp_a879601cefc29365a6687c1c82ff6dfff}\label{parser_8hpp_a879601cefc29365a6687c1c82ff6dfff} 
+const int {\bfseries END\+\_\+\+OF\+\_\+\+TOKEN\+\_\+\+STREAM} = EMPTY\+\_\+\+WORD + 1
+\item 
+const std\+::unordered\+\_\+map$<$ Non\+Terminal, std\+::unordered\+\_\+set$<$ Object $>$ $>$ \mbox{\hyperlink{parser_8hpp_a6c9470bd39408683ede4edde3cd46271}{FIRST\+\_\+\+SETS}}
+\item 
+const std\+::unordered\+\_\+map$<$ Non\+Terminal, std\+::unordered\+\_\+set$<$ Object $>$ $>$ \mbox{\hyperlink{parser_8hpp_a515b812a8e30fcfd43736118acf5f187}{FOLLOW\+\_\+\+SET}}
+\end{DoxyCompactItemize}
+
+
+\doxysubsubsection{Variable Documentation}
+\Hypertarget{parser_8hpp_a6c9470bd39408683ede4edde3cd46271}\label{parser_8hpp_a6c9470bd39408683ede4edde3cd46271} 
+\index{parser.hpp@{parser.hpp}!FIRST\_SETS@{FIRST\_SETS}}
+\index{FIRST\_SETS@{FIRST\_SETS}!parser.hpp@{parser.hpp}}
+\doxyparagraph{\texorpdfstring{FIRST\_SETS}{FIRST\_SETS}}
+{\footnotesize\ttfamily const std\+::unordered\+\_\+map$<$Non\+Terminal, std\+::unordered\+\_\+set$<$Object$>$ $>$ FIRST\+\_\+\+SETS}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ \{FIL,}
+\DoxyCodeLine{\ \ \ \ \ \{\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa59d02b47a666732cc6577f158272b099}{NEWLINE}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa3f60e5ea3aa0b5ce9e5f9f813f4b6482}{LPAREN}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faec41e801b43cfbec49d343c900360bf9}{STR}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0378ebc895849163b249d0b330257dd6}{NOT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fad523253477d2eea8522c084aa0944275}{LBRACK}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fae67f7a5df1132dc9f1a0e24b1503d2d2}{IDENT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fab107229d44d042caa8ab8df4c8acaa1f}{PRINT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa520e09ffec033636dba711f3441cc600}{RETURN}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa252802eda493fb6b4a279c4452acb547}{IF}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa809654855caa62449850d9122fd77a8}{FOR}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fafd5a5f51ce25953f3db2c7e93eb7864a}{INT}},}
+\DoxyCodeLine{\ \ \ \ \ \ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa82764c3079aea4e60c80e45befbb839}{TRUE}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa1e095cc966dbecf6a0d8aad75348d1a}{FALSE}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fac157bdf0b85a40d2619cbc8bc1ae5fe2}{NONE}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa4ec32ebb3d661f27da6aff17d460ac94}{DEF}}\}\},}
+\DoxyCodeLine{\ \ \ \ \{NEWLINE\_S,\ \{\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa59d02b47a666732cc6577f158272b099}{NEWLINE}}\}\},}
+\DoxyCodeLine{\ \ \ \ }
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
+\Hypertarget{parser_8hpp_a515b812a8e30fcfd43736118acf5f187}\label{parser_8hpp_a515b812a8e30fcfd43736118acf5f187} 
+\index{parser.hpp@{parser.hpp}!FOLLOW\_SET@{FOLLOW\_SET}}
+\index{FOLLOW\_SET@{FOLLOW\_SET}!parser.hpp@{parser.hpp}}
+\doxyparagraph{\texorpdfstring{FOLLOW\_SET}{FOLLOW\_SET}}
+{\footnotesize\ttfamily const std\+::unordered\+\_\+map$<$Non\+Terminal, std\+::unordered\+\_\+set$<$Object$>$ $>$ FOLLOW\+\_\+\+SET}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ \{FIL,\ \{\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fadc6f24fd6915a3f2786a1b7045406924}{END}},\ END\_OF\_TOKEN\_STREAM\}\},}
+\DoxyCodeLine{\ \ \ \ \{NEWLINE\_S,}
+\DoxyCodeLine{\ \ \ \ \ \{\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa3f60e5ea3aa0b5ce9e5f9f813f4b6482}{LPAREN}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faec41e801b43cfbec49d343c900360bf9}{STR}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0378ebc895849163b249d0b330257dd6}{NOT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fad523253477d2eea8522c084aa0944275}{LBRACK}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fae67f7a5df1132dc9f1a0e24b1503d2d2}{IDENT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fab107229d44d042caa8ab8df4c8acaa1f}{PRINT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa520e09ffec033636dba711f3441cc600}{RETURN}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa252802eda493fb6b4a279c4452acb547}{IF}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa809654855caa62449850d9122fd77a8}{FOR}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fadc6f24fd6915a3f2786a1b7045406924}{END}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fafd5a5f51ce25953f3db2c7e93eb7864a}{INT}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa82764c3079aea4e60c80e45befbb839}{TRUE}},}
+\DoxyCodeLine{\ \ \ \ \ \ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa1e095cc966dbecf6a0d8aad75348d1a}{FALSE}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fac157bdf0b85a40d2619cbc8bc1ae5fe2}{NONE}},\ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa4ec32ebb3d661f27da6aff17d460ac94}{DEF}},\ END\_OF\_TOKEN\_STREAM\}\},}
+\DoxyCodeLine{\ \ \ \ }
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
