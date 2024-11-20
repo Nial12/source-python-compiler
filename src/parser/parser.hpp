@@ -51,10 +51,9 @@ typedef enum {
   NONTERMINAL_LAST,
 } NonTerminal;
 
-const int EMPTY_WORD = NONTERMINAL_LAST;
 //! Indicates the end of a token stream
-const int END_OF_TOKEN_STREAM = EMPTY_WORD + 1;
-const int END_OF_RULE = END_OF_TOKEN_STREAM + 1;
+// const int END_OF_TOKEN_STREAM = NONTERMINAL_LAST;
+const int END_OF_RULE = NONTERMINAL_LAST + 1;
 
 //! Associates to each `NonTerminal` the set of `Token`s that can be genereated
 //! in first place.
@@ -178,6 +177,7 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {ELSEBLOCK_M,
      {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
       FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {EXPR_S, {RPAREN, RBRACK}},
     {EXPR_F, {RPAREN, RBRACK}},
     {IDENT_S, {RPAREN}},
     {IDENT_F, {RPAREN}},
