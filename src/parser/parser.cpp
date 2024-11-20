@@ -50,3 +50,35 @@ Table::Table(std::vector<Rule> ruleset) {
 }
 
 Rule Table::get(Object i, Object j) { return t[i - TOKEN_LAST][j]; }
+
+Node Table::parse(std::vector<Lexeme> input) {
+  std::vector<Object> stack = {FIL};
+
+  std::vector<Node> tree_stack = {Node(FIL, NULL)};
+
+  for (size_t i = 0; i < input.size();) {
+    Lexeme cur = input[i];
+    if (stack.back() < TOKEN_LAST) {
+      Node n = Node(cur, &tree_stack.back());
+      tree_stack.back().children->push_back(n);
+
+      i++;
+    } else if (stack.back() == END_OF_RULE) {
+
+      tree_stack.pop_back();
+      stack.pop_back();
+    } else {
+
+      Rule r = this->get(stack.back(), cur.first);
+      if (true /*let's assume the rule exists*/) {
+        tree_stack.push_back(Node(r[0], &tree_stack.back()));
+        stack.pop_back();
+        for (int j = r.size() - 1; j > 0; j--) {
+          stack.push_back(r[j]);
+        }
+        stack.push_back(END_OF_RULE);
+      }
+    }
+  }
+  return tree_stack[0];
+}

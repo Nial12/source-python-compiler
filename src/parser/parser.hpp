@@ -1,7 +1,9 @@
 //! @file parser.hpp
 #pragma once
 
+#include "../lexer/lexer.hpp"
 #include "../lexer/token.hpp"
+#include "ast.hpp"
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -15,8 +17,7 @@ typedef enum {
 
 const int EMPTY_WORD = NONTERMINAL_LAST;
 const int END_OF_TOKEN_STREAM = EMPTY_WORD + 1;
-
-typedef int Object;
+const int END_OF_RULE = END_OF_TOKEN_STREAM + 1;
 
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {FIL,
@@ -46,4 +47,5 @@ struct Table {
 
   Table(std::vector<Rule>);
   Rule get(Object i, Object j);
+  Node parse(std::vector<Lexeme> input);
 };
