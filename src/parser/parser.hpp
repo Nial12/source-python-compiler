@@ -40,7 +40,7 @@ typedef enum {
   EXPR_S,
   EXPR_F,
   BRACKEXPR,
-  BRACKARgS,
+  BRACKARGS,
   IRRPAREN,
   BRACKARGEXPR,
   AFTERSTR,
