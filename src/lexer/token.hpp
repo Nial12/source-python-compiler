@@ -73,6 +73,8 @@ typedef enum {
   ERROR,
   //! token vectors size mismatch
   SIZE_MISMATCH,
+  //! not an actual token, just the number of elements in `Token`
+  TOKEN_LAST,
 } Token;
 
 //! string array containing token names for printing purposes
