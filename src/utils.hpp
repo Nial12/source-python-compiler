@@ -1,6 +1,7 @@
 //! @file utils.hpp
 #pragma once
 
+//! Indicates either a `Token`, a `NonTerminal` or `END_OF_TOKEN_STREAM`
 typedef int Object;
 
 //! checks if a character can be a part of an identifier (matches '\w')

@@ -1,0 +1,257 @@
+\doxysubsection{token.\+hpp File Reference}
+\hypertarget{token_8hpp}{}\label{token_8hpp}\index{token.hpp@{token.hpp}}
+{\ttfamily \#include $<$string$>$}\newline
+Include dependency graph for token.\+hpp\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=145pt]{token_8hpp__incl}
+\end{center}
+\end{figure}
+This graph shows which files directly or indirectly include this file\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=228pt]{token_8hpp__dep__incl}
+\end{center}
+\end{figure}
+\doxysubsubsubsection*{Enumerations}
+\begin{DoxyCompactItemize}
+\item 
+enum \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f}{Token}} \{ \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fafd5a5f51ce25953f3db2c7e93eb7864a}{INT}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faec41e801b43cfbec49d343c900360bf9}{STR}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa59d02b47a666732cc6577f158272b099}{NEWLINE}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa368db50032da622d4c456ef7eaf9cb67}{BEGIN}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fadc6f24fd6915a3f2786a1b7045406924}{END}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa4ec32ebb3d661f27da6aff17d460ac94}{DEF}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa90d649d830ea440c8b8a56c7ef23c426}{ELSE}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa809654855caa62449850d9122fd77a8}{FOR}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa252802eda493fb6b4a279c4452acb547}{IF}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa82764c3079aea4e60c80e45befbb839}{TRUE}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa1e095cc966dbecf6a0d8aad75348d1a}{FALSE}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf3180515f5867a29932df1dc207b31ad}{IN}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fab107229d44d042caa8ab8df4c8acaa1f}{PRINT}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa520e09ffec033636dba711f3441cc600}{RETURN}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fac157bdf0b85a40d2619cbc8bc1ae5fe2}{NONE}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa96727447c0ad447987df1c6415aef074}{OR}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa865555c9f2e0458a7078486aa1b3254f}{AND}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0378ebc895849163b249d0b330257dd6}{NOT}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa676fb7a17038f5f755e8acdabecba0ad}{COMP}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa87fe59ef12c3d13dc2a4d14c9b16c1f9}{PLUS}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf613d73b4e7b570ffd967df4a13c4225}{MINUS}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa9d398750ed310ae69cd070016810e4dc}{STAR}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa8565f0d60c3ba6d468661c49d86e9744}{DIV}}
+, {\bfseries ASSIGN}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fad523253477d2eea8522c084aa0944275}{LBRACK}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0766f292c651f9d9f24b29fefb1c2a25}{RBRACK}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa3f60e5ea3aa0b5ce9e5f9f813f4b6482}{LPAREN}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2ed8cdb71bf245bdaa9e2b4fc4452e3a}{RPAREN}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf81277bcd86412fe04bb68718ea09392}{COMMA}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fae67f7a5df1132dc9f1a0e24b1503d2d2}{IDENT}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa29cf94637337909c3813bb50d6e9b3ee}{COLON}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa140fcc89db148e5975f1486e794675ba}{MOD}}
+, \newline
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2fd6f336d08340583bd620a7f5694c90}{ERROR}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa598423d7f33a350a84e4299073ea8fd}{SIZE\+\_\+\+MISMATCH}}
+, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2e431827290843a7e870f2d23bbdfc0c}{TOKEN\+\_\+\+LAST}}
+ \}
+\begin{DoxyCompactList}\small\item\em A token. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsubsection*{Variables}
+\begin{DoxyCompactItemize}
+\item 
+const std\+::string \mbox{\hyperlink{token_8hpp_a69c008752dfb708cc214a7d1164d05a5}{TOKEN\+\_\+\+TXT}} \mbox{[}$\,$\mbox{]}
+\begin{DoxyCompactList}\small\item\em string array containing token names for printing purposes \end{DoxyCompactList}\end{DoxyCompactItemize}
+
+
+\doxysubsubsection{Enumeration Type Documentation}
+\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f} 
+\index{token.hpp@{token.hpp}!Token@{Token}}
+\index{Token@{Token}!token.hpp@{token.hpp}}
+\doxyparagraph{\texorpdfstring{Token}{Token}}
+{\footnotesize\ttfamily enum \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f}{Token}}}
+
+
+
+A token. 
+
+\begin{DoxyEnumFields}{Enumerator}
+\raisebox{\heightof{T}}[0pt][0pt]{\index{INT@{INT}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!INT@{INT}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fafd5a5f51ce25953f3db2c7e93eb7864a}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fafd5a5f51ce25953f3db2c7e93eb7864a} 
+INT&integer literal \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{STR@{STR}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!STR@{STR}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faec41e801b43cfbec49d343c900360bf9}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faec41e801b43cfbec49d343c900360bf9} 
+STR&string literal \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NEWLINE@{NEWLINE}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!NEWLINE@{NEWLINE}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa59d02b47a666732cc6577f158272b099}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa59d02b47a666732cc6577f158272b099} 
+NEWLINE&a newline \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{BEGIN@{BEGIN}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!BEGIN@{BEGIN}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa368db50032da622d4c456ef7eaf9cb67}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa368db50032da622d4c456ef7eaf9cb67} 
+BEGIN&begining of a block \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{END@{END}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!END@{END}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fadc6f24fd6915a3f2786a1b7045406924}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fadc6f24fd6915a3f2786a1b7045406924} 
+END&ending of a block \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{DEF@{DEF}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!DEF@{DEF}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa4ec32ebb3d661f27da6aff17d460ac94}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa4ec32ebb3d661f27da6aff17d460ac94} 
+DEF&def keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{ELSE@{ELSE}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!ELSE@{ELSE}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa90d649d830ea440c8b8a56c7ef23c426}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa90d649d830ea440c8b8a56c7ef23c426} 
+ELSE&else keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{FOR@{FOR}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!FOR@{FOR}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa809654855caa62449850d9122fd77a8}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa809654855caa62449850d9122fd77a8} 
+FOR&for keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{IF@{IF}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!IF@{IF}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa252802eda493fb6b4a279c4452acb547}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa252802eda493fb6b4a279c4452acb547} 
+IF&if keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{TRUE@{TRUE}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!TRUE@{TRUE}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa82764c3079aea4e60c80e45befbb839}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa82764c3079aea4e60c80e45befbb839} 
+TRUE&True keyword. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{FALSE@{FALSE}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!FALSE@{FALSE}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa1e095cc966dbecf6a0d8aad75348d1a}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa1e095cc966dbecf6a0d8aad75348d1a} 
+FALSE&False keyword. \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{IN@{IN}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!IN@{IN}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf3180515f5867a29932df1dc207b31ad}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf3180515f5867a29932df1dc207b31ad} 
+IN&in keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{PRINT@{PRINT}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!PRINT@{PRINT}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fab107229d44d042caa8ab8df4c8acaa1f}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fab107229d44d042caa8ab8df4c8acaa1f} 
+PRINT&print keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RETURN@{RETURN}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!RETURN@{RETURN}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa520e09ffec033636dba711f3441cc600}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa520e09ffec033636dba711f3441cc600} 
+RETURN&return keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NONE@{NONE}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!NONE@{NONE}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fac157bdf0b85a40d2619cbc8bc1ae5fe2}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fac157bdf0b85a40d2619cbc8bc1ae5fe2} 
+NONE&none keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{OR@{OR}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!OR@{OR}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa96727447c0ad447987df1c6415aef074}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa96727447c0ad447987df1c6415aef074} 
+OR&or keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{AND@{AND}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!AND@{AND}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa865555c9f2e0458a7078486aa1b3254f}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa865555c9f2e0458a7078486aa1b3254f} 
+AND&and keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{NOT@{NOT}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!NOT@{NOT}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0378ebc895849163b249d0b330257dd6}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0378ebc895849163b249d0b330257dd6} 
+NOT&not keyword \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{COMP@{COMP}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!COMP@{COMP}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa676fb7a17038f5f755e8acdabecba0ad}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa676fb7a17038f5f755e8acdabecba0ad} 
+COMP&comparison operators (==,\texorpdfstring{$<$}{<},\texorpdfstring{$<$}{<}=,\texorpdfstring{$>$}{>}=,\texorpdfstring{$>$}{>},!=) \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{PLUS@{PLUS}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!PLUS@{PLUS}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa87fe59ef12c3d13dc2a4d14c9b16c1f9}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa87fe59ef12c3d13dc2a4d14c9b16c1f9} 
+PLUS&
+\begin{DoxyItemize}
+\item operator 
+\end{DoxyItemize}\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{MINUS@{MINUS}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!MINUS@{MINUS}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf613d73b4e7b570ffd967df4a13c4225}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf613d73b4e7b570ffd967df4a13c4225} 
+MINUS&
+\begin{DoxyItemize}
+\item operator 
+\end{DoxyItemize}\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{STAR@{STAR}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!STAR@{STAR}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa9d398750ed310ae69cd070016810e4dc}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa9d398750ed310ae69cd070016810e4dc} 
+STAR&
+\begin{DoxyItemize}
+\item operator 
+\end{DoxyItemize}\\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{DIV@{DIV}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!DIV@{DIV}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa8565f0d60c3ba6d468661c49d86e9744}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa8565f0d60c3ba6d468661c49d86e9744} 
+DIV&// operator \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{LBRACK@{LBRACK}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!LBRACK@{LBRACK}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fad523253477d2eea8522c084aa0944275}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fad523253477d2eea8522c084aa0944275} 
+LBRACK&left square bracket \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RBRACK@{RBRACK}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!RBRACK@{RBRACK}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0766f292c651f9d9f24b29fefb1c2a25}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa0766f292c651f9d9f24b29fefb1c2a25} 
+RBRACK&right square bracket \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{LPAREN@{LPAREN}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!LPAREN@{LPAREN}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa3f60e5ea3aa0b5ce9e5f9f813f4b6482}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa3f60e5ea3aa0b5ce9e5f9f813f4b6482} 
+LPAREN&left parenthesis \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{RPAREN@{RPAREN}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!RPAREN@{RPAREN}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2ed8cdb71bf245bdaa9e2b4fc4452e3a}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2ed8cdb71bf245bdaa9e2b4fc4452e3a} 
+RPAREN&right parenthesis \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{COMMA@{COMMA}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!COMMA@{COMMA}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf81277bcd86412fe04bb68718ea09392}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faf81277bcd86412fe04bb68718ea09392} 
+COMMA&comma \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{IDENT@{IDENT}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!IDENT@{IDENT}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fae67f7a5df1132dc9f1a0e24b1503d2d2}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fae67f7a5df1132dc9f1a0e24b1503d2d2} 
+IDENT&identifier \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{COLON@{COLON}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!COLON@{COLON}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa29cf94637337909c3813bb50d6e9b3ee}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa29cf94637337909c3813bb50d6e9b3ee} 
+COLON&colon \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{MOD@{MOD}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!MOD@{MOD}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa140fcc89db148e5975f1486e794675ba}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa140fcc89db148e5975f1486e794675ba} 
+MOD&\% operator \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{ERROR@{ERROR}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!ERROR@{ERROR}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2fd6f336d08340583bd620a7f5694c90}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2fd6f336d08340583bd620a7f5694c90} 
+ERROR&lexer error \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{SIZE\_MISMATCH@{SIZE\_MISMATCH}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!SIZE\_MISMATCH@{SIZE\_MISMATCH}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa598423d7f33a350a84e4299073ea8fd}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1faa598423d7f33a350a84e4299073ea8fd} 
+SIZE\+\_\+\+MISMATCH&token vectors size mismatch \\
+\hline
+
+\raisebox{\heightof{T}}[0pt][0pt]{\index{TOKEN\_LAST@{TOKEN\_LAST}!token.hpp@{token.hpp}}\index{token.hpp@{token.hpp}!TOKEN\_LAST@{TOKEN\_LAST}}}\Hypertarget{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2e431827290843a7e870f2d23bbdfc0c}\label{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1fa2e431827290843a7e870f2d23bbdfc0c} 
+TOKEN\+\_\+\+LAST&not an actual token, just the number of elements in {\ttfamily Token} \\
+\hline
+
+\end{DoxyEnumFields}
+
+
+\doxysubsubsection{Variable Documentation}
+\Hypertarget{token_8hpp_a69c008752dfb708cc214a7d1164d05a5}\label{token_8hpp_a69c008752dfb708cc214a7d1164d05a5} 
+\index{token.hpp@{token.hpp}!TOKEN\_TXT@{TOKEN\_TXT}}
+\index{TOKEN\_TXT@{TOKEN\_TXT}!token.hpp@{token.hpp}}
+\doxyparagraph{\texorpdfstring{TOKEN\_TXT}{TOKEN\_TXT}}
+{\footnotesize\ttfamily const std\+::string TOKEN\+\_\+\+TXT\mbox{[}$\,$\mbox{]}}
+
+{\bfseries Initial value\+:}
+\begin{DoxyCode}{0}
+\DoxyCodeLine{=\ \{}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{"{}INT"{}},\ \ \ \textcolor{stringliteral}{"{}STR"{}},\ \ \ \textcolor{stringliteral}{"{}NEWLINE"{}},\ \textcolor{stringliteral}{"{}BEGIN"{}},\ \ \textcolor{stringliteral}{"{}END"{}},\ \ \ \ \textcolor{stringliteral}{"{}DEF"{}},\ \ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}ELSE"{}},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{"{}FOR"{}},\ \ \ \textcolor{stringliteral}{"{}IF"{}},\ \ \ \ \textcolor{stringliteral}{"{}TRUE"{}},\ \ \ \ \textcolor{stringliteral}{"{}FALSE"{}},\ \ \textcolor{stringliteral}{"{}IN"{}},\ \ \ \ \ \textcolor{stringliteral}{"{}PRINT"{}},\ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}RETURN"{}},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{"{}NONE"{}},\ \ \textcolor{stringliteral}{"{}OR"{}},\ \ \ \ \textcolor{stringliteral}{"{}AND"{}},\ \ \ \ \ \textcolor{stringliteral}{"{}NOT"{}},\ \ \ \ \textcolor{stringliteral}{"{}COMP"{}},\ \ \ \textcolor{stringliteral}{"{}PLUS"{}},\ \ \ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}MINUS"{}},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{"{}STAR"{}},\ \ \textcolor{stringliteral}{"{}DIV"{}},\ \ \ \textcolor{stringliteral}{"{}ASSIGN"{}},\ \ \textcolor{stringliteral}{"{}LBRACK"{}},\ \textcolor{stringliteral}{"{}RBRACK"{}},\ \textcolor{stringliteral}{"{}LPAREN"{}},\ \ \ \ \ \ \ \ \textcolor{stringliteral}{"{}RPAREN"{}},}
+\DoxyCodeLine{\ \ \ \ \textcolor{stringliteral}{"{}COMMA"{}},\ \textcolor{stringliteral}{"{}IDENT"{}},\ \textcolor{stringliteral}{"{}COLON"{}},\ \ \ \textcolor{stringliteral}{"{}MOD"{}},\ \ \ \ \textcolor{stringliteral}{"{}ERROR"{}},\ \ \textcolor{stringliteral}{"{}SIZE\_MISMATCH"{}},}
+\DoxyCodeLine{\}}
+
+\end{DoxyCode}
+
+
+string array containing token names for printing purposes 
+
