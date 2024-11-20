@@ -6,6 +6,7 @@
 #include <unordered_set>
 #include <vector>
 
+//! Enum of non terminals
 typedef enum {
   FIL = TOKEN_LAST,
   NEWLINE_S,
@@ -13,12 +14,14 @@ typedef enum {
   NONTERMINAL_LAST,
 } NonTerminal;
 
-const int EMPTY_WORD = NONTERMINAL_LAST;
-const int END_OF_TOKEN_STREAM = EMPTY_WORD + 1;
+//! Indicates the end of a token stream
+const int END_OF_TOKEN_STREAM = NONTERMINAL_LAST;
 
+//! Indicates either a `Token`, a `NonTerminal` or `END_OF_TOKEN_STREAM`
 typedef int Object;
 
-const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
+//! Associates to each `NonTerminal` the set of `Token`s that can be genereated in first place.
+const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SETS = {
     {FIL,
      {NEWLINE, LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, INT,
       TRUE, FALSE, NONE, DEF}},
@@ -26,6 +29,7 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     // ...
 };
 
+//! Associates to each `NonTerminal` the set of `Token`s that can follow said `NonTerminal`.
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {FIL, {END, END_OF_TOKEN_STREAM}},
     {NEWLINE_S,
@@ -39,6 +43,12 @@ const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {NEWLINE_S, true},
 };
 
+const std::unordered_map<NonTerminal, bool> NULLABLE = {
+    {FIL, true},
+    {NEWLINE_S, true},
+};
+
+//! Represents a rule from a grammar, the first element is the `NonTerminal` to which the rule is reduced.
 typedef std::vector<Object> Rule;
 
 struct Table {
