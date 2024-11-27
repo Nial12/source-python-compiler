@@ -1,0 +1,33 @@
+\doxysubsection{lexer.\+hpp File Reference}
+\hypertarget{lexer_8hpp}{}\label{lexer_8hpp}\index{lexer.hpp@{lexer.hpp}}
+{\ttfamily \#include $<$format$>$}\newline
+{\ttfamily \#include $<$string$>$}\newline
+{\ttfamily \#include $<$utility$>$}\newline
+{\ttfamily \#include $<$vector$>$}\newline
+{\ttfamily \#include "{}token.\+hpp"{}}\newline
+Include dependency graph for lexer.\+hpp\+:
+\nopagebreak
+\begin{figure}[H]
+\begin{center}
+\leavevmode
+\includegraphics[width=350pt]{lexer_8hpp__incl}
+\end{center}
+\end{figure}
+\doxysubsubsubsection*{Typedefs}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{lexer_8hpp_ae8d13f6bbac2834315fcbb8006d9e6cd}\label{lexer_8hpp_ae8d13f6bbac2834315fcbb8006d9e6cd} 
+typedef std\+::pair$<$ \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f}{Token}}, std\+::string $>$ {\bfseries Lexeme}
+\begin{DoxyCompactList}\small\item\em a lexeme, a token and information attached to it. \end{DoxyCompactList}\end{DoxyCompactItemize}
+\doxysubsubsubsection*{Functions}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{lexer_8hpp_a5fee9cd8d297943e280c760c9f568c6b}\label{lexer_8hpp_a5fee9cd8d297943e280c760c9f568c6b} 
+\mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f}{Token}} {\bfseries keyword} (int \texorpdfstring{$\ast$}{*}i, std\+::string \texorpdfstring{$\ast$}{*}buffer, std\+::string \texorpdfstring{$\ast$}{*}source)
+\begin{DoxyCompactList}\small\item\em consumes characters until the end of an identifier and returns a token associated with the keyword or IDENT if no keyword was matched \end{DoxyCompactList}\item 
+\Hypertarget{lexer_8hpp_a0243f24ba70eab02c1b5aea229dae378}\label{lexer_8hpp_a0243f24ba70eab02c1b5aea229dae378} 
+std\+::vector$<$ \mbox{\hyperlink{lexer_8hpp_ae8d13f6bbac2834315fcbb8006d9e6cd}{Lexeme}} $>$ {\bfseries generate\+\_\+lexemes} (std\+::string source)
+\begin{DoxyCompactList}\small\item\em generates a vector of lexemes corresponding to the source code provided \end{DoxyCompactList}\item 
+\Hypertarget{lexer_8hpp_ac4277e6b0ee4b0bf6c72c7fa804c7168}\label{lexer_8hpp_ac4277e6b0ee4b0bf6c72c7fa804c7168} 
+void {\bfseries empty\+\_\+and\+\_\+push} (std\+::string \texorpdfstring{$\ast$}{*}buffer, \mbox{\hyperlink{token_8hpp_a6a9e93b081bad7fc74c17306fb168c1f}{Token}} tok, std\+::vector$<$ \mbox{\hyperlink{lexer_8hpp_ae8d13f6bbac2834315fcbb8006d9e6cd}{Lexeme}} $>$ \texorpdfstring{$\ast$}{*}out)
+\begin{DoxyCompactList}\small\item\em the lexeme {\ttfamily (tok,\texorpdfstring{$\ast$}{*}buffer)} is pushed into {\ttfamily out} and {\ttfamily buffer} is emptied \end{DoxyCompactList}\end{DoxyCompactItemize}
