@@ -121,6 +121,13 @@ Node Table::parse(std::vector<Lexeme> input) {
     // tree_stack[0]->to_string(),
     //            stack.size());
 
+    if (!stack.size()) {
+      std::print("\x1b[38:5:9mERROR\x1b[0m : expected {}, but found "
+                 "END_OF_TOKEN_STREAM\n",
+                 object_to_string(stack.back()));
+      break;
+    }
+
 #ifdef DEBUG
     printf("%zu\n", stack.size());
     if ((int)stack.size() > 0) {
@@ -141,8 +148,12 @@ Node Table::parse(std::vector<Lexeme> input) {
 #ifdef DEBUG
       printf("reduce\n");
 #endif
-      if (stack.back() != cur.first) {
-        printf("CRITICAL ERROR : mismatch in forced reduce \n");
+      if (stack.back() != std::get<Token>(cur)) {
+        std::print(
+            "\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but found {}\n",
+            std::get<Position>(cur).line, std::get<Position>(cur).column,
+            object_to_string(stack.back()),
+            object_to_string(std::get<Token>(cur)));
         // exit(0);
       }
 
@@ -163,7 +174,7 @@ Node Table::parse(std::vector<Lexeme> input) {
       printf("explicit\n");
 #endif
 
-      auto rw = this->get(stack.back(), cur.first);
+      auto rw = this->get(stack.back(), std::get<Token>(cur));
       if (rw.has_value()) {
         Rule r = rw.value();
 
@@ -184,7 +195,9 @@ Node Table::parse(std::vector<Lexeme> input) {
         }
         // printf("\n");
       } else {
-        std::print("No rule found\n");
+        std::print("\x1b[38:5:9mERROR\x1b[0m ({},{}) : unexpected token {}\n",
+                   std::get<Position>(cur).line, std::get<Position>(cur).column,
+                   object_to_string(std::get<Token>(cur)));
         std::abort();
       }
     }

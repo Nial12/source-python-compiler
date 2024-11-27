@@ -12,7 +12,8 @@ std::string escape(std::string s) {
 
 std::string Node::to_string() {
   if (is_terminal) {
-    return std::format(" {} ", escape(TOKEN_TXT[this->construct]));
+    return std::format(" {{{} : \"{}\"}} ", escape(TOKEN_TXT[this->construct]),
+                       escape(this->value));
   }
   std::string childf;
   for (auto i : this->children) {

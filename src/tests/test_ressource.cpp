@@ -4,8 +4,8 @@
 
 bool lexeme_compare(Lexeme lexeme_test, Lexeme lexeme_file,
                     std::vector<std::pair<Lexeme, Lexeme>> *v) {
-  if (lexeme_test.first == lexeme_file.first &&
-      lexeme_test.second == lexeme_file.second) {
+  if (std::get<0>(lexeme_test) == std::get<0>(lexeme_file) &&
+      std::get<1>(lexeme_test) == std::get<1>(lexeme_file)) {
     return true;
   } else {
     v->emplace_back(lexeme_test, lexeme_file);
@@ -18,9 +18,9 @@ bool lexeme_vec_compare(std::vector<Lexeme> v_test, std::vector<Lexeme> v_file,
   bool passed = true;
   while (v_test.size() != v_file.size()) {
     if (v_test.size() < v_file.size()) {
-      v_test.emplace_back(SIZE_MISMATCH, "");
+      v_test.emplace_back(SIZE_MISMATCH, "", Position{0, 0});
     } else {
-      v_file.emplace_back(SIZE_MISMATCH, "");
+      v_file.emplace_back(SIZE_MISMATCH, "", Position{0, 0});
     }
   }
   for (size_t k = 0; k < v_test.size(); k++) {
@@ -35,10 +35,10 @@ void lexeme_vec_error(std::vector<std::pair<Lexeme, Lexeme>> v_error) {
   for (size_t k = 0; k < v_error.size(); k++) {
     printf("\033[38;5;91mGiven : (%s, %s) is different from generated : (%s, "
            "%s)\033[0m\n",
-           TOKEN_TXT[v_error[k].first.first].c_str(),
-           v_error[k].first.second.c_str(),
-           TOKEN_TXT[v_error[k].second.first].c_str(),
-           v_error[k].second.second.c_str());
+           TOKEN_TXT[std::get<0>(v_error[k].first)].c_str(),
+           std::get<1>(v_error[k].first).c_str(),
+           TOKEN_TXT[std::get<0>(v_error[k].second)].c_str(),
+           std::get<1>(v_error[k].second).c_str());
   }
 }
 

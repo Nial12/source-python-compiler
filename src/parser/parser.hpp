@@ -28,6 +28,18 @@ typedef enum {
   EXPR7,
   EXPR8,
   EXPR_,
+  AEXPR2_,
+  EXPR2_,
+  AEXPR3_,
+  EXPR3_,
+  EXPR4_,
+  AEXPR5_,
+  EXPR5_,
+  AEXPR6_,
+  EXPR6_,
+  AEXPR7_,
+  EXPR7_,
+  EXPR8_,
   PRINTEXP,
   RETEXP,
   IFBLOCK,
@@ -202,6 +214,10 @@ const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {EXPR4, false},       {AEXPR5, true},      {EXPR5, false},
     {AEXPR6, true},       {EXPR6, false},      {AEXPR7, true},
     {EXPR7, false},       {EXPR8, false},      {EXPR_, false},
+    {AEXPR2_, true},      {EXPR2_, false},     {AEXPR3_, true},
+    {EXPR3_, false},      {EXPR4_, false},     {AEXPR5_, true},
+    {EXPR5_, false},      {AEXPR6_, true},     {EXPR6_, false},
+    {AEXPR7_, true},      {EXPR7_, false},     {EXPR8_, false},
     {PRINTEXP, false},    {RETEXP, false},     {IFBLOCK, false},
     {ELSEBLOCK, false},   {FORBLOCK, false},   {BLOCK, false},
     {IRR, false},         {INSTMT, false},     {FUNBLOCK, false},
@@ -259,11 +275,44 @@ const std::vector<Rule> RULESET = {
     {EXPR8, STR, AFTERSTR},
     {EXPR8, LBRACK, EXPR_F, RBRACK},
 
-    {EXPR_, IRR},
-    {EXPR_, LPAREN, EXPR, RPAREN, BRACKEXPR},
-    {EXPR_, STR, AFTERSTR},
-    {EXPR_, NOT, IRRPAREN},
-    {EXPR_, LBRACK, EXPR_F, RBRACK},
+    {EXPR_, EXPR2_, AEXPR2_},
+
+    {AEXPR2_, OR, EXPR},
+    {AEXPR2_},
+
+    {EXPR2_, EXPR3_, AEXPR3_},
+
+    {AEXPR3_, AND, EXPR2},
+    {AEXPR3_},
+
+    {EXPR3_, NOT, EXPR3},
+    {EXPR3_, EXPR4_},
+
+    {EXPR4_, EXPR5_, AEXPR5_},
+
+    {AEXPR5_, COMP, EXPR5},
+    {AEXPR5_},
+
+    {EXPR5_, EXPR6_, AEXPR6_},
+
+    {AEXPR6_, PLUS, EXPR5},
+    {AEXPR6_, MINUS, EXPR5},
+    {AEXPR6_},
+
+    {EXPR6_, EXPR7_, AEXPR7_},
+
+    {AEXPR7_, STAR, EXPR6},
+    {AEXPR7_, DIV, EXPR6},
+    {AEXPR7_, MOD, EXPR6},
+    {AEXPR7_},
+
+    {EXPR7_, MINUS, EXPR7},
+    {EXPR7_, EXPR8_},
+
+    {EXPR8_, IRR},
+    {EXPR8_, LPAREN, EXPR, RPAREN, BRACKEXPR},
+    {EXPR8_, STR, AFTERSTR},
+    {EXPR8_, LBRACK, EXPR_F, RBRACK},
 
     {PRINTEXP, PRINT, EXPR},
 
