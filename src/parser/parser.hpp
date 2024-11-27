@@ -218,14 +218,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {IRRPAREN, {NEWLINE}},
     {BRACKARGEXPR, {NEWLINE}},
     {AFTERSTR,
-<<<<<<< HEAD
      {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
       COLON, COMMA}}};
-=======
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
-};
->>>>>>> louis
 
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {FIL, true},          {INTERNAL_S, true},  {AFTERINSTMT, true},
