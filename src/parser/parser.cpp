@@ -131,11 +131,16 @@ Node Table::parse(std::vector<Lexeme> input) {
 #endif
 
     Lexeme cur = input[i];
+
+#ifdef DEBUG
     std::cout << "lexeme read : " << cur.first << " (" << cur.second
               << "), Last of stack : " << stack.back() << "\n";
+#endif
 
     if (stack.back() < TOKEN_LAST) {
+#ifdef DEBUG
       printf("reduce\n");
+#endif
       if (stack.back() != cur.first) {
         printf("CRITICAL ERROR : mismatch in forced reduce \n");
         // exit(0);
@@ -147,12 +152,16 @@ Node Table::parse(std::vector<Lexeme> input) {
 
       i++;
     } else if (stack.back() == END_OF_RULE) {
+#ifdef DEBUG
       printf("[EOR]\n");
+#endif
 
       tree_stack.pop_back();
       stack.pop_back();
     } else {
+#ifdef DEBUG
       printf("explicit\n");
+#endif
 
       auto rw = this->get(stack.back(), cur.first);
       if (rw.has_value()) {

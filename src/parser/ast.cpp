@@ -22,3 +22,47 @@ std::string Node::to_string() {
                      escape(NONTERMINAL_TXT[this->construct - TOKEN_LAST]),
                      childf);
 }
+
+// to use on Nodes EXPRn with a rule of type EXPRn -> EXPR(n+1) AEXPR(n+1)
+// checks if AEXPR(n+1) leads to ε
+bool is_after_empty(Node* n){
+  Node after = n->children[1];
+  return !after.children.size();
+}
+
+// replace a node by it's first child and continue exploration for removal of expr chains
+void collapse_and_continue(Node *n){
+  n->is_terminal = n->children[0].is_terminal;
+  n->construct = n->children[0].construct;
+  n->value = n->children[0].value;
+  n->children = n->children[0].children;
+  return remove_expr_chain(n);
+}
+
+// removes superficial expression chains in the tree
+void remove_expr_chain(Node* n){
+  switch(n->construct){
+    case EXPR:
+    case EXPR2:
+    case EXPR4:
+    case EXPR5:
+    case EXPR6:
+      if(!is_after_empty(n)){
+        remove_expr_chain(&n->children[0]);
+        return remove_expr_chain(&n->children[1].children[1]);
+      }
+      return collapse_and_continue(n);
+
+    case EXPR3:
+    case EXPR7:
+      if(n->children.size() == 2){
+        remove_expr_chain(&n->children[1]);
+        return;
+      }
+      return collapse_and_continue(n);
+    default:
+      for (auto i = n->children.begin();i!=n->children.end();i++){
+        remove_expr_chain(&*i);
+      }
+  }
+}

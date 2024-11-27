@@ -1,15 +1,14 @@
 File -> NEWLINE_s Internal_s .
 
-Internal_s -> Internal Internal_s.
+Internal_s -> Internal AInternal.
 Internal_s -> .
-Internal_s -> Instmt AfterInstmt.
 
-AfterInstmt -> .
-AfterInstmt -> NEWLINE.
+AInternal -> NEWLINE_s Internal_s.
 
 Internal -> Forblock.
 Internal -> Funblock.
 Internal -> Ifblock Elseblock_m.
+Internal -> Instmt NEWLINE.
 
 Expr -> Expr2 AExpr2 .
 
