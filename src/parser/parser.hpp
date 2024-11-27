@@ -212,7 +212,7 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
 };
 
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
-    {FIL, true},          {INTERNAL_S, true},  {AFTERINSTMT, true},
+    {FIL, true},          {INTERNAL_S, true},  {AINTERNAL, true},
     {INTERNAL, false},    {EXPR, false},       {AEXPR2, true},
     {EXPR2, false},       {AEXPR3, true},      {EXPR3, false},
     {EXPR4, false},       {AEXPR5, true},      {EXPR5, false},
