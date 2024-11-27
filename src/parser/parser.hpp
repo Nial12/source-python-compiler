@@ -73,7 +73,7 @@ const int END_OF_RULE = NONTERMINAL_LAST + 1;
 //! in first place.
 const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {FIL,
-     {NEWLINE, LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, INT,
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, INT,
       TRUE, FALSE, NONE, DEF}},
     {INTERNAL_S,
      {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, INT, TRUE, FALSE,
