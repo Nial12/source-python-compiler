@@ -60,6 +60,7 @@ std::unordered_set<Object> get_first(Rule r) {
 Table::Table(std::vector<Rule> ruleset) {
   for (auto r : ruleset) {
     Object i = r[0];
+    std::print("{}\n", object_to_string(r[0]));
     auto fs = get_first(r);
 #ifdef DEBUG
     for (size_t j = 0; j < r.size(); j++)
