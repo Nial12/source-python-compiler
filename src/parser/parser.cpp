@@ -6,6 +6,8 @@
 #include <unordered_map>
 #include <vector>
 
+#define DEBUG
+
 bool is_terminal(Object i) { return i < TOKEN_LAST; }
 
 std::unordered_set<Object> get_first(Rule r) {
@@ -59,18 +61,24 @@ Table::Table(std::vector<Rule> ruleset) {
   for (auto r : ruleset) {
     Object i = r[0];
     auto fs = get_first(r);
-    for (int j = 0; j < r.size(); j++)
+#ifdef DEBUG
+    for (size_t j = 0; j < r.size(); j++)
       std::print(" {} ", object_to_string(r[j]));
     printf(" || ");
+#endif
     for (const Object f : fs) {
+#ifdef DEBUG
       std::print("{} ", object_to_string(f));
+#endif
       // printf("%d\t", f);
       if (this->t[i - TOKEN_LAST][f].has_value()) {
         std::print("So we messed up the table ...\n");
       }
       this->t[i - TOKEN_LAST][f] = r;
     }
+#ifdef DEBUG
     printf("\n");
+#endif
   }
 }
 
@@ -80,6 +88,7 @@ std::optional<Rule> Table::get(Object i, Object j) {
 
 Node Table::parse(std::vector<Lexeme> input) {
 
+#ifdef DEBUG
   for (int i = 0; i < TOKEN_LAST; i++) {
     std::print(" {} |", object_to_string(i));
   }
@@ -89,7 +98,7 @@ Node Table::parse(std::vector<Lexeme> input) {
       auto u = this->get(k, i);
       if (u.has_value()) {
         Rule r = u.value();
-        for (int j = 0; j < r.size(); j++)
+        for (size_t j = 0; j < r.size(); j++)
           std::print(" {} ", object_to_string(r[j]));
       } else {
         printf(" x ");
@@ -98,6 +107,7 @@ Node Table::parse(std::vector<Lexeme> input) {
     }
     printf("\n");
   }
+#endif
 
   std::vector<Object> stack = {FIL};
 
@@ -111,12 +121,14 @@ Node Table::parse(std::vector<Lexeme> input) {
     // tree_stack[0]->to_string(),
     //            stack.size());
 
-    printf("%d\n", stack.size());
+#ifdef DEBUG
+    printf("%zu\n", stack.size());
     if ((int)stack.size() > 0) {
       for (size_t v = 0; v < stack.size(); v++)
         std::print("{}+", object_to_string(stack[v]));
-      printf("s%d\n", stack.size());
+      printf("s%zu\n", stack.size());
     }
+#endif
 
     Lexeme cur = input[i];
     std::cout << "lexeme read : " << cur.first << " (" << cur.second
