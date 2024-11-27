@@ -12,7 +12,7 @@
 typedef enum {
   FIL = TOKEN_LAST,
   INTERNAL_S,
-  AFTERINSTMT,
+  AINTERNAL,
   INTERNAL,
   EXPR,
   AEXPR2,
@@ -117,7 +117,6 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {IRRPAREN, {LPAREN, INT, TRUE, FALSE, NONE}},
     {BRACKARGEXPR, {LPAREN, LBRACK, ASSIGN}},
     {AFTERSTR, {LBRACK}},
-
 };
 
 //! Associates to each `NonTerminal` the set of `Token`s that can follow said
@@ -127,8 +126,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {INTERNAL_S, {END, END_OF_TOKEN_STREAM}},
     {AFTERINSTMT, {END, END_OF_TOKEN_STREAM}},
     {INTERNAL,
-     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
-      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END,
+      INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {EXPR, {NEWLINE, RPAREN, RBRACK, COLON, END, COMMA, END_OF_TOKEN_STREAM}},
     {AEXPR2, {NEWLINE, RPAREN, RBRACK, COLON, END, COMMA, END_OF_TOKEN_STREAM}},
     {EXPR2,
@@ -167,17 +166,17 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {PRINTEXP, {NEWLINE, END, END_OF_TOKEN_STREAM}},
     {RETEXP, {NEWLINE, END, END_OF_TOKEN_STREAM}},
     {IFBLOCK,
-     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE, FOR, END, INT,
-      TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE, FOR,
+      END, INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {ELSEBLOCK,
-     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
-      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END,
+      INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {FORBLOCK,
-     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
-      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END,
+      INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {BLOCK,
-     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE, FOR, END, INT,
-      TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE, FOR,
+      END, INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {IRR,
      {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
       COLON, END, COMMA, END_OF_TOKEN_STREAM}},
@@ -189,8 +188,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
      {LPAREN, STR, NOT, LBRACK, IDENT, PRINT, RETURN, IF, FOR, END, INT, TRUE,
       FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {ELSEBLOCK_M,
-     {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
-      FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+     {NEWLINE, NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END,
+      INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {EXPR_S, {RPAREN, RBRACK}},
     {EXPR_F, {RPAREN, RBRACK}},
     {IDENT_S, {RPAREN}},
@@ -205,7 +204,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {BRACKARGEXPR, {NEWLINE, END, END_OF_TOKEN_STREAM}},
     {AFTERSTR,
      {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, END, COMMA, END_OF_TOKEN_STREAM}}};
+      COLON, END, COMMA, END_OF_TOKEN_STREAM}},
+};
 
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {FIL, true},          {INTERNAL_S, true},  {AFTERINSTMT, true},
@@ -220,7 +220,8 @@ const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {NEWLINE_S, true},    {ELSEBLOCK_M, true}, {EXPR_S, true},
     {EXPR_F, true},       {IDENT_S, true},     {IDENT_F, true},
     {BRACKEXPR, true},    {BRACKARGS, true},   {IRRPAREN, false},
-    {BRACKARGEXPR, true}, {AFTERSTR, true}};
+    {BRACKARGEXPR, true}, {AFTERSTR, true},
+};
 
 //! Represents a rule from a grammar, the first element is the `NonTerminal` to
 //! which the rule is reduced.
@@ -234,16 +235,15 @@ typedef std::vector<Object> Rule;
 const std::vector<Rule> RULESET = {
     {FIL, NEWLINE_S, INTERNAL_S},
 
-    {INTERNAL_S, INTERNAL, INTERNAL_S},
+    {INTERNAL_S, INTERNAL, AINTERNAL},
     {INTERNAL_S},
-    {INTERNAL_S, INSTMT, AFTERINSTMT},
 
-    {AFTERINSTMT},
-    {AFTERINSTMT, NEWLINE},
+    {AINTERNAL, NEWLINE_S, INTERNAL_S},
 
     {INTERNAL, FORBLOCK},
     {INTERNAL, FUNBLOCK},
     {INTERNAL, IFBLOCK, ELSEBLOCK_M},
+    {INTERNAL, INSTMT, NEWLINE},
 
     EXPRN(, 2, OR),
     EXPRN(2, 3, AND),
@@ -251,7 +251,9 @@ const std::vector<Rule> RULESET = {
     {EXPR3, NOT, EXPR3},
     {EXPR3, EXPR4},
 
-    EXPRN(4, 5, COMP),
+    {EXPR4, EXPR5, AEXPR5},
+    {AEXPR5, COMP, EXPR5},
+    {AEXPR5},
 
     EXPRN(5, 6, PLUS),
     {AEXPR6, MINUS, EXPR5},
@@ -277,7 +279,7 @@ const std::vector<Rule> RULESET = {
 
     {PRINTEXP, PRINT, EXPR},
 
-    {RETEXP, PRINT, EXPR},
+    {RETEXP, RETURN, EXPR},
 
     {IFBLOCK, IF, EXPR, COLON, BLOCK},
 
@@ -311,6 +313,12 @@ const std::vector<Rule> RULESET = {
 
     {EXPR_F, EXPR, EXPR_S},
     {EXPR_F},
+
+    {IDENT_S, COMMA, IDENT, IDENT_S},
+    {IDENT_S},
+
+    {IDENT_F, IDENT, IDENT_S},
+    {IDENT_F},
 
     {BRACKEXPR, LBRACK, EXPR, RBRACK},
     {BRACKEXPR},
