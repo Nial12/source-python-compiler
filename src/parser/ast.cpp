@@ -2,11 +2,9 @@
 #include "parser.hpp"
 
 std::string escape(std::string s) {
-  size_t b = s.find("_");
-  if (b == std::string::npos) {
-    return s;
+  for (size_t b = s.find("_"); b != std::string::npos; b = s.find("_")) {
+    s.insert(s.begin() + b, '\\');
   }
-  s.insert(s.begin() + b, '\\');
   return s;
 }
 
