@@ -67,10 +67,7 @@ const std::string NONTERMINAL_TXT[] = {
     "BRACKARGEXPR", "AFTERSTR",    "NONTERMINAL_LAST",
 };
 
-const int EMPTY_WORD = NONTERMINAL_LAST;
-//! Indicates the end of a token stream
-const int END_OF_TOKEN_STREAM = EMPTY_WORD + 1;
-const int END_OF_RULE = END_OF_TOKEN_STREAM + 1;
+const int END_OF_RULE = NONTERMINAL_LAST + 1;
 
 //! Associates to each `NonTerminal` the set of `Token`s that can be genereated
 //! in first place.
@@ -194,6 +191,7 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {ELSEBLOCK_M,
      {NOT, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, END, INT, TRUE,
       FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
+    {EXPR_S, {RPAREN, RBRACK}},
     {EXPR_F, {RPAREN, RBRACK}},
     {IDENT_S, {RPAREN}},
     {IDENT_F, {RPAREN}},
@@ -269,13 +267,13 @@ const std::vector<Rule> RULESET = {
     {EXPR8, LPAREN, EXPR, RPAREN, BRACKEXPR},
     {EXPR8, IDENT, BRACKARGS},
     {EXPR8, STR, AFTERSTR},
-    {EXPR8, LPAREN, EXPR_F, RBRACK},
+    {EXPR8, LBRACK, EXPR_F, RBRACK},
 
     {EXPR_, IRR},
     {EXPR_, LPAREN, EXPR, RPAREN, BRACKEXPR},
     {EXPR_, STR, AFTERSTR},
     {EXPR_, NOT, IRRPAREN},
-    {EXPR_, LPAREN, EXPR_F, RBRACK},
+    {EXPR_, LBRACK, EXPR_F, RBRACK},
 
     {PRINTEXP, PRINT, EXPR},
 
@@ -332,9 +330,9 @@ const std::vector<Rule> RULESET = {
 };
 
 struct Table {
-  Rule t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
+  std::optional<Rule> t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
 
   Table(std::vector<Rule>);
-  Rule get(Object i, Object j);
+  std::optional<Rule> get(Object i, Object j);
   Node parse(std::vector<Lexeme> input);
 };

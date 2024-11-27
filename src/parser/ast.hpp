@@ -11,7 +11,7 @@ struct Node {
   int construct;
   std::string value;
   Node *parent;
-  std::vector<Node> *children;
+  std::vector<Node> children;
 
   Node(Object constr, Node *parent) {
     this->is_terminal = false;
@@ -20,18 +20,12 @@ struct Node {
     this->children = {};
   };
   Node(Lexeme lex, Node *parent) {
-    this->is_terminal = false;
+    this->is_terminal = true;
     this->construct = lex.first;
     this->value = lex.second;
     this->parent = parent;
     this->children = {};
   };
 
-  std::string to_string() {
-    std::string childf;
-    for (auto i : *this->children) {
-      childf.append(i.to_string());
-    }
-    return std::format("[.{} {}]", this->construct, childf);
-  }
+  std::string to_string();
 };
