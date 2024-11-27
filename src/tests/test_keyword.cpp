@@ -13,14 +13,14 @@ void test_keyword() {
   std::string source = buffer.str();
   std::vector<Lexeme> lexemes = generate_lexemes(source);
   std::vector<Lexeme> v_test;
-  v_test.emplace_back(IDENT, "a");
-  v_test.emplace_back(ASSIGN, "=");
-  v_test.emplace_back(TRUE, "");
-  v_test.emplace_back(COMP, "!=");
-  v_test.emplace_back(FALSE, "");
-  v_test.emplace_back(NEWLINE, "");
-  v_test.emplace_back(IDENT, "b");
-  v_test.emplace_back(ASSIGN, "=");
-  v_test.emplace_back(NONE, "");
+  v_test.emplace_back(IDENT, "a", Position{0, 0});
+  v_test.emplace_back(ASSIGN, "=", Position{0, 0});
+  v_test.emplace_back(TRUE, "", Position{0, 0});
+  v_test.emplace_back(COMP, "!=", Position{0, 0});
+  v_test.emplace_back(FALSE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(IDENT, "b", Position{0, 0});
+  v_test.emplace_back(ASSIGN, "=", Position{0, 0});
+  v_test.emplace_back(NONE, "", Position{0, 0});
   test_ending(file, v_test, lexemes);
 }

@@ -14,9 +14,9 @@ void test_comment() {
   std::vector<Lexeme> lexemes = generate_lexemes(source);
   std::vector<Lexeme> v_test;
 
-  v_test.emplace_back(NEWLINE, "");
-  v_test.emplace_back(NEWLINE, "");
-  v_test.emplace_back(NEWLINE, "");
-  v_test.emplace_back(STR, "nya # uwu ");
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(STR, "nya # uwu ", Position{0, 0});
   test_ending(file, v_test, lexemes);
 }

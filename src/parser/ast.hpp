@@ -10,6 +10,7 @@ struct Node {
   bool is_terminal;
   int construct;
   std::string value;
+  Position position;
   Node *parent;
   std::vector<Node> children;
 
@@ -21,8 +22,9 @@ struct Node {
   };
   Node(Lexeme lex, Node *parent) {
     this->is_terminal = true;
-    this->construct = lex.first;
-    this->value = lex.second;
+    this->construct = std::get<Token>(lex);
+    this->value = std::get<std::string>(lex);
+    this->position = std::get<Position>(lex);
     this->parent = parent;
     this->children = {};
   };
