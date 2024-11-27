@@ -26,13 +26,10 @@ build/%.o: %.cpp
 add_test_flag:
 	$(eval CFLAGS += -DIS_TEST)
 
-test: add_test_flag $(SRC) $(TEST_SRC)
-	$(CC) $(CFLAGS) $(subst build/src/main.o,,$(SRC)) $(TEST_SRC) $(LIBS) -o test
-
 format:
 	./format.sh
 
-doc:
+doc: 
 	make -C ./doc doc
 
 latex:
@@ -43,10 +40,10 @@ htmldoc :
 
 clean:
 	rm -rf build/*
-	rm -f main test
+	rm -f main
 
 run: all
 	sh -c "./main $(args)"
 
-test_run: test
-	sh-c "valgrind ./test $(args)"
+test: all
+	sh -c "./main -test"
