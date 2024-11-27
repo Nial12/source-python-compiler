@@ -1,4 +1,5 @@
 #include "lexer/lexer.hpp"
+#include "parser/parser.hpp"
 #include "tests/test_ressource.hpp"
 #include <cstdio>
 #include <fstream>
@@ -38,8 +39,12 @@ int main(int argc, char **argv) {
     return 1;
   }
 
+  Table t = Table(RULESET);
+
   std::vector<Lexeme> lexemes = generate_lexemes(source);
-  for (Lexeme l : lexemes) {
-    std::print("({},\"{}\")\n", TOKEN_TXT[l.first], l.second);
-  }
+  // for (Lexeme l : lexemes) {
+  //   std::print("({},\"{}\")\n", TOKEN_TXT[l.first], l.second);
+  // }
+  Node n = t.parse(lexemes);
+  std::print("{}\n", n.to_string());
 }
