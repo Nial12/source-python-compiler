@@ -32,4 +32,4 @@ struct Node {
   std::string to_string();
 };
 
-void remove_expr_chain(Node*);
+void remove_expr_chain(Node *);

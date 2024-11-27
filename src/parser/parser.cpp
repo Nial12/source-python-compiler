@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-#define DEBUG
+// #define DEBUG
 
 bool is_terminal(Object i) { return i < TOKEN_LAST; }
 
