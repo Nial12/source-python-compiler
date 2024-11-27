@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-#define DEBUG
+// #define DEBUG
 
 bool is_terminal(Object i) { return i < TOKEN_LAST; }
 
@@ -138,12 +138,16 @@ Node Table::parse(std::vector<Lexeme> input) {
 #endif
 
     Lexeme cur = input[i];
-    std::cout << "lexeme read : " << std::get<Token>(cur) << " ("
-              << std::get<std::string>(cur)
+
+#ifdef DEBUG
+    std::cout << "lexeme read : " << cur.first << " (" << cur.second
               << "), Last of stack : " << stack.back() << "\n";
+#endif
 
     if (stack.back() < TOKEN_LAST) {
+#ifdef DEBUG
       printf("reduce\n");
+#endif
       if (stack.back() != std::get<Token>(cur)) {
         std::print(
             "\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but found {}\n",
@@ -159,12 +163,16 @@ Node Table::parse(std::vector<Lexeme> input) {
 
       i++;
     } else if (stack.back() == END_OF_RULE) {
+#ifdef DEBUG
       printf("[EOR]\n");
+#endif
 
       tree_stack.pop_back();
       stack.pop_back();
     } else {
+#ifdef DEBUG
       printf("explicit\n");
+#endif
 
       auto rw = this->get(stack.back(), std::get<Token>(cur));
       if (rw.has_value()) {
