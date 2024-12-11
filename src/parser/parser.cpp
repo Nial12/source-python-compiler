@@ -141,7 +141,7 @@ Node Table::parse(std::vector<Lexeme> input) {
     Lexeme cur = input[i];
 
 #ifdef DEBUG
-    std::cout << "lexeme read : " << cur.first << " (" << cur.second
+    std::cout << "lexeme read : " << std::get<0>(cur) << " (" << std::get<1>(cur)
               << "), Last of stack : " << stack.back() << "\n";
 #endif
 
