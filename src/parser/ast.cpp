@@ -34,10 +34,14 @@ bool is_after_empty(Node *n) {
 // replace a node by it's first child and continue exploration for removal of
 // expr chains
 void collapse_and_continue(Node *n) {
+  printf("%s\n",NONTERMINAL_TXT[n->construct-TOKEN_LAST].c_str());
   n->is_terminal = n->children[0].is_terminal;
   n->construct = n->children[0].construct;
   n->value = n->children[0].value;
-  n->children = n->children[0].children;
+  auto a = n->children[0].children;
+  printf("uwu\n");
+  n->children = a;
+  printf("owo\n");
   return remove_expr_chain(n);
 }
 
@@ -49,6 +53,11 @@ void remove_expr_chain(Node *n) {
   case EXPR4:
   case EXPR5:
   case EXPR6:
+  case EXPR_:
+  case EXPR2_:
+  case EXPR4_:
+  case EXPR5_:
+  case EXPR6_:
     if (!is_after_empty(n)) {
       remove_expr_chain(&n->children[0]);
       return remove_expr_chain(&n->children[1].children[1]);
@@ -57,6 +66,8 @@ void remove_expr_chain(Node *n) {
 
   case EXPR3:
   case EXPR7:
+  case EXPR3_:
+  case EXPR7_:
     if (n->children.size() == 2) {
       remove_expr_chain(&n->children[1]);
       return;
