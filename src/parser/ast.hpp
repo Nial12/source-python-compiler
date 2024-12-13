@@ -62,3 +62,9 @@ void remove_useless_non_terminal_from_set(Node *n,
 
 //! Calls `remove_useless_non_terminal_from_set` with the right `unordered_set`
 void remove_useless_non_terminal(Node *n);
+
+//! remove instmt with single child and replace instances of [Intmt, Ident, [BrackArgExpr, Assign, A]] with [Assign, Ident, A]
+void remove_instmt(Node *n);
+
+//!
+void remove_printexp_retexp(Node *n);

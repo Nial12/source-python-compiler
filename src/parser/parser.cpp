@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-// #define DEBUG
+#define DEBUG
 
 bool is_terminal(Object i) { return i < TOKEN_LAST; }
 
@@ -93,7 +93,6 @@ Node Table::parse(std::vector<Lexeme> input) {
   for (int i = 0; i < TOKEN_LAST; i++) {
     std::print(" {} |", object_to_string(i));
   }
-  printf("\n");
   for (int k = TOKEN_LAST; k < NONTERMINAL_LAST; k++) {
     for (int i = 0; i < TOKEN_LAST; i++) {
       auto u = this->get(k, i);

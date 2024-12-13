@@ -108,7 +108,7 @@ Instmt -> Printexp .
 Instmt -> Retexp .
 Instmt -> IDENT BrackArgExpr.
 
-Funblock -> DEF IDENT LPAREN IDENT_f RPAREN COMMA Block .
+Funblock -> DEF IDENT LPAREN IDENT_f RPAREN COLON Block .
 
 NEWLINE_s -> NEWLINE NEWLINE_s .
 NEWLINE_s -> .

@@ -49,15 +49,14 @@ void adoption(Node* n, std::vector<Node> a){
   }
 }
 
-// replace a node by it's first child and continue exploration for removal of
-// expr chains
-void collapse_and_continue(Node *n) {
+// replace a node by it's first child and continue exploration
+void collapse_and_continue(Node *n, void fct(Node*)) {
   n->is_terminal = n->children[0].is_terminal;
   n->construct = n->children[0].construct;
   n->value = n->children[0].value;
   auto a = n->children[0].children;
   adoption(n,a);
-  return remove_expr_chain(n);
+  return fct(n);
 }
 
 // removes superficial expression chains in the tree
@@ -77,7 +76,7 @@ void remove_expr_chain(Node *n) {
       remove_expr_chain(&n->children[0]);
       return remove_expr_chain(&n->children[1].children[1]);
     }
-    return collapse_and_continue(n);
+    return collapse_and_continue(n,remove_expr_chain);
   }
 
   case EXPR3:
@@ -88,7 +87,7 @@ void remove_expr_chain(Node *n) {
       remove_expr_chain(&n->children[1]);
       return;
     }
-    return collapse_and_continue(n);
+    return collapse_and_continue(n,remove_expr_chain);
   }
   default: {
     for (auto i = n->children.begin(); i != n->children.end(); i++) {
@@ -99,7 +98,6 @@ void remove_expr_chain(Node *n) {
 }
 
 void swap_operator_place(Node* n){
-  printf("nya: %s\n",object_to_string(n->construct).c_str());
   switch (n->construct) {
   case EXPR:
   case EXPR2:
@@ -118,8 +116,6 @@ void swap_operator_place(Node* n){
     n->children.pop_back();
     n->children.emplace_back(a);
     a.parent = n;
-
-    printf("nya 2: %s :: %s\n",object_to_string(n->construct).c_str(),object_to_string(a.construct).c_str());
     return swap_operator_place(n);
   }
 
@@ -127,12 +123,12 @@ void swap_operator_place(Node* n){
   case EXPR7:
   case EXPR3_:
   case EXPR7_: {
+    swap_operator_place(&n->children[1]);
     n->is_terminal = true;
     n->construct = n->children[0].construct;
     n->value = n->children[0].value;
-    auto a = n->children[1].children;
-    adoption(n,a);
-    return swap_operator_place(n);
+    n->children.erase(n->children.begin());
+    return ;
   }
   default: {
     for (auto i = n->children.begin(); i != n->children.end(); i++) {
@@ -146,11 +142,11 @@ void remove_useless_non_terminal_from_set(Node *n,
                                           std::unordered_set<Object> s) {
 
   for (uint i = 0; i < n->children.size();) {
+    remove_useless_non_terminal_from_set(&n->children[i], s);
     if (!n->children[i].children.size() &&
         (s.contains(n->children[i].construct))) {
       n->children.erase(n->children.begin() + i);
     } else {
-      remove_useless_non_terminal_from_set(&n->children[i], s);
       i++;
     }
   }
@@ -169,4 +165,56 @@ void remove_useless_non_terminal(Node *n) {
       AFTERSTR,
   };
   remove_useless_non_terminal_from_set(n, s);
+}
+
+void remove_instmt(Node *n){
+  switch (n->construct) {
+  case INSTMT: {
+    if(n->children.size() == 1){
+      return collapse_and_continue(n,remove_instmt);
+    }
+    if(n->children[1].children.size()==2){
+      n->is_terminal = n->children[1].children[0].is_terminal;
+      n->construct = n->children[1].children[0].construct;
+      n->position = n->children[1].children[0].position;
+      n->value = n->children[1].children[0].value;
+      
+      auto a = n->children[1].children[1];
+      n->children.pop_back();
+      n->children.emplace_back(a);
+      a.parent = n;
+
+      return remove_instmt(n);
+    }
+    
+  }
+
+  default: {
+    for (auto i = n->children.begin(); i != n->children.end(); i++) {
+      remove_instmt(&*i);
+    }
+  }
+  }
+}
+
+void remove_printexp_retexp(Node *n){
+  switch (n->construct) {
+  case RETEXP:
+  case PRINTEXP: {
+    n->is_terminal = n->children[0].is_terminal;
+    n->construct = n->children[0].construct;
+    n->position = n->children[0].position;
+    n->value = n->children[0].value;
+    
+    n->children.erase(n->children.begin());
+
+    return remove_printexp_retexp(n);
+  }
+
+  default: {
+    for (auto i = n->children.begin(); i != n->children.end(); i++) {
+      remove_printexp_retexp(&*i);
+    }
+  }
+  }
 }

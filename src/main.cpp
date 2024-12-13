@@ -43,19 +43,31 @@ int main(int argc, char **argv) {
   Table t = Table(RULESET);
 
   std::vector<Lexeme> lexemes = generate_lexemes(source);
-  // for (Lexeme l : lexemes) {
-  //   std::print("({},\"{}\")\n", TOKEN_TXT[l.first], l.second);
-  // }
+  for (Lexeme l : lexemes) {
+    std::print("({},\"{}\")\n", TOKEN_TXT[std::get<0>(l)], std::get<1>(l));
+  }
   Node n = t.parse(lexemes);
   std::print("{}\n", n.to_string());
 
   remove_expr_chain(&n);
-  
+
+  swap_operator_place(&n);
+
   printf("\n");
   std::print("{}\n", n.to_string());
 
-  swap_operator_place(&n);
   remove_useless_non_terminal(&n);
+
+  printf("\n");
+  std::print("{}\n", n.to_string());
+
+  remove_instmt(&n);
+
+  printf("\n");
+  std::print("{}\n", n.to_string());
+
+  remove_printexp_retexp(&n);
+
   printf("\n");
   std::print("{}\n", n.to_string());
 }

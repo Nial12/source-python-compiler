@@ -65,7 +65,7 @@ typedef enum {
 
 //! An array used to convert `NonTerminal` to string.
 const std::string NONTERMINAL_TXT[] = {
-    "FIL",          "INTERNAL_S",  "AFTERINSTMT",
+    "FIL",          "INTERNAL_S",  "AFTERINTERNAL",
     "INTERNAL",     "EXPR",        "AEXPR2",
     "EXPR2",        "AEXPR3",      "EXPR3",
     "EXPR4",        "AEXPR5",      "EXPR5",
@@ -369,7 +369,7 @@ const std::vector<Rule> RULESET = {
     {INSTMT, RETEXP},
     {INSTMT, IDENT, BRACKARGEXPR},
 
-    {FUNBLOCK, DEF, IDENT, LPAREN, IDENT_F, RPAREN, COMMA, BLOCK},
+    {FUNBLOCK, DEF, IDENT, LPAREN, IDENT_F, RPAREN, COLON, BLOCK},
 
     {NEWLINE_S, NEWLINE, NEWLINE_S},
     {NEWLINE_S},
