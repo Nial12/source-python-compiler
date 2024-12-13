@@ -17,7 +17,9 @@ struct Node {
   //! In case the `Node` is made from a `Lexeme`, `value` is it's second member.
   //! Otherwise it is not assigned.
   std::string value;
+  //! Self explanatory
   Position position;
+  //! Self explanatory
   Node *parent;
   //! Self explanatory, it can be noticed that if the `Node` is made from a
   //! `Lexeme`, children will stay empty.
