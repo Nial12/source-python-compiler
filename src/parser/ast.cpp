@@ -4,10 +4,11 @@
 #include <sys/types.h>
 
 std::string escape(std::string s) {
-  for (size_t b = s.find("_"); b != std::string::npos;
-       b = s.find("_")) { // std::string::npos is the return value of find when
-                          // it does not find anything.
-    s.insert(s.begin() + b, '\\');
+  for (size_t i = 0; i < s.size(); i++) {
+    if (s[i] == '<' || s[i] == '>' || s[i] == '_') {
+      s.insert(s.begin()+i, '\\');
+      i++;
+    }
   }
   return s;
 }
