@@ -6,16 +6,16 @@
 std::string escape(std::string s) {
   for (size_t i = 0; i < s.size(); i++) {
     if (s[i] == '_') {
-      s.insert(s.begin()+i, '\\');
+      s.insert(s.begin() + i, '\\');
       i++;
     } else if (s[i] == '<' || s[i] == '>') {
-      s.insert(s.begin()+i+1, '$');
-      s.insert(s.begin()+i, '$');
-      i+=2;
+      s.insert(s.begin() + i + 1, '$');
+      s.insert(s.begin() + i, '$');
+      i += 2;
     } else if (s[i] == '>') {
-      s.insert(s.begin()+i+1, '$');
-      s.insert(s.begin()+i, '$');
-      i+=2;
+      s.insert(s.begin() + i + 1, '$');
+      s.insert(s.begin() + i, '$');
+      i += 2;
     }
   }
   return s;
@@ -110,12 +110,9 @@ void remove_useless_non_terminal_from_set(Node *n,
     if (!n->children[i].children.size() &&
         (s.contains(n->children[i].construct))) {
       n->children.erase(n->children.begin() + i);
-      printf("%d\n", i);
     } else {
       remove_useless_non_terminal_from_set(&n->children[i], s);
       i++;
-
-      printf("%d\n", i);
     }
   }
 }
