@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include <vector>
 
-#define DEBUG
+// #define DEBUG
 
 bool is_terminal(Object i) { return i < TOKEN_LAST; }
 
@@ -60,6 +60,7 @@ std::unordered_set<Object> get_first(Rule r) {
 Table::Table(std::vector<Rule> ruleset) {
   for (auto r : ruleset) {
     Object i = r[0];
+    std::print("{}\n", object_to_string(r[0]));
     auto fs = get_first(r);
 #ifdef DEBUG
     for (size_t j = 0; j < r.size(); j++)
@@ -121,6 +122,13 @@ Node Table::parse(std::vector<Lexeme> input) {
     // tree_stack[0]->to_string(),
     //            stack.size());
 
+    if (!stack.size()) {
+      std::print("\x1b[38:5:9mERROR\x1b[0m : expected {}, but found "
+                 "END_OF_TOKEN_STREAM\n",
+                 object_to_string(stack.back()));
+      break;
+    }
+
 #ifdef DEBUG
     printf("%zu\n", stack.size());
     if ((int)stack.size() > 0) {
@@ -131,13 +139,23 @@ Node Table::parse(std::vector<Lexeme> input) {
 #endif
 
     Lexeme cur = input[i];
-    std::cout << "lexeme read : " << cur.first << " (" << cur.second
-              << "), Last of stack : " << stack.back() << "\n";
+
+#ifdef DEBUG
+    std::cout << "lexeme read : " << std::get<0>(cur) << " ("
+              << std::get<1>(cur) << "), Last of stack : " << stack.back()
+              << "\n";
+#endif
 
     if (stack.back() < TOKEN_LAST) {
+#ifdef DEBUG
       printf("reduce\n");
-      if (stack.back() != cur.first) {
-        printf("CRITICAL ERROR : mismatch in forced reduce \n");
+#endif
+      if (stack.back() != std::get<Token>(cur)) {
+        std::print(
+            "\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but found {}\n",
+            std::get<Position>(cur).line, std::get<Position>(cur).column,
+            object_to_string(stack.back()),
+            object_to_string(std::get<Token>(cur)));
         // exit(0);
       }
 
@@ -147,14 +165,18 @@ Node Table::parse(std::vector<Lexeme> input) {
 
       i++;
     } else if (stack.back() == END_OF_RULE) {
+#ifdef DEBUG
       printf("[EOR]\n");
+#endif
 
       tree_stack.pop_back();
       stack.pop_back();
     } else {
+#ifdef DEBUG
       printf("explicit\n");
+#endif
 
-      auto rw = this->get(stack.back(), cur.first);
+      auto rw = this->get(stack.back(), std::get<Token>(cur));
       if (rw.has_value()) {
         Rule r = rw.value();
 
@@ -175,10 +197,33 @@ Node Table::parse(std::vector<Lexeme> input) {
         }
         // printf("\n");
       } else {
-        std::print("No rule found\n");
+        std::print("\x1b[38:5:9mERROR\x1b[0m ({},{}) : unexpected token {}\n",
+                   std::get<Position>(cur).line, std::get<Position>(cur).column,
+                   object_to_string(std::get<Token>(cur)));
         std::abort();
       }
     }
   }
+
+  while (stack.size()) {
+    if (stack.back() == END_OF_RULE) {
+#ifdef DEBUG
+      printf("[EOR]\n");
+#endif
+
+      tree_stack.pop_back();
+      stack.pop_back();
+    } else {
+#ifdef DEBUG
+      printf("explicit\n");
+#endif
+      Node n = Node(stack.back(), tree_stack.back());
+      tree_stack.back()->children.push_back(n);
+      tree_stack.push_back(&tree_stack.back()->children.back());
+      stack.pop_back();
+      stack.push_back(END_OF_RULE);
+    }
+  }
+
   return tree0;
 }

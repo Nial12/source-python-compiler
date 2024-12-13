@@ -17,7 +17,9 @@ struct Node {
   //! In case the `Node` is made from a `Lexeme`, `value` is it's second member.
   //! Otherwise it is not assigned.
   std::string value;
-  //! Self explanatory.
+  //! Self explanatory
+  Position position;
+  //! Self explanatory
   Node *parent;
   //! Self explanatory, it can be noticed that if the `Node` is made from a
   //! `Lexeme`, children will stay empty.
@@ -35,8 +37,9 @@ struct Node {
   //! The constructor used when the `Node` is made from a `Lexeme`.
   Node(Lexeme lex, Node *parent) {
     this->is_terminal = true;
-    this->construct = lex.first;
-    this->value = lex.second;
+    this->construct = std::get<Token>(lex);
+    this->value = std::get<std::string>(lex);
+    this->position = std::get<Position>(lex);
     this->parent = parent;
     this->children = {};
   };
@@ -44,3 +47,5 @@ struct Node {
   //! Self explanatory.
   std::string to_string();
 };
+
+void remove_expr_chain(Node *);

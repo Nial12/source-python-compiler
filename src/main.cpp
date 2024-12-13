@@ -47,4 +47,8 @@ int main(int argc, char **argv) {
   // }
   Node n = t.parse(lexemes);
   std::print("{}\n", n.to_string());
+
+  remove_expr_chain(&n);
+  printf("\n");
+  std::print("{}\n", n.to_string());
 }
