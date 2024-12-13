@@ -7,6 +7,12 @@ std::string escape(std::string s) {
                           // it does not find anything.
     s.insert(s.begin() + b, '\\');
   }
+  for (size_t b = s.find("<"); b != std::string::npos; b = s.find("<")) {
+    s.insert(s.begin() + b, '\\');
+  }
+  for (size_t b = s.find(">"); b != std::string::npos; b = s.find(">")) {
+    s.insert(s.begin() + b, '\\');
+  }
   return s;
 }
 
