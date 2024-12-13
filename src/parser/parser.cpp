@@ -141,8 +141,9 @@ Node Table::parse(std::vector<Lexeme> input) {
     Lexeme cur = input[i];
 
 #ifdef DEBUG
-    std::cout << "lexeme read : " << std::get<0>(cur) << " (" << std::get<1>(cur)
-              << "), Last of stack : " << stack.back() << "\n";
+    std::cout << "lexeme read : " << std::get<0>(cur) << " ("
+              << std::get<1>(cur) << "), Last of stack : " << stack.back()
+              << "\n";
 #endif
 
     if (stack.back() < TOKEN_LAST) {
@@ -204,7 +205,7 @@ Node Table::parse(std::vector<Lexeme> input) {
     }
   }
 
-  while(stack.size()){
+  while (stack.size()) {
     if (stack.back() == END_OF_RULE) {
 #ifdef DEBUG
       printf("[EOR]\n");
