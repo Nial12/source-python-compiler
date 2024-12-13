@@ -17,7 +17,7 @@ struct Node {
   //! In case the `Node` is made from a `Lexeme`, `value` is it's second member.
   //! Otherwise it is not assigned.
   std::string value;
-  //! Self explanatory
+  //! if is_terminal is true, indicates the position of the token in the source file
   Position position;
   //! Self explanatory
   Node *parent;
@@ -48,4 +48,8 @@ struct Node {
   std::string to_string();
 };
 
+//! removes unnecessary chains of various Expr non terminals from the ast
 void remove_expr_chain(Node *);
+
+//! for every node of the form [Exprn, A, [AExprm,opp,B]] replaces it by [opp, A, B]
+void swap_operator_place(Node *);

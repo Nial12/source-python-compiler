@@ -49,6 +49,7 @@ int main(int argc, char **argv) {
   std::print("{}\n", n.to_string());
 
   remove_expr_chain(&n);
+  // swap_operator_place(&n);
   printf("\n");
   std::print("{}\n", n.to_string());
 }
