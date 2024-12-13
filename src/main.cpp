@@ -1,4 +1,5 @@
 #include "lexer/lexer.hpp"
+#include "parser/ast.hpp"
 #include "parser/parser.hpp"
 #include "tests/test_ressource.hpp"
 #include <cstdio>
@@ -49,6 +50,7 @@ int main(int argc, char **argv) {
   std::print("{}\n", n.to_string());
 
   remove_expr_chain(&n);
+  remove_useless_non_terminal(&n);
   printf("\n");
   std::print("{}\n", n.to_string());
 }
