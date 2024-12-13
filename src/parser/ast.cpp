@@ -3,9 +3,19 @@
 
 std::string escape(std::string s) {
   for (size_t i = 0; i < s.size(); i++) {
-    if (s[i] == '<' || s[i] == '>' || s[i] == '_') {
+    if (s[i] == '_') {
       s.insert(s.begin()+i, '\\');
       i++;
+    } else if (s[i] == '<') {
+      s[i] = 't';
+      s.insert(s.begin()+i, '\\');
+      s.insert(s.begin()+i+1, 'l');
+      i+=2;
+    } else if (s[i] == '>') {
+      s[i] = 't';
+      s.insert(s.begin()+i, '\\');
+      s.insert(s.begin()+i+1, 'g');
+      i+=2;
     }
   }
   return s;
