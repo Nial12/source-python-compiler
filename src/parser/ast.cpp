@@ -6,15 +6,13 @@ std::string escape(std::string s) {
     if (s[i] == '_') {
       s.insert(s.begin()+i, '\\');
       i++;
-    } else if (s[i] == '<') {
-      s[i] = 't';
-      s.insert(s.begin()+i, '\\');
-      s.insert(s.begin()+i+1, 'l');
+    } else if (s[i] == '<' || s[i] == '>') {
+      s.insert(s.begin()+i+1, '$');
+      s.insert(s.begin()+i, '$');
       i+=2;
     } else if (s[i] == '>') {
-      s[i] = 't';
-      s.insert(s.begin()+i, '\\');
-      s.insert(s.begin()+i+1, 'g');
+      s.insert(s.begin()+i+1, '$');
+      s.insert(s.begin()+i, '$');
       i+=2;
     }
   }
