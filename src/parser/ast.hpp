@@ -51,7 +51,10 @@ struct Node {
 
 void remove_expr_chain(Node *);
 
+//! Removes nodes whose construct is in the `unordered_set s` and do not have
+//! any children.
 void remove_useless_non_terminal_from_set(Node *n,
                                           std::unordered_set<Object> s);
 
+//! Calls `remove_useless_non_terminal_from_set` with the right `unordered_set`
 void remove_useless_non_terminal(Node *n);
