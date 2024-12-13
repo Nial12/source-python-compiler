@@ -12,17 +12,16 @@ std::string escape(std::string s) {
 }
 
 std::string Node::to_string() {
-  printf("nya: %s\n",object_to_string(construct).c_str());
-  if (is_terminal) {
-    return std::format(" {{{} : \"{}\"}} ", escape(TOKEN_TXT[this->construct]),
-                       escape(this->value));
-  }
+  // if (is_terminal) {
+  //   return std::format(" {{{} : \"{}\"}} ", escape(TOKEN_TXT[this->construct]),
+  //                      escape(this->value));
+  // }
   std::string childf;
   for (auto i : this->children) {
     childf.append(i.to_string());
   }
   return std::format("[.{} {}]",
-                     escape(NONTERMINAL_TXT[this->construct - TOKEN_LAST]),
+                     escape(object_to_string(this->construct)),
                      childf);
 }
 
@@ -33,6 +32,13 @@ bool is_after_empty(Node *n) {
   return !after.children.size();
 }
 
+void adoption(Node* n, std::vector<Node> a){
+  n->children = a;
+  for(auto i : a){
+    i.parent = n;
+  }
+}
+
 // replace a node by it's first child and continue exploration for removal of
 // expr chains
 void collapse_and_continue(Node *n) {
@@ -40,7 +46,7 @@ void collapse_and_continue(Node *n) {
   n->construct = n->children[0].construct;
   n->value = n->children[0].value;
   auto a = n->children[0].children;
-  n->children = a;
+  adoption(n,a);
   return remove_expr_chain(n);
 }
 
@@ -99,7 +105,11 @@ void swap_operator_place(Node* n){
     n->construct = n->children[1].children[0].construct;
     n->value = n->children[1].children[0].value;
     auto a = n->children[1].children[1];
-    n->children[1] = a;
+    n->children.pop_back();
+    n->children.emplace_back(a);
+    a.parent = n;
+
+    printf("nya 2: %s :: %s\n",object_to_string(n->construct).c_str(),object_to_string(a.construct).c_str());
     return swap_operator_place(n);
   }
 
@@ -111,7 +121,7 @@ void swap_operator_place(Node* n){
     n->construct = n->children[0].construct;
     n->value = n->children[0].value;
     auto a = n->children[1].children;
-    n->children = a;
+    adoption(n,a);
     return swap_operator_place(n);
   }
   default: {
