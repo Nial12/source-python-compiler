@@ -55,8 +55,6 @@ void collapse_and_continue(Node *n) {
 // removes superficial expression chains in the tree
 void remove_expr_chain(Node *n) {
   printf("%s\n", NONTERMINAL_TXT[n->construct - TOKEN_LAST].c_str());
-
-  printf("1\n");
   switch (n->construct) {
   case EXPR:
   case EXPR2:
