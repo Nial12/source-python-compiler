@@ -116,7 +116,7 @@ Node Table::parse(std::vector<Lexeme> input) {
 
   std::vector<Node *> tree_stack = {&tree0};
 
-  for (size_t i = 0; i < input.size() || stack.size();) {
+  for (size_t i = 0; i < input.size();) {
     // for (size_t u = 0; u < tree_stack.size(); u++)
     // std::print("{} -> {}:{}\n", tree_stack.size(),
     // tree_stack[0]->to_string(),
@@ -141,24 +141,15 @@ Node Table::parse(std::vector<Lexeme> input) {
     Lexeme cur = input[i];
 
 #ifdef DEBUG
-    std::cout << "lexeme read : " << std::get<0>(cur) << " (" << std::get<1>(cur)
-              << "), Last of stack : " << stack.back() << "\n";
+    std::cout << "lexeme read : " << std::get<0>(cur) << " ("
+              << std::get<1>(cur) << "), Last of stack : " << stack.back()
+              << "\n";
 #endif
 
     if (stack.back() < TOKEN_LAST) {
 #ifdef DEBUG
       printf("reduce\n");
 #endif
-      if (!stack.size()) {
-        std::print(
-            "\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but there are no tokens left\n",
-            std::get<Position>(cur).line, std::get<Position>(cur).column,
-            object_to_string(stack.back()),
-            object_to_string(std::get<Token>(cur)));
-        exit(0);
-      }
-        
-
       if (stack.back() != std::get<Token>(cur)) {
         std::print(
             "\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but found {}\n",
@@ -211,6 +202,26 @@ Node Table::parse(std::vector<Lexeme> input) {
                    object_to_string(std::get<Token>(cur)));
         std::abort();
       }
+    }
+  }
+
+  while (stack.size()) {
+    if (stack.back() == END_OF_RULE) {
+#ifdef DEBUG
+      printf("[EOR]\n");
+#endif
+
+      tree_stack.pop_back();
+      stack.pop_back();
+    } else {
+#ifdef DEBUG
+      printf("explicit\n");
+#endif
+      Node n = Node(stack.back(), tree_stack.back());
+      tree_stack.back()->children.push_back(n);
+      tree_stack.push_back(&tree_stack.back()->children.back());
+      stack.pop_back();
+      stack.push_back(END_OF_RULE);
     }
   }
 

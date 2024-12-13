@@ -63,6 +63,7 @@ typedef enum {
   NONTERMINAL_LAST,
 } NonTerminal;
 
+//! An array used to convert `NonTerminal` to string.
 const std::string NONTERMINAL_TXT[] = {
     "FIL",          "INTERNAL_S",  "AFTERINSTMT",
     "INTERNAL",     "EXPR",        "AEXPR2",
@@ -236,6 +237,7 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
      {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
       COLON, COMMA}}};
 
+//! A map to check if a `NonTerminal` is NULLABLE.
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
     {FIL, true},          {INTERNAL_S, true},  {AINTERNAL, true},
     {INTERNAL, false},    {EXPR, false},       {AEXPR2, true},
@@ -265,6 +267,7 @@ typedef std::vector<Object> Rule;
     AEXPR##next                                                                \
   }
 
+//! Self explanatory.
 const std::vector<Rule> RULESET = {
     {FIL, NEWLINE_S, INTERNAL_S},
 
@@ -403,6 +406,7 @@ const std::vector<Rule> RULESET = {
     {AFTERSTR},
 };
 
+//! Struct used to store the parsing table.
 struct Table {
   std::optional<Rule> t[(int)NONTERMINAL_LAST - (int)TOKEN_LAST][TOKEN_LAST];
 
