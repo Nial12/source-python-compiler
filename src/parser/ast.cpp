@@ -2,6 +2,7 @@
 #include "parser.hpp"
 #include <cstddef>
 #include <cstdio>
+#include <format>
 #include <sys/types.h>
 
 std::string escape(std::string s) {
@@ -32,7 +33,14 @@ std::string Node::to_string() {
   for (auto i : this->children) {
     childf.append(i.to_string());
   }
-  return std::format("[.{} {}]", escape(object_to_string(this->construct)),
+
+  std::string formatted_value = "";
+  if (!this->value.empty()) {
+    formatted_value = std::format(" : \"{}\"", escape(this->value));
+  }
+
+  return std::format("[.{{{}{}}} {}]",
+                     escape(object_to_string(this->construct)), formatted_value,
                      childf);
 }
 
