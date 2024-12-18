@@ -18,7 +18,8 @@ struct Node {
   //! In case the `Node` is made from a `Lexeme`, `value` is it's second member.
   //! Otherwise it is not assigned.
   std::string value;
-  //! if is_terminal is true, indicates the position of the token in the source file
+  //! if is_terminal is true, indicates the position of the token in the source
+  //! file
   Position position;
   //! Self explanatory
   Node *parent;
@@ -52,19 +53,32 @@ struct Node {
 //! removes unnecessary chains of various Expr non terminals from the ast
 void remove_expr_chain(Node *);
 
-//! for every node of the form [Exprn, A, [AExprm,opp,B]] replaces it by [opp, A, B]
+//! for every node of the form [Exprn, A, [AExprm,opp,B]] replaces it by [opp,
+//! A, B]
 void swap_operator_place(Node *);
 
 //! Removes nodes whose construct is in the `unordered_set s` and do not have
 //! any children.
-void remove_useless_non_terminal_from_set(Node *n,
-                                          std::unordered_set<Object> s);
+void remove_useless_nodes_from_set(Node *n, std::unordered_set<Object> s);
 
 //! Calls `remove_useless_non_terminal_from_set` with the right `unordered_set`
-void remove_useless_non_terminal(Node *n);
+void remove_useless_nodes(Node *n);
 
-//! remove instmt with single child and replace instances of [Intmt, Ident, [BrackArgExpr, Assign, A]] with [Assign, Ident, A]
+//! remove instmt with single child and replace instances of [Intmt, Ident,
+//! [BrackArgExpr, Assign, A]] with [Assign, Ident, A]
 void remove_instmt(Node *n);
 
 //!
 void remove_printexp_retexp(Node *n);
+
+//! Self explanatory
+void adopt_grandchildren_kill_parent(Node *grandparent, size_t parent_index);
+
+//! Self explanatory
+void flatten_list(Node *n);
+
+void flatten_statement(Node *n);
+
+void flatten_statement_from_set(Node *n, std::unordered_set<Object> s);
+
+void from_tree_to_ast(Node *n);

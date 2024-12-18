@@ -1,5 +1,6 @@
 #include "ast.hpp"
 #include "parser.hpp"
+#include <cstddef>
 #include <cstdio>
 #include <sys/types.h>
 
@@ -23,15 +24,15 @@ std::string escape(std::string s) {
 
 std::string Node::to_string() {
   // if (is_terminal) {
-  //   return std::format(" {{{} : \"{}\"}} ", escape(TOKEN_TXT[this->construct]),
+  //   return std::format(" {{{} : \"{}\"}} ",
+  //   escape(TOKEN_TXT[this->construct]),
   //                      escape(this->value));
   // }
   std::string childf;
   for (auto i : this->children) {
     childf.append(i.to_string());
   }
-  return std::format("[.{} {}]",
-                     escape(object_to_string(this->construct)),
+  return std::format("[.{} {}]", escape(object_to_string(this->construct)),
                      childf);
 }
 
@@ -42,20 +43,20 @@ bool is_after_empty(Node *n) {
   return !after.children.size();
 }
 
-void adoption(Node* n, std::vector<Node> a){
+void adoption(Node *n, std::vector<Node> a) {
   n->children = a;
-  for(auto i : a){
+  for (auto i : a) {
     i.parent = n;
   }
 }
 
 // replace a node by it's first child and continue exploration
-void collapse_and_continue(Node *n, void fct(Node*)) {
+void collapse_and_continue(Node *n, void fct(Node *)) {
   n->is_terminal = n->children[0].is_terminal;
   n->construct = n->children[0].construct;
   n->value = n->children[0].value;
   auto a = n->children[0].children;
-  adoption(n,a);
+  adoption(n, a);
   return fct(n);
 }
 
@@ -76,7 +77,7 @@ void remove_expr_chain(Node *n) {
       remove_expr_chain(&n->children[0]);
       return remove_expr_chain(&n->children[1].children[1]);
     }
-    return collapse_and_continue(n,remove_expr_chain);
+    return collapse_and_continue(n, remove_expr_chain);
   }
 
   case EXPR3:
@@ -87,7 +88,7 @@ void remove_expr_chain(Node *n) {
       remove_expr_chain(&n->children[1]);
       return;
     }
-    return collapse_and_continue(n,remove_expr_chain);
+    return collapse_and_continue(n, remove_expr_chain);
   }
   default: {
     for (auto i = n->children.begin(); i != n->children.end(); i++) {
@@ -97,7 +98,7 @@ void remove_expr_chain(Node *n) {
   }
 }
 
-void swap_operator_place(Node* n){
+void swap_operator_place(Node *n) {
   switch (n->construct) {
   case EXPR:
   case EXPR2:
@@ -128,7 +129,7 @@ void swap_operator_place(Node* n){
     n->construct = n->children[0].construct;
     n->value = n->children[0].value;
     n->children.erase(n->children.begin());
-    return ;
+    return;
   }
   default: {
     for (auto i = n->children.begin(); i != n->children.end(); i++) {
@@ -138,11 +139,10 @@ void swap_operator_place(Node* n){
   }
 }
 
-void remove_useless_non_terminal_from_set(Node *n,
-                                          std::unordered_set<Object> s) {
+void remove_useless_nodes_from_set(Node *n, std::unordered_set<Object> s) {
 
   for (uint i = 0; i < n->children.size();) {
-    remove_useless_non_terminal_from_set(&n->children[i], s);
+    remove_useless_nodes_from_set(&n->children[i], s);
     if (!n->children[i].children.size() &&
         (s.contains(n->children[i].construct))) {
       n->children.erase(n->children.begin() + i);
@@ -152,7 +152,7 @@ void remove_useless_non_terminal_from_set(Node *n,
   }
 }
 
-void remove_useless_non_terminal(Node *n) {
+void remove_useless_nodes(Node *n) {
   std::unordered_set<Object> s = {
       INTERNAL_S, AINTERNAL, INTERNAL,  EXPR,        AEXPR2,   EXPR2,
       AEXPR3,     EXPR3,     EXPR4,     AEXPR5,      EXPR5,    AEXPR6,
@@ -163,22 +163,24 @@ void remove_useless_non_terminal(Node *n) {
       INSTMT,     FUNBLOCK,  NEWLINE_S, ELSEBLOCK_M, EXPR_S,   EXPR_F,
       IDENT_S,    IDENT_F,   BRACKEXPR, BRACKARGS,   IRRPAREN, BRACKARGEXPR,
       AFTERSTR,
+
+      COMMA,      NEWLINE,
   };
-  remove_useless_non_terminal_from_set(n, s);
+  remove_useless_nodes_from_set(n, s);
 }
 
-void remove_instmt(Node *n){
+void remove_instmt(Node *n) {
   switch (n->construct) {
   case INSTMT: {
-    if(n->children.size() == 1){
-      return collapse_and_continue(n,remove_instmt);
+    if (n->children.size() == 1) {
+      return collapse_and_continue(n, remove_instmt);
     }
-    if(n->children[1].children.size()==2){
+    if (n->children[1].children.size() == 2) {
       n->is_terminal = n->children[1].children[0].is_terminal;
       n->construct = n->children[1].children[0].construct;
       n->position = n->children[1].children[0].position;
       n->value = n->children[1].children[0].value;
-      
+
       auto a = n->children[1].children[1];
       n->children.pop_back();
       n->children.emplace_back(a);
@@ -186,7 +188,6 @@ void remove_instmt(Node *n){
 
       return remove_instmt(n);
     }
-    
   }
 
   default: {
@@ -197,7 +198,7 @@ void remove_instmt(Node *n){
   }
 }
 
-void remove_printexp_retexp(Node *n){
+void remove_printexp_retexp(Node *n) {
   switch (n->construct) {
   case RETEXP:
   case PRINTEXP: {
@@ -205,7 +206,7 @@ void remove_printexp_retexp(Node *n){
     n->construct = n->children[0].construct;
     n->position = n->children[0].position;
     n->value = n->children[0].value;
-    
+
     n->children.erase(n->children.begin());
 
     return remove_printexp_retexp(n);
@@ -217,4 +218,57 @@ void remove_printexp_retexp(Node *n){
     }
   }
   }
+}
+
+void adopt_grandchildren_kill_parent(Node *grandparent, size_t parent_index) {
+  Node parent = grandparent->children[parent_index];
+  for (Node grandchild : parent.children) {
+    grandparent->children.push_back(grandchild);
+  }
+  grandparent->children.erase(grandparent->children.begin() + parent_index);
+}
+
+void flatten_list(Node *n) {
+  if (n->construct == EXPR_F) {
+    for (size_t i = 0; i < n->children.size(); i++) {
+      if (n->children[i].construct == EXPR_S) {
+        adopt_grandchildren_kill_parent(n, i--);
+      }
+    }
+  }
+
+  for (size_t i = 0; i < n->children.size(); i++) {
+    flatten_list(&n->children[i]);
+  }
+}
+
+void flatten_statement(Node *n) {
+  std::unordered_set<Object> s = {
+      INTERNAL_S,
+      INTERNAL,
+      AINTERNAL,
+  };
+  flatten_statement_from_set(n, s);
+}
+
+void flatten_statement_from_set(Node *n, std::unordered_set<Object> s) {
+  for (size_t i = 0; i < n->children.size(); i++) {
+    if (s.contains(n->children[i].construct)) {
+      adopt_grandchildren_kill_parent(n, i--);
+    }
+  }
+
+  for (size_t i = 0; i < n->children.size(); i++) {
+    flatten_statement(&n->children[i]);
+  }
+}
+
+void from_tree_to_ast(Node *n) {
+  remove_expr_chain(n);
+  swap_operator_place(n);
+  remove_useless_nodes(n);
+  remove_instmt(n);
+  remove_printexp_retexp(n);
+  flatten_list(n);
+  flatten_statement(n);
 }

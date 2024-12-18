@@ -1,0 +1,6 @@
+a = 1
+b = "awu"
+c = string(a) + b
+d = c[0]
+e = a + 2 * a + 3 * a
+
