@@ -230,8 +230,11 @@ void remove_printexp_retexp(Node *n) {
 
 void adopt_grandchildren_kill_parent(Node *grandparent, size_t parent_index) {
   Node parent = grandparent->children[parent_index];
-  for (Node grandchild : parent.children) {
-    grandparent->children.push_back(grandchild);
+  for (size_t i = 0; i < parent.children.size(); i++) {
+    Node grandchild = parent.children[i];
+    grandparent->children.insert(
+        grandparent->children.begin() + parent_index + i + 1, grandchild);
+    grandchild.parent = grandparent;
   }
   grandparent->children.erase(grandparent->children.begin() + parent_index);
 }
@@ -252,9 +255,7 @@ void flatten_list(Node *n) {
 
 void flatten_statement(Node *n) {
   std::unordered_set<Object> s = {
-      INTERNAL_S,
-      INTERNAL,
-      AINTERNAL,
+      INTERNAL_S, INTERNAL, AINTERNAL, IDENT_S, IDENT_F,
   };
   flatten_statement_from_set(n, s);
 }
@@ -267,16 +268,87 @@ void flatten_statement_from_set(Node *n, std::unordered_set<Object> s) {
   }
 
   for (size_t i = 0; i < n->children.size(); i++) {
-    flatten_statement(&n->children[i]);
+    flatten_statement_from_set(&n->children[i], s);
+  }
+}
+
+void specify_expr8(Node *n) {
+  if (n->construct == EXPR8 || n->construct == EXPR8_) {
+    switch (n->children[0].construct) {
+
+    case LBRACK:
+      n->construct = LIST;
+      break;
+
+    case IDENT:
+    case STR:
+      if (n->children.size() != 1) {
+        if (n->children[1].children[0].construct == LPAREN) {
+          n->construct = FUNCALL;
+        } else { // case where n->children[1].children[0].construct == LBRACK
+          n->construct = INDEXATION;
+        }
+      }
+      break;
+    case LPAREN:
+      if (n->children.back().construct == BRACKEXPR) {
+        n->construct = INDEXATION;
+      }
+      break;
+    }
+  } else if (n->construct == INSTMT) {
+    if (n->children.size() == 2) {
+      if (n->children[1].children[0].children[0].construct == LPAREN) {
+        n->construct = FUNCALL;
+      } else { // case where n->children[1].children[0].children[0].construct ==
+               // LBRACK
+        n->construct = INDEXATION;
+      }
+    }
+  }
+
+  for (size_t i = 0; i < n->children.size(); i++) {
+    specify_expr8(&n->children[i]);
+  }
+}
+
+void clean_expr8(Node *n) {
+  std::unordered_set<Object> s = {
+      EXPR8,  EXPR8_,      IRR,       LPAREN,       RPAREN, LBRACK,
+      RBRACK, BRACKEXPR,   BRACKARGS, BRACKARGEXPR, EXPR_F, AFTERSTR,
+      IF,     ELSE,        COLON,     BLOCK,        BEGIN,  END,
+      FOR,    ELSEBLOCK_M, ELSEBLOCK, IN,           DEF,
+  };
+  flatten_statement_from_set(n, s);
+}
+
+void clean_if(Node *n) {
+  for (size_t i = 0; i < n->children.size(); i++) {
+    if (n->construct == INTERNAL) {
+      if (n->children[0].construct == IFBLOCK) {
+        n->children[1].parent = &n->children[0];
+        n->children[0].children.push_back(n->children[1]);
+        n->children.erase(n->children.begin() + i + 1);
+      }
+    }
+  }
+
+  for (size_t i = 0; i < n->children.size(); i++) {
+    clean_if(&n->children[i]);
   }
 }
 
 void from_tree_to_ast(Node *n) {
   remove_expr_chain(n);
   swap_operator_place(n);
+  clean_if(n);
   remove_useless_nodes(n);
   remove_instmt(n);
   remove_printexp_retexp(n);
   flatten_list(n);
   flatten_statement(n);
+  specify_expr8(n);
+  clean_expr8(n);
+
+  n->construct = ROOT;
 }

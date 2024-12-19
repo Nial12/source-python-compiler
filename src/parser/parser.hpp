@@ -5,7 +5,6 @@
 #include "../lexer/token.hpp"
 #include "ast.hpp"
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 //! Enum of non terminals
@@ -85,6 +84,16 @@ const std::string NONTERMINAL_TXT[] = {
 };
 
 const int END_OF_RULE = NONTERMINAL_LAST + 1;
+
+typedef enum {
+  FUNCALL = END_OF_RULE + 1,
+  INDEXATION,
+  LIST,
+  ROOT,
+} AbstractNode;
+
+const std::string ABSTRACTNODE_TXT[] = {"FUNCALL", "INDEXATION", "LIST",
+                                        "ROOT"};
 
 //! Associates to each `NonTerminal` the set of `Token`s that can be genereated
 //! in first place.
