@@ -11,7 +11,8 @@ std::string gen_error(std::string msg) { return std::format("{}", msg); }
 
 void empty_and_push(std::string *buffer, Token tok, std::vector<Lexeme> *out,
                     size_t line_number, size_t i, size_t newline_pos) {
-  out->emplace_back(tok, *buffer, Position{line_number, i - newline_pos});
+  out->emplace_back(tok, *buffer,
+                    Position{line_number + 1, i - newline_pos + 1});
   buffer->clear();
 }
 
@@ -23,7 +24,7 @@ Lexeme string_lit(size_t *i, std::string *buffer, std::string *source,
     if (*i >= source->length()) {
       // error : non terminated string (aled)
       return std::tuple(ERROR, gen_error("unterminated string"),
-                        Position{line_number, *i - newline_pos});
+                        Position{line_number + 1, *i - newline_pos + 1});
     }
     if ((*source)[*i] == '\\') {
       (*i)++;
@@ -38,12 +39,13 @@ Lexeme string_lit(size_t *i, std::string *buffer, std::string *source,
         out->emplace_back(ERROR,
                           gen_error(std::format(
                               "invalid escape sequence '\\{}'", (*source)[*i])),
-                          Position{line_number, *i - newline_pos});
+                          Position{line_number + 1, *i - newline_pos + 1});
         break;
       }
     } else if ((*source)[*i] == '"') {
 
-      return std::tuple(STR, *buffer, Position{line_number, *i - newline_pos});
+      return std::tuple(STR, *buffer,
+                        Position{line_number + 1, *i - newline_pos + 1});
     } else {
       buffer->push_back((*source)[*i]);
     }
@@ -69,7 +71,7 @@ void int_lit(size_t *i, std::string *buffer, std::string *source,
     char c = (*source)[*i];
     if (isalpha(c) || c == '_') {
       out->emplace_back(ERROR, gen_error("IDs cannot start with digits"),
-                        Position{line_number, *i - newline_pos});
+                        Position{line_number + 1, *i - newline_pos + 1});
       return buffer->clear();
     }
     if (isdigit(c))
@@ -185,7 +187,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
       } else {
         out.emplace_back(ERROR,
                          gen_error("character '/' can only be part of \"//\""),
-                         Position{line_number, i - newline_pos});
+                         Position{line_number + 1, i - newline_pos + 1});
         empty_and_push(&buffer, DIV, &out, line_number, i, newline_pos);
       }
       break;
@@ -194,7 +196,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
     case '0': {
       if (is_idchar(peek(i, &source)))
         out.emplace_back(ERROR, gen_error("Leading 0s are not allowed"),
-                         Position{line_number, i - newline_pos});
+                         Position{line_number + 1, i - newline_pos + 1});
       else {
         buffer.push_back(source[i]);
         empty_and_push(&buffer, INT, &out, line_number, i, newline_pos);
