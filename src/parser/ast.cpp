@@ -1,5 +1,7 @@
 #include "ast.hpp"
 #include "parser.hpp"
+#include <cstdio>
+#include <sys/types.h>
 
 std::string escape(std::string s) {
   for (size_t i = 0; i < s.size(); i++) {
@@ -99,4 +101,33 @@ void remove_expr_chain(Node *n) {
     }
   }
   }
+}
+
+void remove_useless_non_terminal_from_set(Node *n,
+                                          std::unordered_set<Object> s) {
+
+  for (uint i = 0; i < n->children.size();) {
+    if (!n->children[i].children.size() &&
+        (s.contains(n->children[i].construct))) {
+      n->children.erase(n->children.begin() + i);
+    } else {
+      remove_useless_non_terminal_from_set(&n->children[i], s);
+      i++;
+    }
+  }
+}
+
+void remove_useless_non_terminal(Node *n) {
+  std::unordered_set<Object> s = {
+      INTERNAL_S, AINTERNAL, INTERNAL,  EXPR,        AEXPR2,   EXPR2,
+      AEXPR3,     EXPR3,     EXPR4,     AEXPR5,      EXPR5,    AEXPR6,
+      EXPR6,      AEXPR7,    EXPR7,     EXPR8,       EXPR_,    AEXPR2_,
+      EXPR2_,     AEXPR3_,   EXPR3_,    EXPR4_,      AEXPR5_,  EXPR5_,
+      AEXPR6_,    EXPR6_,    AEXPR7_,   EXPR7_,      EXPR8_,   PRINTEXP,
+      RETEXP,     IFBLOCK,   ELSEBLOCK, FORBLOCK,    BLOCK,    IRR,
+      INSTMT,     FUNBLOCK,  NEWLINE_S, ELSEBLOCK_M, EXPR_S,   EXPR_F,
+      IDENT_S,    IDENT_F,   BRACKEXPR, BRACKARGS,   IRRPAREN, BRACKARGEXPR,
+      AFTERSTR,
+  };
+  remove_useless_non_terminal_from_set(n, s);
 }
