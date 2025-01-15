@@ -10,6 +10,10 @@ Internal -> Funblock.
 Internal -> Ifblock Elseblock_m.
 Internal -> Instmt NEWLINE.
 
+Expr0 -> Expr AExpr .
+AExpr -> ASSIGN Expr0 .
+AExpr -> .
+
 Expr -> Expr2 AExpr2 .
 
 AExpr2 -> OR Expr .
@@ -50,45 +54,6 @@ Expr8 -> IDENT BrackArgs .
 Expr8 -> STR AfterStr .
 Expr8 -> LBRACK Expr_f RBRACK .
 
-Expr_ -> Expr2_ AExpr2_ .
-
-AExpr2_ -> OR Expr .
-AExpr2_ -> .
-
-Expr2_ -> Expr3_ AExpr3_ .
-
-AExpr3_ -> AND Expr2 .
-AExpr3_ -> .
-
-Expr3_ -> NOT Expr3 .
-Expr3_ -> Expr4_ .
-
-Expr4_ -> Expr5_ AExpr5_ .
-
-AExpr5_ -> COMP Expr5 .
-AExpr5_ -> .
-
-Expr5_ -> Expr6_ AExpr6_ .
-
-AExpr6_ -> PLUS Expr5 .
-AExpr6_ -> MINUS Expr5 .
-AExpr6_ -> .
-
-Expr6_ -> Expr7_ AExpr7_ .
-
-AExpr7_ -> TIME Expr6 .
-AExpr7_ -> DIV Expr6 .
-AExpr7_ -> MOD Expr6 .
-AExpr7_ -> .
-
-Expr7_ -> MINUS Expr7 .
-Expr7_ -> Expr8_ .
-
-Expr8_ -> Irr .
-Expr8_ -> LPAREN Expr RPAREN BrackExpr .
-Expr8_ -> STR AfterStr .
-Expr8_ -> LBRACK Expr_f RBRACK .
-
 Printexp -> PRINT Expr .
 Retexp -> RETURN Expr .
 Ifblock -> IF Expr COLON Block .
@@ -103,10 +68,9 @@ Irr -> TRUE .
 Irr -> FALSE .
 Irr -> NONE .
 
-Instmt -> Expr_.
+Instmt -> Expr0.
 Instmt -> Printexp .
 Instmt -> Retexp .
-Instmt -> IDENT BrackArgExpr.
 
 Funblock -> DEF IDENT LPAREN IDENT_f RPAREN COLON Block .
 
@@ -134,12 +98,6 @@ BrackExpr -> .
 BrackArgs -> LBRACK Expr RBRACK BrackArgs.
 BrackArgs -> LPAREN Expr_f RPAREN BrackArgs.
 BrackArgs -> .
-
-IrrParen -> Irr.
-IrrParen -> LPAREN Expr RPAREN.
-
-BrackArgExpr -> BrackArgs.
-BrackArgExpr -> ASSIGN Expr.
 
 AfterStr -> LBRACK Expr RBRACK.
 AfterStr -> .
