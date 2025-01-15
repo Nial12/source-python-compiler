@@ -71,16 +71,12 @@ void collapse_and_continue(Node *n, void fct(Node *)) {
 // removes superficial expression chains in the tree
 void remove_expr_chain(Node *n) {
   switch (n->construct) {
+  case EXPR0:
   case EXPR:
   case EXPR2:
   case EXPR4:
   case EXPR5:
-  case EXPR6:
-  case EXPR_:
-  case EXPR2_:
-  case EXPR4_:
-  case EXPR5_:
-  case EXPR6_: {
+  case EXPR6: {
     if (!is_after_empty(n)) {
       remove_expr_chain(&n->children[0]);
       return remove_expr_chain(&n->children[1].children[1]);
@@ -89,9 +85,7 @@ void remove_expr_chain(Node *n) {
   }
 
   case EXPR3:
-  case EXPR7:
-  case EXPR3_:
-  case EXPR7_: {
+  case EXPR7: {
     if (n->children.size() == 2) {
       remove_expr_chain(&n->children[1]);
       return;
@@ -108,16 +102,12 @@ void remove_expr_chain(Node *n) {
 
 void swap_operator_place(Node *n) {
   switch (n->construct) {
+  case EXPR0:
   case EXPR:
   case EXPR2:
   case EXPR4:
   case EXPR5:
-  case EXPR6:
-  case EXPR_:
-  case EXPR2_:
-  case EXPR4_:
-  case EXPR5_:
-  case EXPR6_: {
+  case EXPR6: {
     n->is_terminal = true;
     n->construct = n->children[1].children[0].construct;
     n->value = n->children[1].children[0].value;
@@ -129,9 +119,7 @@ void swap_operator_place(Node *n) {
   }
 
   case EXPR3:
-  case EXPR7:
-  case EXPR3_:
-  case EXPR7_: {
+  case EXPR7: {
     swap_operator_place(&n->children[1]);
     n->is_terminal = true;
     n->construct = n->children[0].construct;
@@ -162,15 +150,12 @@ void remove_useless_nodes_from_set(Node *n, std::unordered_set<Object> s) {
 
 void remove_useless_nodes(Node *n) {
   std::unordered_set<Object> s = {
-      INTERNAL_S, AINTERNAL, INTERNAL,  EXPR,        AEXPR2,   EXPR2,
-      AEXPR3,     EXPR3,     EXPR4,     AEXPR5,      EXPR5,    AEXPR6,
-      EXPR6,      AEXPR7,    EXPR7,     EXPR8,       EXPR_,    AEXPR2_,
-      EXPR2_,     AEXPR3_,   EXPR3_,    EXPR4_,      AEXPR5_,  EXPR5_,
-      AEXPR6_,    EXPR6_,    AEXPR7_,   EXPR7_,      EXPR8_,   PRINTEXP,
-      RETEXP,     IFBLOCK,   ELSEBLOCK, FORBLOCK,    BLOCK,    IRR,
-      INSTMT,     FUNBLOCK,  NEWLINE_S, ELSEBLOCK_M, EXPR_S,   EXPR_F,
-      IDENT_S,    IDENT_F,   BRACKEXPR, BRACKARGS,   IRRPAREN, BRACKARGEXPR,
-      AFTERSTR,
+      INTERNAL_S, AINTERNAL, INTERNAL, EXPR0,     AEXPR,       EXPR,
+      AEXPR2,     EXPR2,     AEXPR3,   EXPR3,     EXPR4,       AEXPR5,
+      EXPR5,      AEXPR6,    EXPR6,    AEXPR7,    EXPR7,       EXPR8,
+      PRINTEXP,   RETEXP,    IFBLOCK,  ELSEBLOCK, FORBLOCK,    BLOCK,
+      IRR,        INSTMT,    FUNBLOCK, NEWLINE_S, ELSEBLOCK_M, EXPR_S,
+      EXPR_F,     IDENT_S,   IDENT_F,  BRACKEXPR, BRACKARGS,   AFTERSTR,
 
       COMMA,      NEWLINE,
   };
@@ -273,7 +258,7 @@ void flatten_statement_from_set(Node *n, std::unordered_set<Object> s) {
 }
 
 void specify_expr8(Node *n) {
-  if (n->construct == EXPR8 || n->construct == EXPR8_) {
+  if (n->construct == EXPR8) {
     switch (n->children[0].construct) {
 
     case LBRACK:
@@ -314,10 +299,9 @@ void specify_expr8(Node *n) {
 
 void clean_expr8(Node *n) {
   std::unordered_set<Object> s = {
-      EXPR8,  EXPR8_,      IRR,       LPAREN,       RPAREN, LBRACK,
-      RBRACK, BRACKEXPR,   BRACKARGS, BRACKARGEXPR, EXPR_F, AFTERSTR,
-      IF,     ELSE,        COLON,     BLOCK,        BEGIN,  END,
-      FOR,    ELSEBLOCK_M, ELSEBLOCK, IN,           DEF,
+      EXPR8,     IRR,    LPAREN,   RPAREN,      LBRACK,    RBRACK, BRACKEXPR,
+      BRACKARGS, EXPR_F, AFTERSTR, IF,          ELSE,      COLON,  BLOCK,
+      BEGIN,     END,    FOR,      ELSEBLOCK_M, ELSEBLOCK, IN,     DEF,
   };
   flatten_statement_from_set(n, s);
 }
