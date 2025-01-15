@@ -296,7 +296,7 @@ const std::vector<Rule> RULESET = {
     {IRR, FALSE},
     {IRR, NONE},
 
-    {INSTMT, EXPR},
+    {INSTMT, EXPR0},
     {INSTMT, PRINTEXP},
     {INSTMT, RETEXP},
 
