@@ -281,6 +281,7 @@ const std::vector<Rule> RULESET = {
     {INTERNAL, IFBLOCK, ELSEBLOCK_M},
     {INTERNAL, INSTMT, NEWLINE},
 
+    EXPRN(0,,ASSIGN),
     EXPRN(, 2, OR),
     EXPRN(2, 3, AND),
 
@@ -307,45 +308,6 @@ const std::vector<Rule> RULESET = {
     {EXPR8, STR, AFTERSTR},
     {EXPR8, LBRACK, EXPR_F, RBRACK},
 
-    {EXPR_, EXPR2_, AEXPR2_},
-
-    {AEXPR2_, OR, EXPR},
-    {AEXPR2_},
-
-    {EXPR2_, EXPR3_, AEXPR3_},
-
-    {AEXPR3_, AND, EXPR2},
-    {AEXPR3_},
-
-    {EXPR3_, NOT, EXPR3},
-    {EXPR3_, EXPR4_},
-
-    {EXPR4_, EXPR5_, AEXPR5_},
-
-    {AEXPR5_, COMP, EXPR5},
-    {AEXPR5_},
-
-    {EXPR5_, EXPR6_, AEXPR6_},
-
-    {AEXPR6_, PLUS, EXPR5},
-    {AEXPR6_, MINUS, EXPR5},
-    {AEXPR6_},
-
-    {EXPR6_, EXPR7_, AEXPR7_},
-
-    {AEXPR7_, STAR, EXPR6},
-    {AEXPR7_, DIV, EXPR6},
-    {AEXPR7_, MOD, EXPR6},
-    {AEXPR7_},
-
-    {EXPR7_, MINUS, EXPR7},
-    {EXPR7_, EXPR8_},
-
-    {EXPR8_, IRR},
-    {EXPR8_, LPAREN, EXPR, RPAREN, BRACKEXPR},
-    {EXPR8_, STR, AFTERSTR},
-    {EXPR8_, LBRACK, EXPR_F, RBRACK},
-
     {PRINTEXP, PRINT, EXPR},
 
     {RETEXP, RETURN, EXPR},
@@ -364,10 +326,9 @@ const std::vector<Rule> RULESET = {
     {IRR, FALSE},
     {IRR, NONE},
 
-    {INSTMT, EXPR_},
+    {INSTMT, EXPR},
     {INSTMT, PRINTEXP},
     {INSTMT, RETEXP},
-    {INSTMT, IDENT, BRACKARGEXPR},
 
     {FUNBLOCK, DEF, IDENT, LPAREN, IDENT_F, RPAREN, COLON, BLOCK},
 
@@ -395,12 +356,6 @@ const std::vector<Rule> RULESET = {
     {BRACKARGS, LBRACK, EXPR, RBRACK, BRACKARGS},
     {BRACKARGS, LPAREN, EXPR_F, RPAREN, BRACKARGS},
     {BRACKARGS},
-
-    {IRRPAREN, IRR},
-    {IRRPAREN, LPAREN, EXPR, RPAREN},
-
-    {BRACKARGEXPR, BRACKARGS},
-    {BRACKARGEXPR, ASSIGN, EXPR},
 
     {AFTERSTR, LBRACK, EXPR, RBRACK},
     {AFTERSTR},
