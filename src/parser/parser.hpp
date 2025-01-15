@@ -237,23 +237,19 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
 
 //! A map to check if a `NonTerminal` is NULLABLE.
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
-    {FIL, true},          {INTERNAL_S, true},  {AINTERNAL, true},
-    {INTERNAL, false},    {EXPR, false},       {AEXPR2, true},
-    {EXPR2, false},       {AEXPR3, true},      {EXPR3, false},
-    {EXPR4, false},       {AEXPR5, true},      {EXPR5, false},
-    {AEXPR6, true},       {EXPR6, false},      {AEXPR7, true},
-    {EXPR7, false},       {EXPR8, false},      {EXPR_, false},
-    {AEXPR2_, true},      {EXPR2_, false},     {AEXPR3_, true},
-    {EXPR3_, false},      {EXPR4_, false},     {AEXPR5_, true},
-    {EXPR5_, false},      {AEXPR6_, true},     {EXPR6_, false},
-    {AEXPR7_, true},      {EXPR7_, false},     {EXPR8_, false},
-    {PRINTEXP, false},    {RETEXP, false},     {IFBLOCK, false},
-    {ELSEBLOCK, false},   {FORBLOCK, false},   {BLOCK, false},
-    {IRR, false},         {INSTMT, false},     {FUNBLOCK, false},
-    {NEWLINE_S, true},    {ELSEBLOCK_M, true}, {EXPR_S, true},
-    {EXPR_F, true},       {IDENT_S, true},     {IDENT_F, true},
-    {BRACKEXPR, true},    {BRACKARGS, true},   {IRRPAREN, false},
-    {BRACKARGEXPR, true}, {AFTERSTR, true},
+    {FIL, true},       {INTERNAL_S, true}, {AINTERNAL, true},
+    {INTERNAL, false}, {EXPR0, false},     {AEXPR, true},
+    {EXPR, false},     {AEXPR2, true},     {EXPR2, false},
+    {AEXPR3, true},    {EXPR3, false},     {EXPR4, false},
+    {AEXPR5, true},    {EXPR5, false},     {AEXPR6, true},
+    {EXPR6, false},    {AEXPR7, true},     {EXPR7, false},
+    {EXPR8, false},    {PRINTEXP, false},  {RETEXP, false},
+    {IFBLOCK, false},  {ELSEBLOCK, false}, {FORBLOCK, false},
+    {BLOCK, false},    {IRR, false},       {INSTMT, false},
+    {FUNBLOCK, false}, {NEWLINE_S, true},  {ELSEBLOCK_M, true},
+    {EXPR_S, true},    {EXPR_F, true},     {IDENT_S, true},
+    {IDENT_F, true},   {BRACKEXPR, true},  {BRACKARGS, true},
+    {AFTERSTR, true},
 };
 
 //! Represents a rule from a grammar, the first element is the `NonTerminal` to
@@ -279,7 +275,7 @@ const std::vector<Rule> RULESET = {
     {INTERNAL, IFBLOCK, ELSEBLOCK_M},
     {INTERNAL, INSTMT, NEWLINE},
 
-    EXPRN(0,,ASSIGN),
+    EXPRN(0, , ASSIGN),
     EXPRN(, 2, OR),
     EXPRN(2, 3, AND),
 
