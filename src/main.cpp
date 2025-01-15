@@ -44,13 +44,14 @@ int main(int argc, char **argv) {
 
   std::vector<Lexeme> lexemes = generate_lexemes(source);
   // for (Lexeme l : lexemes) {
-  //   std::print("({},\"{}\")\n", TOKEN_TXT[l.first], l.second);
+  //   std::print("({},\"{}\")\n", TOKEN_TXT[std::get<0>(l)], std::get<1>(l));
   // }
   Node n = t.parse(lexemes);
+  printf("\\Tree ");
   std::print("{}\n", n.to_string());
-
-  remove_expr_chain(&n);
-  remove_useless_non_terminal(&n);
   printf("\n");
+
+  printf("\\Tree ");
+  from_tree_to_ast(&n);
   std::print("{}\n", n.to_string());
 }

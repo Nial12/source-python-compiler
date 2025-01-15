@@ -281,6 +281,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
         }
       } else {
         for (; delta != 0; delta--) {
+          empty_and_push(&buffer, NEWLINE, &out, line_number, i, newline_pos);
           empty_and_push(&buffer, END, &out, line_number, i, newline_pos);
         }
       }
@@ -314,6 +315,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
   }
 
   while (glob_indent-- != 0) {
+    empty_and_push(&buffer, NEWLINE, &out, line_number, 0, 0);
     empty_and_push(&buffer, END, &out, line_number, 0, 0);
   }
 
