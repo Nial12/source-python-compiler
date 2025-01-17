@@ -4,6 +4,7 @@
 #include "tests/test_ressource.hpp"
 #include <cstdio>
 #include <fstream>
+#include <iostream>
 #include <print>
 #include <sstream>
 #include <string>
@@ -47,11 +48,25 @@ int main(int argc, char **argv) {
   //   std::print("({},\"{}\")\n", TOKEN_TXT[std::get<0>(l)], std::get<1>(l));
   // }
   Node n = t.parse(lexemes);
-  printf("\\Tree ");
-  std::print("{}\n", n.to_string());
-  printf("\n");
+  // printf("\\Tree ");
+  // std::print("{}\n", n.to_string());
+  // printf("\n");
 
+  std::print("{}", R"(
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{tikz, tikz-qtree}
+\usepackage[paperheight=20in,paperwidth=50in,margin=1in,heightrounded]{geometry}
+
+\title{abrre}
+\author{e8658u }
+\date{November 2024}
+
+\begin{document}
+)");
   printf("\\Tree ");
   from_tree_to_ast(&n);
   std::print("{}\n", n.to_string());
+
+  std::print("{}\n", "\\end{document}");
 }
