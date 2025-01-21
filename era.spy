@@ -1,0 +1,20 @@
+max = 1000
+status = []
+
+# we initialize everything as a potential prime
+for i in range(max):
+ status = status + [True]
+
+# here we don't need to go any further than sqrt(max)
+for i in range(3,int(sqrt(max)),2):
+ if status[i]:
+  for j in range(i*i, max, i):
+   status[j] = False
+
+# then we just generate the list of primes
+out = []
+for i in range(2,max):
+ if status[i]:
+  out = out + [i]
+
+print out
