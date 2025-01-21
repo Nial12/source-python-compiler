@@ -42,6 +42,7 @@ void test_func() {
   v_test.emplace_back(IDENT, "uwu", Position{0, 0});
   v_test.emplace_back(PLUS, "", Position{0, 0});
   v_test.emplace_back(IDENT, "ko", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
   test_ending(file, v_test, lexemes);
 }

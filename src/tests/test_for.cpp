@@ -29,6 +29,7 @@ void test_for() {
   v_test.emplace_back(PRINT, "", Position{0, 0});
   v_test.emplace_back(IDENT, "i", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
   test_ending(file, v_test, lexemes);
 }
