@@ -36,6 +36,7 @@ void test_if() {
   v_test.emplace_back(ASSIGN, "=", Position{0, 0});
   v_test.emplace_back(INT, "3", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
   v_test.emplace_back(ELSE, "", Position{0, 0});
   v_test.emplace_back(COLON, "", Position{0, 0});
@@ -44,6 +45,7 @@ void test_if() {
   v_test.emplace_back(IDENT, "d", Position{0, 0});
   v_test.emplace_back(ASSIGN, "=", Position{0, 0});
   v_test.emplace_back(INT, "4", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
@@ -58,6 +60,7 @@ void test_if() {
   v_test.emplace_back(ASSIGN, "=", Position{0, 0});
   v_test.emplace_back(INT, "5", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
   v_test.emplace_back(ELSE, "", Position{0, 0});
   v_test.emplace_back(COLON, "", Position{0, 0});
@@ -66,6 +69,7 @@ void test_if() {
   v_test.emplace_back(IDENT, "d", Position{0, 0});
   v_test.emplace_back(ASSIGN, "=", Position{0, 0});
   v_test.emplace_back(INT, "6", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
   test_ending(file, v_test, lexemes);

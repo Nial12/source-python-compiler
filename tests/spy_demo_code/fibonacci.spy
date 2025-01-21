@@ -18,4 +18,3 @@ def fibo2(n):
  l[0] = 1
  l[1] = 1
  return fibo2_aux(n, l)
-

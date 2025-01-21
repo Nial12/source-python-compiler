@@ -49,8 +49,11 @@ void test_blocks() {
   v_test.emplace_back(PRINT, "", Position{0, 0});
   v_test.emplace_back(IDENT, "a", Position{0, 0});
   v_test.emplace_back(NEWLINE, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
+  v_test.emplace_back(NEWLINE, "", Position{0, 0});
   v_test.emplace_back(END, "", Position{0, 0});
   v_test.emplace_back(PRINT, "", Position{0, 0});
   v_test.emplace_back(IDENT, "c", Position{0, 0});
