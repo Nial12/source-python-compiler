@@ -1,0 +1,7 @@
+if I_am_depresive:
+ kill(others)
+ kill(self)
+else :
+ becomedepressive()
+ loop()
+

@@ -60,7 +60,7 @@ std::unordered_set<Object> get_first(Rule r) {
 Table::Table(std::vector<Rule> ruleset) {
   for (auto r : ruleset) {
     Object i = r[0];
-    std::print("{}\n", object_to_string(r[0]));
+    // std::print("{}\n", object_to_string(r[0]));
     auto fs = get_first(r);
 #ifdef DEBUG
     for (size_t j = 0; j < r.size(); j++)
@@ -93,7 +93,6 @@ Node Table::parse(std::vector<Lexeme> input) {
   for (int i = 0; i < TOKEN_LAST; i++) {
     std::print(" {} |", object_to_string(i));
   }
-  printf("\n");
   for (int k = TOKEN_LAST; k < NONTERMINAL_LAST; k++) {
     for (int i = 0; i < TOKEN_LAST; i++) {
       auto u = this->get(k, i);

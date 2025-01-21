@@ -5,7 +5,6 @@
 #include "../lexer/token.hpp"
 #include "ast.hpp"
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 //! Enum of non terminals
@@ -14,6 +13,8 @@ typedef enum {
   INTERNAL_S,
   AINTERNAL,
   INTERNAL,
+  EXPR0,
+  AEXPR,
   EXPR,
   AEXPR2,
   EXPR2,
@@ -27,19 +28,6 @@ typedef enum {
   AEXPR7,
   EXPR7,
   EXPR8,
-  EXPR_,
-  AEXPR2_,
-  EXPR2_,
-  AEXPR3_,
-  EXPR3_,
-  EXPR4_,
-  AEXPR5_,
-  EXPR5_,
-  AEXPR6_,
-  EXPR6_,
-  AEXPR7_,
-  EXPR7_,
-  EXPR8_,
   PRINTEXP,
   RETEXP,
   IFBLOCK,
@@ -57,34 +45,44 @@ typedef enum {
   IDENT_F,
   BRACKEXPR,
   BRACKARGS,
-  IRRPAREN,
-  BRACKARGEXPR,
   AFTERSTR,
   NONTERMINAL_LAST,
 } NonTerminal;
 
 //! An array used to convert `NonTerminal` to string.
 const std::string NONTERMINAL_TXT[] = {
-    "FIL",          "INTERNAL_S",  "AFTERINSTMT",
-    "INTERNAL",     "EXPR",        "AEXPR2",
-    "EXPR2",        "AEXPR3",      "EXPR3",
-    "EXPR4",        "AEXPR5",      "EXPR5",
-    "AEXPR6",       "EXPR6",       "AEXPR7",
-    "EXPR7",        "EXPR8",       "EXPR_",
-    "AEXPR2_",      "EXPR2_",      "AEXPR3_",
-    "EXPR3_",       "EXPR4_",      "AEXPR5_",
-    "EXPR5_",       "AEXPR6_",     "EXPR6_",
-    "AEXPR7_",      "EXPR7_",      "EXPR8_",
-    "PRINTEXP",     "RETEXP",      "IFBLOCK",
-    "ELSEBLOCK",    "FORBLOCK",    "BLOCK",
-    "IRR",          "INSTMT",      "FUNBLOCK",
-    "NEWLINE_S",    "ELSEBLOCK_M", "EXPR_S",
-    "EXPR_F",       "IDENT_S",     "IDENT_F",
-    "BRACKEXPR",    "BRACKARGS",   "IRRPAREN",
-    "BRACKARGEXPR", "AFTERSTR",    "NONTERMINAL_LAST",
+    "FIL",           "INTERNAL_S",
+    "AFTERINTERNAL", "INTERNAL",
+    "EXPR0",         "AEXPR",
+    "EXPR",          "AEXPR2",
+    "EXPR2",         "AEXPR3",
+    "EXPR3",         "EXPR4",
+    "AEXPR5",        "EXPR5",
+    "AEXPR6",        "EXPR6",
+    "AEXPR7",        "EXPR7",
+    "EXPR8",         "PRINTEXP",
+    "RETEXP",        "IFBLOCK",
+    "ELSEBLOCK",     "FORBLOCK",
+    "BLOCK",         "IRR",
+    "INSTMT",        "FUNBLOCK",
+    "NEWLINE_S",     "ELSEBLOCK_M",
+    "EXPR_S",        "EXPR_F",
+    "IDENT_S",       "IDENT_F",
+    "BRACKEXPR",     "BRACKARGS",
+    "AFTERSTR",      "NONTERMINAL_LAST",
 };
 
 const int END_OF_RULE = NONTERMINAL_LAST + 1;
+
+typedef enum {
+  FUNCALL = END_OF_RULE + 1,
+  INDEXATION,
+  LIST,
+  ROOT,
+} AbstractNode;
+
+const std::string ABSTRACTNODE_TXT[] = {"FUNCALL", "INDEXATION", "LIST",
+                                        "ROOT"};
 
 //! Associates to each `NonTerminal` the set of `Token`s that can be genereated
 //! in first place.
@@ -101,6 +99,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {INTERNAL,
      {NOT, MINUS, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR, INT, TRUE,
       FALSE, NONE, DEF}},
+    {EXPR0, {NOT, MINUS, LPAREN, IDENT, STR, LBRACK, INT, TRUE, FALSE, NONE}},
+    {AEXPR, {ASSIGN}},
     {EXPR, {NOT, MINUS, LPAREN, IDENT, STR, LBRACK, INT, TRUE, FALSE, NONE}},
     {AEXPR2, {OR}},
     {EXPR2, {NOT, MINUS, LPAREN, IDENT, STR, LBRACK, INT, TRUE, FALSE, NONE}},
@@ -114,19 +114,6 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {AEXPR7, {STAR, DIV, MOD}},
     {EXPR7, {MINUS, LPAREN, IDENT, STR, LBRACK, INT, TRUE, FALSE, NONE}},
     {EXPR8, {LPAREN, IDENT, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {EXPR_, {NOT, MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {AEXPR2_, {OR}},
-    {EXPR2_, {NOT, MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {AEXPR3_, {AND}},
-    {EXPR3_, {NOT, MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {EXPR4_, {MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {AEXPR5_, {COMP}},
-    {EXPR5_, {MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {AEXPR6_, {PLUS, MINUS}},
-    {EXPR6_, {MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {AEXPR7_, {STAR, DIV, MOD}},
-    {EXPR7_, {MINUS, LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
-    {EXPR8_, {LPAREN, STR, LBRACK, INT, TRUE, FALSE, NONE}},
     {PRINTEXP, {PRINT}},
     {RETEXP, {RETURN}},
     {IFBLOCK, {IF}},
@@ -148,8 +135,6 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FIRST_SET = {
     {IDENT_F, {IDENT}},
     {BRACKEXPR, {LBRACK}},
     {BRACKARGS, {LPAREN, LBRACK}},
-    {IRRPAREN, {LPAREN, INT, TRUE, FALSE, NONE}},
-    {BRACKARGEXPR, {LPAREN, LBRACK, ASSIGN}},
     {AFTERSTR, {LBRACK}},
 };
 
@@ -162,38 +147,29 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {INTERNAL,
      {NEWLINE, NOT, MINUS, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR,
       END, INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
-    {EXPR, {NEWLINE, RPAREN, RBRACK, COLON, COMMA}},
-    {AEXPR2, {NEWLINE, RPAREN, RBRACK, COLON, COMMA}},
-    {EXPR2, {NEWLINE, OR, RPAREN, RBRACK, COLON, COMMA}},
-    {AEXPR3, {NEWLINE, OR, RPAREN, RBRACK, COLON, COMMA}},
-    {EXPR3, {NEWLINE, OR, AND, RPAREN, RBRACK, COLON, COMMA}},
-    {EXPR4, {NEWLINE, OR, AND, RPAREN, RBRACK, COLON, COMMA}},
-    {AEXPR5, {NEWLINE, OR, AND, RPAREN, RBRACK, COLON, COMMA}},
-    {EXPR5, {NEWLINE, OR, AND, COMP, RPAREN, RBRACK, COLON, COMMA}},
-    {AEXPR6, {NEWLINE, OR, AND, COMP, RPAREN, RBRACK, COLON, COMMA}},
+    {EXPR0, {NEWLINE}},
+    {AEXPR, {NEWLINE}},
+    {EXPR, {NEWLINE, ASSIGN, RPAREN, RBRACK, COLON, COMMA}},
+    {AEXPR2, {NEWLINE, ASSIGN, RPAREN, RBRACK, COLON, COMMA}},
+    {EXPR2, {NEWLINE, ASSIGN, OR, RPAREN, RBRACK, COLON, COMMA}},
+    {AEXPR3, {NEWLINE, ASSIGN, OR, RPAREN, RBRACK, COLON, COMMA}},
+    {EXPR3, {NEWLINE, ASSIGN, OR, AND, RPAREN, RBRACK, COLON, COMMA}},
+    {EXPR4, {NEWLINE, ASSIGN, OR, AND, RPAREN, RBRACK, COLON, COMMA}},
+    {AEXPR5, {NEWLINE, ASSIGN, OR, AND, RPAREN, RBRACK, COLON, COMMA}},
+    {EXPR5, {NEWLINE, ASSIGN, OR, AND, COMP, RPAREN, RBRACK, COLON, COMMA}},
+    {AEXPR6, {NEWLINE, ASSIGN, OR, AND, COMP, RPAREN, RBRACK, COLON, COMMA}},
     {EXPR6,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, RPAREN, RBRACK, COLON, COMMA}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, RPAREN, RBRACK, COLON,
+      COMMA}},
     {AEXPR7,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, RPAREN, RBRACK, COLON, COMMA}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, RPAREN, RBRACK, COLON,
+      COMMA}},
     {EXPR7,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, COMMA}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN,
+      RBRACK, COLON, COMMA}},
     {EXPR8,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, COMMA}},
-    {EXPR_, {NEWLINE}},
-    {AEXPR2_, {NEWLINE}},
-    {EXPR2_, {NEWLINE, OR}},
-    {AEXPR3_, {NEWLINE, OR}},
-    {EXPR3_, {NEWLINE, OR, AND}},
-    {EXPR4_, {NEWLINE, OR, AND}},
-    {AEXPR5_, {NEWLINE, OR, AND}},
-    {EXPR5_, {NEWLINE, OR, AND, COMP}},
-    {AEXPR6_, {NEWLINE, OR, AND, COMP}},
-    {EXPR6_, {NEWLINE, OR, AND, COMP, PLUS, MINUS}},
-    {AEXPR7_, {NEWLINE, OR, AND, COMP, PLUS, MINUS}},
-    {EXPR7_, {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD}},
-    {EXPR8_, {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN,
+      RBRACK, COLON, COMMA}},
     {PRINTEXP, {NEWLINE}},
     {RETEXP, {NEWLINE}},
     {IFBLOCK,
@@ -209,8 +185,8 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
      {NEWLINE, NOT, MINUS, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, ELSE,
       FOR, END, INT, TRUE, FALSE, NONE, DEF, END_OF_TOKEN_STREAM}},
     {IRR,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, COMMA}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN,
+      RBRACK, COLON, COMMA}},
     {INSTMT, {NEWLINE}},
     {FUNBLOCK,
      {NEWLINE, NOT, MINUS, LPAREN, IDENT, STR, LBRACK, PRINT, RETURN, IF, FOR,
@@ -226,36 +202,30 @@ const std::unordered_map<NonTerminal, std::unordered_set<Object>> FOLLOW_SET = {
     {IDENT_S, {RPAREN}},
     {IDENT_F, {RPAREN}},
     {BRACKEXPR,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, COMMA}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN,
+      RBRACK, COLON, COMMA}},
     {BRACKARGS,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, COMMA}},
-    {IRRPAREN, {NEWLINE}},
-    {BRACKARGEXPR, {NEWLINE}},
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN,
+      RBRACK, COLON, COMMA}},
     {AFTERSTR,
-     {NEWLINE, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN, RBRACK,
-      COLON, COMMA}}};
+     {NEWLINE, ASSIGN, OR, AND, COMP, PLUS, MINUS, STAR, DIV, MOD, RPAREN,
+      RBRACK, COLON, COMMA}}};
 
 //! A map to check if a `NonTerminal` is NULLABLE.
 const std::unordered_map<NonTerminal, bool> NULLABLE = {
-    {FIL, true},          {INTERNAL_S, true},  {AINTERNAL, true},
-    {INTERNAL, false},    {EXPR, false},       {AEXPR2, true},
-    {EXPR2, false},       {AEXPR3, true},      {EXPR3, false},
-    {EXPR4, false},       {AEXPR5, true},      {EXPR5, false},
-    {AEXPR6, true},       {EXPR6, false},      {AEXPR7, true},
-    {EXPR7, false},       {EXPR8, false},      {EXPR_, false},
-    {AEXPR2_, true},      {EXPR2_, false},     {AEXPR3_, true},
-    {EXPR3_, false},      {EXPR4_, false},     {AEXPR5_, true},
-    {EXPR5_, false},      {AEXPR6_, true},     {EXPR6_, false},
-    {AEXPR7_, true},      {EXPR7_, false},     {EXPR8_, false},
-    {PRINTEXP, false},    {RETEXP, false},     {IFBLOCK, false},
-    {ELSEBLOCK, false},   {FORBLOCK, false},   {BLOCK, false},
-    {IRR, false},         {INSTMT, false},     {FUNBLOCK, false},
-    {NEWLINE_S, true},    {ELSEBLOCK_M, true}, {EXPR_S, true},
-    {EXPR_F, true},       {IDENT_S, true},     {IDENT_F, true},
-    {BRACKEXPR, true},    {BRACKARGS, true},   {IRRPAREN, false},
-    {BRACKARGEXPR, true}, {AFTERSTR, true},
+    {FIL, true},       {INTERNAL_S, true}, {AINTERNAL, true},
+    {INTERNAL, false}, {EXPR0, false},     {AEXPR, true},
+    {EXPR, false},     {AEXPR2, true},     {EXPR2, false},
+    {AEXPR3, true},    {EXPR3, false},     {EXPR4, false},
+    {AEXPR5, true},    {EXPR5, false},     {AEXPR6, true},
+    {EXPR6, false},    {AEXPR7, true},     {EXPR7, false},
+    {EXPR8, false},    {PRINTEXP, false},  {RETEXP, false},
+    {IFBLOCK, false},  {ELSEBLOCK, false}, {FORBLOCK, false},
+    {BLOCK, false},    {IRR, false},       {INSTMT, false},
+    {FUNBLOCK, false}, {NEWLINE_S, true},  {ELSEBLOCK_M, true},
+    {EXPR_S, true},    {EXPR_F, true},     {IDENT_S, true},
+    {IDENT_F, true},   {BRACKEXPR, true},  {BRACKARGS, true},
+    {AFTERSTR, true},
 };
 
 //! Represents a rule from a grammar, the first element is the `NonTerminal` to
@@ -281,6 +251,7 @@ const std::vector<Rule> RULESET = {
     {INTERNAL, IFBLOCK, ELSEBLOCK_M},
     {INTERNAL, INSTMT, NEWLINE},
 
+    EXPRN(0, , ASSIGN),
     EXPRN(, 2, OR),
     EXPRN(2, 3, AND),
 
@@ -307,45 +278,6 @@ const std::vector<Rule> RULESET = {
     {EXPR8, STR, AFTERSTR},
     {EXPR8, LBRACK, EXPR_F, RBRACK},
 
-    {EXPR_, EXPR2_, AEXPR2_},
-
-    {AEXPR2_, OR, EXPR},
-    {AEXPR2_},
-
-    {EXPR2_, EXPR3_, AEXPR3_},
-
-    {AEXPR3_, AND, EXPR2},
-    {AEXPR3_},
-
-    {EXPR3_, NOT, EXPR3},
-    {EXPR3_, EXPR4_},
-
-    {EXPR4_, EXPR5_, AEXPR5_},
-
-    {AEXPR5_, COMP, EXPR5},
-    {AEXPR5_},
-
-    {EXPR5_, EXPR6_, AEXPR6_},
-
-    {AEXPR6_, PLUS, EXPR5},
-    {AEXPR6_, MINUS, EXPR5},
-    {AEXPR6_},
-
-    {EXPR6_, EXPR7_, AEXPR7_},
-
-    {AEXPR7_, STAR, EXPR6},
-    {AEXPR7_, DIV, EXPR6},
-    {AEXPR7_, MOD, EXPR6},
-    {AEXPR7_},
-
-    {EXPR7_, MINUS, EXPR7},
-    {EXPR7_, EXPR8_},
-
-    {EXPR8_, IRR},
-    {EXPR8_, LPAREN, EXPR, RPAREN, BRACKEXPR},
-    {EXPR8_, STR, AFTERSTR},
-    {EXPR8_, LBRACK, EXPR_F, RBRACK},
-
     {PRINTEXP, PRINT, EXPR},
 
     {RETEXP, RETURN, EXPR},
@@ -364,12 +296,11 @@ const std::vector<Rule> RULESET = {
     {IRR, FALSE},
     {IRR, NONE},
 
-    {INSTMT, EXPR_},
+    {INSTMT, EXPR0},
     {INSTMT, PRINTEXP},
     {INSTMT, RETEXP},
-    {INSTMT, IDENT, BRACKARGEXPR},
 
-    {FUNBLOCK, DEF, IDENT, LPAREN, IDENT_F, RPAREN, COMMA, BLOCK},
+    {FUNBLOCK, DEF, IDENT, LPAREN, IDENT_F, RPAREN, COLON, BLOCK},
 
     {NEWLINE_S, NEWLINE, NEWLINE_S},
     {NEWLINE_S},
@@ -395,12 +326,6 @@ const std::vector<Rule> RULESET = {
     {BRACKARGS, LBRACK, EXPR, RBRACK, BRACKARGS},
     {BRACKARGS, LPAREN, EXPR_F, RPAREN, BRACKARGS},
     {BRACKARGS},
-
-    {IRRPAREN, IRR},
-    {IRRPAREN, LPAREN, EXPR, RPAREN},
-
-    {BRACKARGEXPR, BRACKARGS},
-    {BRACKARGEXPR, ASSIGN, EXPR},
 
     {AFTERSTR, LBRACK, EXPR, RBRACK},
     {AFTERSTR},
