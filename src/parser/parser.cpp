@@ -150,11 +150,12 @@ Node Table::parse(std::vector<Lexeme> input) {
       printf("reduce\n");
 #endif
       if (stack.back() != std::get<Token>(cur)) {
-        std::print(
-            "\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but found {}\n",
-            std::get<Position>(cur).line, std::get<Position>(cur).column,
-            object_to_string(stack.back()),
-            object_to_string(std::get<Token>(cur)));
+        std::print("\x1b[38:5:9mERROR\x1b[0m ({},{}) : expected {}, but found "
+                   "{} \"{}\"\n",
+                   std::get<Position>(cur).line, std::get<Position>(cur).column,
+                   object_to_string(stack.back()),
+                   object_to_string(std::get<Token>(cur)),
+                   std::get<std::string>(cur));
         // exit(0);
       }
 
@@ -196,9 +197,10 @@ Node Table::parse(std::vector<Lexeme> input) {
         }
         // printf("\n");
       } else {
-        std::print("\x1b[38:5:9mERROR\x1b[0m ({},{}) : unexpected token {}\n",
-                   std::get<Position>(cur).line, std::get<Position>(cur).column,
-                   object_to_string(std::get<Token>(cur)));
+        std::print(
+            "\x1b[38:5:9mERROR\x1b[0m ({},{}) : unexpected token {} \"{}\"\n",
+            std::get<Position>(cur).line, std::get<Position>(cur).column,
+            object_to_string(std::get<Token>(cur)), std::get<std::string>(cur));
         std::abort();
       }
     }
