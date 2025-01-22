@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
 \documentclass{article}
 \usepackage[utf8]{inputenc}
 \usepackage{tikz, tikz-qtree}
-\usepackage[paperheight=20in,paperwidth=50in,margin=1in,heightrounded]{geometry}
+\usepackage[paperheight=20in,paperwidth=100in,margin=1in,heightrounded]{geometry}
 
 \title{abrre}
 \author{e8658u }

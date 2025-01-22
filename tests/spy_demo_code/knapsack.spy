@@ -1,7 +1,7 @@
 def knapsack(weights, values, capacity):
  n = len(weights)
  dp = []
- for _ in range(n + 1):
+ for i in range(n + 1):
   dp = dp + ([0] * (capacity + 1))
 
  for i in range(1, n + 1):
@@ -12,3 +12,5 @@ def knapsack(weights, values, capacity):
     dp[i][w] = dp[i - 1][w]
 
  return dp[n][capacity]
+
+print "One can gain at most " + knapsack([45,60,92], [10,10,10], 112) + " from this operation\n\n" 
