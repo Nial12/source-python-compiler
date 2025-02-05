@@ -12,6 +12,7 @@ enum Type {
   STRING_T,
   LIST_T,
   FUNCTION_T,
+  UNKNOWN_T,
 };
 
 struct Symbol {
@@ -19,7 +20,11 @@ struct Symbol {
   std::vector<Type> subtypes;
 };
 
-struct Table {
+struct Symbol_Table {
   int number;
+  int parent;
   std::unordered_map<std::string, Symbol> symbols;
+
+  int contains(std::string, std::vector<Symbol_Table>);
+  void insert(std::string);
 };
