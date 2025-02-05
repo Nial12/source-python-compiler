@@ -16,10 +16,13 @@ enum Type {
 
 struct Symbol {
   Type type;
-  std::vector<Type> subtypes;
+  int arg_nb;
 };
 
 struct Table {
   int number;
+  int parent;
   std::unordered_map<std::string, Symbol> symbols;
+
+  Table(int parent, int number);
 };
