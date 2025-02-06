@@ -2,7 +2,6 @@
 #pragma once
 
 #include "../parser/ast.hpp"
-#include "../parser/parser.hpp"
 #include <string>
 #include <unordered_map>
 #include <vector>
