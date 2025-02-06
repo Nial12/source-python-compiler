@@ -51,7 +51,7 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
         }
       } break;
       case FUNBLOCK: {
-        printf("FUNBLOCK\n");
+        // printf("FUNBLOCK\n");
         generate_symbol_table_aux(*child, number, table_count, tables);
       } break;
 
