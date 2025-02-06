@@ -55,25 +55,25 @@ int main(int argc, char **argv) {
   // printf("\n");
 
   std::vector<Symbol_Table> symbol_table = *generate_symbol_table(n);
-  printf("size = %d\n", (int)symbol_table.size());
-  printf("\n\n");
-
-  std::print("{}", R"(
-  \documentclass{article}
-  \usepackage[utf8]{inputenc}
-  \usepackage{tikz, tikz-qtree}
-  \usepackage[paperheight=20in,paperwidth=100in,margin=1in,heightrounded]{geometry}
-
-  \title{abrre}
-  \author{e8658u }
-  \date{November 2024}
-
-  \begin{document}
-  )");
-  printf("\\Tree ");
-  std::print("{}\n", n.to_string());
-
-  std::print("{}\n", "\\end{document}");
+  // printf("size = %d\n", (int)symbol_table.size());
+  // printf("\n\n");
+  //
+  // std::print("{}", R"(
+  // \documentclass{article}
+  // \usepackage[utf8]{inputenc}
+  // \usepackage{tikz, tikz-qtree}
+  // \usepackage[paperheight=20in,paperwidth=100in,margin=1in,heightrounded]{geometry}
+  //
+  // \title{abrre}
+  // \author{e8658u }
+  // \date{November 2024}
+  //
+  // \begin{document}
+  // )");
+  // printf("\\Tree ");
+  // std::print("{}\n", n.to_string());
+  //
+  // std::print("{}\n", "\\end{document}");
 
   return 0;
 }
