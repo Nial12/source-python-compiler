@@ -1,6 +1,8 @@
 //! @file symbol_table.hpp
 #pragma once
 
+#include "../parser/ast.hpp"
+#include "../parser/parser.hpp"
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -25,7 +27,13 @@ struct Symbol_Table {
   int parent;
   std::unordered_map<std::string, Symbol> symbols;
 
-  int contains(std::string, std::vector<Symbol_Table>);
+  int contains(std::string, std::vector<Symbol_Table> *);
   void insert(std::string);
   void insert(std::string, Symbol);
 };
+
+std::vector<Symbol_Table> *
+generate_symbol_table_aux(Node ast, int parent, int *table_count,
+                          std::vector<Symbol_Table> *tables);
+
+std::vector<Symbol_Table> *generate_symbol_table(Node ast);

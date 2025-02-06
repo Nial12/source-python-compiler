@@ -1,6 +1,7 @@
 #include "lexer/lexer.hpp"
 #include "parser/ast.hpp"
 #include "parser/parser.hpp"
+#include "semantic/symbol_table.hpp"
 #include "tests/test_ressource.hpp"
 #include <cstdio>
 #include <fstream>
@@ -48,25 +49,31 @@ int main(int argc, char **argv) {
   //   std::print("({},\"{}\")\n", TOKEN_TXT[std::get<0>(l)], std::get<1>(l));
   // }
   Node n = t.parse(lexemes);
+  from_tree_to_ast(&n);
   // printf("\\Tree ");
   // std::print("{}\n", n.to_string());
   // printf("\n");
 
+  std::vector<Symbol_Table> symbol_table = generate_symbol_table(n);
+  printf("size = %d\n", (int)symbol_table.size());
+  printf("\n\n");
+
   std::print("{}", R"(
-\documentclass{article}
-\usepackage[utf8]{inputenc}
-\usepackage{tikz, tikz-qtree}
-\usepackage[paperheight=20in,paperwidth=100in,margin=1in,heightrounded]{geometry}
+  \documentclass{article}
+  \usepackage[utf8]{inputenc}
+  \usepackage{tikz, tikz-qtree}
+  \usepackage[paperheight=20in,paperwidth=100in,margin=1in,heightrounded]{geometry}
 
-\title{abrre}
-\author{e8658u }
-\date{November 2024}
+  \title{abrre}
+  \author{e8658u }
+  \date{November 2024}
 
-\begin{document}
-)");
+  \begin{document}
+  )");
   printf("\\Tree ");
-  from_tree_to_ast(&n);
   std::print("{}\n", n.to_string());
 
   std::print("{}\n", "\\end{document}");
+
+  return 0;
 }
