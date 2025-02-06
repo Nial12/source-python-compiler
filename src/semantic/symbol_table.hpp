@@ -27,4 +27,5 @@ struct Symbol_Table {
 
   int contains(std::string, std::vector<Symbol_Table>);
   void insert(std::string);
+  void insert(std::string, Symbol);
 };

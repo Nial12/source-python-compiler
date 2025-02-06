@@ -19,14 +19,19 @@ int Symbol_Table::contains(std::string s, std::vector<Symbol_Table> tables) {
 }
 
 void Symbol_Table::insert(std::string s) {
-  this->symbols.emplace(s, UNKNOWN_T);
+  std::vector<Type> subtypes;
+  this->insert(s, Symbol(UNKNOWN_T, subtypes));
+}
+
+void Symbol_Table::insert(std::string s, Symbol sy) {
+  this->symbols.emplace(s, sy);
 }
 
 std::vector<Symbol_Table>
 generate_symbol_table_aux(Node ast, int parent, int *table_count,
                           std::vector<Symbol_Table> tables) {
-  int par = (*table_count)++;
-  Symbol_Table t = Symbol_Table(par, parent);
+  int number = (*table_count)++;
+  Symbol_Table t = Symbol_Table(number, parent);
   std::vector<Node> stack;
   Node *curr = &ast;
   while (curr != NULL) {
@@ -38,7 +43,8 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
         }
       } break;
       case FUNBLOCK: {
-        generate_symbol_table_aux(curr->children[i], par, table_count, tables);
+        generate_symbol_table_aux(curr->children[i], number, table_count,
+                                  tables);
       } break;
 
       default: {
@@ -58,4 +64,8 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
   return tables;
 }
 
-std::vector<Table> generate_symbol_table(Node ast) { int table_count = 0; }
+std::vector<Symbol_Table> generate_symbol_table(Node ast) {
+  int table_count = 0;
+  std::vector<Symbol_Table> tables;
+  return generate_symbol_table_aux(ast, -1, &table_count, tables);
+}
