@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-int Symbol_Table::contains(std::string s, std::vector<Symbol_Table> *tables) {
+int SymbolTable::contains(std::string s, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(s)) {
     return 1;
   } else {
@@ -20,25 +20,32 @@ int Symbol_Table::contains(std::string s, std::vector<Symbol_Table> *tables) {
   }
 }
 
-void Symbol_Table::insert(std::string s) {
-  std::vector<Type> subtypes;
+SymbolTable::SymbolTable(int number, int parent,
+                         std::unordered_map<std::string, Symbol> symbols) {
+  this->number = number;
+  this->parent = parent;
+  this->symbols = symbols;
+}
+
+void SymbolTable::insert(std::string s) {
+  std::vector<Type> subtypes = std::vector<Type>();
   this->insert(s, Symbol(UNKNOWN_T, subtypes));
 }
 
-void Symbol_Table::insert(std::string s, Symbol sy) {
+void SymbolTable::insert(std::string s, Symbol sy) {
   this->symbols.emplace(s, sy);
 }
 
-std::vector<Symbol_Table> *
-generate_symbol_table_aux(Node ast, int parent, int *table_count,
-                          std::vector<Symbol_Table> *tables) {
+std::vector<SymbolTable> *
+generate_symbol_table_aux(Node *ast, int parent, int *table_count,
+                          std::vector<SymbolTable> *tables) {
   int number = *table_count;
   printf("aux, parent = %d, number = %d\n", parent, number);
-  Symbol_Table t = (*tables)[number];
+  SymbolTable t = (*tables)[number];
   std::print("table size = {}\n", tables->size());
   std::vector<Node *> node_stack;
   std::vector<Node *> fun_stack;
-  Node *curr = &ast;
+  Node *curr = ast;
   while (curr != NULL) {
     for (unsigned int i = 0; i < curr->children.size(); i++) {
       Node *child = &curr->children[i];
@@ -52,7 +59,7 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
       case FUNBLOCK: {
         // printf("FUNBLOCK\n");
         // generate_symbol_table_aux(*child, number, table_count, tables);
-        fun_stack.emplace_back(child);
+        fun_stack.push_back(child);
         if (!t.contains(child->children[0].value, tables)) {
           t.insert(child->children[0].value);
         } else {
@@ -62,12 +69,12 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
 
       default: {
         // std::print("constrcut = {}\n", object_to_string(child->construct));
-        node_stack.emplace_back(child);
+        node_stack.push_back(child);
       } break;
       }
     }
 
-    if (node_stack.size() != 0) {
+    if (node_stack.size()) {
       curr = node_stack[node_stack.size() - 1];
       node_stack.pop_back();
     } else {
@@ -79,8 +86,12 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
   // in this scope
   Node *child;
   for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[i++]) {
-    (*tables)[++(*table_count)] = Symbol_Table(
-        *table_count, number, std::unordered_map<std::string, Symbol>());
+    (*tables).insert(tables->begin() + ++(*table_count),
+                     SymbolTable(*table_count, number,
+                                 std::unordered_map<std::string, Symbol>()));
+
+    std::print("nb children = {}\n", child->children.size());
+
     if (!t.contains(child->children[0].value, tables)) {
       std::vector<Type> v;
       for (unsigned int i = 0; i < child->children.size() - 2; i++) {
@@ -101,18 +112,18 @@ generate_symbol_table_aux(Node ast, int parent, int *table_count,
       }
     }
 
-    generate_symbol_table_aux(*child, number, table_count, tables);
+    generate_symbol_table_aux(child, number, table_count, tables);
   }
 
   return tables;
 }
 
-std::vector<Symbol_Table> *generate_symbol_table(Node ast) {
+std::vector<SymbolTable> *generate_symbol_table(Node *ast) {
   int table_count = 0;
   printf("not aux\n");
-  std::vector<Symbol_Table> *tables = new std::vector<Symbol_Table>;
+  std::vector<SymbolTable> *tables = new std::vector<SymbolTable>;
   (*tables).push_back(
-      Symbol_Table(0, -1, std::unordered_map<std::string, Symbol>()));
+      SymbolTable(0, -1, std::unordered_map<std::string, Symbol>()));
   generate_symbol_table_aux(ast, -1, &table_count, tables);
   return tables;
 }

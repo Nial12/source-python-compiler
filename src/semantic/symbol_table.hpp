@@ -21,18 +21,20 @@ struct Symbol {
   std::vector<Type> subtypes;
 };
 
-struct Symbol_Table {
+struct SymbolTable {
   int number;
   int parent;
   std::unordered_map<std::string, Symbol> symbols;
 
-  int contains(std::string, std::vector<Symbol_Table> *);
+  int contains(std::string, std::vector<SymbolTable> *);
   void insert(std::string);
   void insert(std::string, Symbol);
+
+  SymbolTable(int number, int parent, std::unordered_map<std::string, Symbol>);
 };
 
-std::vector<Symbol_Table> *
-generate_symbol_table_aux(Node ast, int parent, int *table_count,
-                          std::vector<Symbol_Table> *tables);
+std::vector<SymbolTable> *
+generate_symbol_table_aux(Node *ast, int parent, int *table_count,
+                          std::vector<SymbolTable> *tables);
 
-std::vector<Symbol_Table> *generate_symbol_table(Node ast);
+std::vector<SymbolTable> *generate_symbol_table(Node *ast);
