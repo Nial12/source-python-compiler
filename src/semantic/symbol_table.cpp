@@ -111,7 +111,8 @@ std::vector<Symbol_Table> *generate_symbol_table(Node ast) {
   int table_count = 0;
   printf("not aux\n");
   std::vector<Symbol_Table> *tables = new std::vector<Symbol_Table>;
-  (*tables)[0] = Symbol_Table(0, -1, std::unordered_map<std::string, Symbol>());
+  (*tables).push_back(
+      Symbol_Table(0, -1, std::unordered_map<std::string, Symbol>()));
   generate_symbol_table_aux(ast, -1, &table_count, tables);
   return tables;
 }

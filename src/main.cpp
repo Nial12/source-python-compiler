@@ -55,7 +55,6 @@ int main(int argc, char **argv) {
   // printf("\n");
 
   std::vector<Symbol_Table> *symbol_table = generate_symbol_table(n);
-  delete symbol_table;
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //
