@@ -8,6 +8,20 @@
 #include <unordered_map>
 #include <vector>
 
+std::string Symbol::to_string() {
+  if (this->type != FUNCTION_T) {
+    return std::string(TYPE_TXT[this->type]);
+  } else {
+    std::string str = std::string(TYPE_TXT[this->type]) + "(";
+    for (Type t : this->subtypes) {
+      str = str + TYPE_TXT[t] + ", ";
+    }
+    str.erase(str.size() - 1);
+    str[str.size() - 1] = ')';
+  }
+  return "";
+}
+
 int SymbolTable::contains(std::string s, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(s)) {
     return 1;
@@ -81,6 +95,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       case ASSIGN: {
         if (!t.contains(child->children[0].value, tables)) {
           t.insert(child->children[0].value);
+          std::print("{}\n", child->children[0].value);
         }
       } break;
       case FUNBLOCK: {
@@ -121,4 +136,31 @@ std::vector<SymbolTable> generate_symbol_table(Node *ast) {
       SymbolTable(0, -1, std::unordered_map<std::string, Symbol>()));
   generate_symbol_table_aux(ast, &table_count, &tables);
   return tables;
+}
+
+std::string symbol_table_to_string(SymbolTable table) {
+  std::string str = std::string("Number = ");
+  str = str + std::to_string(table.number) + "\n";
+  str = str + "Parent = " + std::to_string(table.parent) + "\n";
+  for (auto kv : table.symbols) {
+    str = str + kv.first + kv.second.to_string() + "\n";
+  }
+
+  return str;
+}
+
+std::string symbol_table_vec_to_string(std::vector<SymbolTable> tables) {
+  unsigned int i = 0;
+  std::string str = std::string();
+  for (; i < tables.size() - 2; i++) {
+    str = str + symbol_table_to_string(tables[i]) +
+          "\n"
+          "--------------------------------------------------------------------"
+          "-------------" +
+          "\n\n";
+  }
+
+  str = str + symbol_table_to_string(tables[i]);
+
+  return str;
 }
