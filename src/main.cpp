@@ -54,8 +54,7 @@ int main(int argc, char **argv) {
   // std::print("{}\n", n.to_string());
   // printf("\n");
 
-  std::vector<SymbolTable> *symbol_table = generate_symbol_table(&n);
-  void *i = &n + 1 - 1;
+  std::vector<SymbolTable> symbol_table = generate_symbol_table(&n);
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //

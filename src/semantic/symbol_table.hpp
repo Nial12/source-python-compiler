@@ -33,8 +33,11 @@ struct SymbolTable {
   SymbolTable(int number, int parent, std::unordered_map<std::string, Symbol>);
 };
 
-std::vector<SymbolTable> *
-generate_symbol_table_aux(Node *ast, int parent, int *table_count,
-                          std::vector<SymbolTable> *tables);
+void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
+                                   std::vector<SymbolTable> *tables,
+                                   SymbolTable t);
 
-std::vector<SymbolTable> *generate_symbol_table(Node *ast);
+void generate_symbol_table_aux(Node *ast, int *table_count,
+                               std::vector<SymbolTable> *tables);
+
+std::vector<SymbolTable> generate_symbol_table(Node *ast);
