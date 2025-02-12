@@ -14,12 +14,12 @@ std::string Symbol::to_string() {
   } else {
     std::string str = std::string(TYPE_TXT[this->type]) + "(";
     for (Type t : this->subtypes) {
-      str = str + TYPE_TXT[t] + ", ";
+      str = str + std::string(TYPE_TXT[t]) + ", ";
     }
     str.erase(str.size() - 1);
     str[str.size() - 1] = ')';
+    return str;
   }
-  return "";
 }
 
 int SymbolTable::contains(std::string s, std::vector<SymbolTable> *tables) {
@@ -107,8 +107,8 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       } break;
       case FUNBLOCK: {
         fun_stack.push_back(child);
+        std::println("test = {}", child->children[0].value);
         if (!t->contains(child->children[0].value, tables)) {
-          std::print("1");
           t->insert(child->children[0].value);
         } else {
           // Warning the function's name shadows a variable
@@ -132,7 +132,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
   // This part initializes the symbol table for the function that were
   // declared in this scope
   Node *child = fun_stack[0];
-  for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[i++]) {
+  for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[++i]) {
     generate_symbol_table_aux_fun(child, number, table_count, tables);
   }
 
@@ -155,7 +155,7 @@ std::string symbol_table_to_string(SymbolTable table) {
   str = str + std::to_string(table.number) + "\n";
   str = str + "Parent = " + std::to_string(table.parent) + "\n";
   for (auto kv : table.symbols) {
-    str = str + kv.first + " " + kv.second.to_string() + "\n";
+    str = str + kv.first + "\t" + kv.second.to_string() + "\n";
   }
 
   return str;
