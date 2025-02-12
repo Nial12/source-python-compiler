@@ -41,8 +41,7 @@ struct SymbolTable {
 };
 
 void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
-                                   std::vector<SymbolTable> *tables,
-                                   SymbolTable t);
+                                   std::vector<SymbolTable> *tables);
 
 void generate_symbol_table_aux(Node *ast, int *table_count,
                                std::vector<SymbolTable> *tables);

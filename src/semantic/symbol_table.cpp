@@ -44,42 +44,33 @@ SymbolTable::SymbolTable(int number, int parent,
 
 void SymbolTable::insert(std::string s) {
   std::vector<Type> subtypes = std::vector<Type>();
-  std::println("hop {}", s);
   this->insert(s, Symbol(UNKNOWN_T, subtypes));
 }
 
 void SymbolTable::insert(std::string s, Symbol sy) {
-  std::println("{}", symbol_table_to_string(*this));
-  auto a = this->symbols.emplace(s, sy);
-  bool b = a.second;
-  std::println("{}", symbol_table_to_string(*this));
-  std::println("woooo {} witch {}", b, s);
+  this->symbols.insert_or_assign(s, sy);
 }
 
 void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
-                                   std::vector<SymbolTable> *tables,
-                                   SymbolTable t) {
-  std::println("print hashmap 1.5 {}", symbol_table_to_string((*tables)[0]));
+                                   std::vector<SymbolTable> *tables) {
   (*table_count)++;
   (*tables).insert(tables->begin() + *table_count,
                    SymbolTable(*table_count, number,
                                std::unordered_map<std::string, Symbol>()));
-
-  std::println("print hashmap 1 {}", symbol_table_to_string((*tables)[0]));
-  // if (!t.contains(child->children[0].value, tables)) {
-  //   std::vector<Type> v;
-  //   for (unsigned int i = 0; i < child->children.size() - 2; i++) {
-  //     // This is where you are supposed to put the the types of the
-  //     function's
-  //     // arguments
-  //     v.push_back(UNKNOWN_T);
-  //   }
-  //   t.insert(child->children[0].value, Symbol(FUNCTION_T, v));
-  // } else {
-  //   // This function's name shadows another variable
-  // }
+  SymbolTable *t = &(*tables)[number];
+  if (!t->contains(child->children[0].value, tables)) {
+    std::vector<Type> v;
+    for (unsigned int i = 0; i < child->children.size() - 2; i++) {
+      // This is where you are supposed to put the the types of the function's
+      // arguments
+      v.push_back(UNKNOWN_T);
+    }
+    t->insert(child->children[0].value, Symbol(FUNCTION_T, v));
+  } else {
+    // This function's name shadows another variable
+  }
   for (unsigned int i = 1; i < child->children.size() - 1; i++) {
-    if (!t.contains(child->children[i].value, tables)) {
+    if (!t->contains(child->children[i].value, tables)) {
       (*tables)[*table_count].insert(child->children[i].value);
     } else {
       // This parameter of the function shadows another variable
@@ -92,12 +83,12 @@ void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
 void generate_symbol_table_aux(Node *ast, int *table_count,
                                std::vector<SymbolTable> *tables) {
   int number = *table_count;
-  SymbolTable t = (*tables)[number];
+  SymbolTable *t = &(*tables)[number];
 
   if (ast->construct == FUNBLOCK) {
     for (unsigned int i = 1; i < ast->children.size() - 1; i++) {
-      if (!t.contains(ast->children[i].value, tables)) {
-        t.insert(ast->children[i].value);
+      if (!t->contains(ast->children[i].value, tables)) {
+        t->insert(ast->children[i].value);
       } else {
         // Warning the function's parameter shadows a variable
       }
@@ -112,17 +103,15 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       switch (child->construct) {
       case ASSIGN: {
         if (child->children[0].construct == IDENT) {
-          if (!t.contains(child->children[0].value, tables)) {
-            std::println("blob {}", child->children[0].value.length());
-            std::println("Nyaaa {} Nyaaa {}", child->children[0].value, number);
-            t.insert(child->children[0].value);
+          if (!t->contains(child->children[0].value, tables)) {
+            t->insert(child->children[0].value);
           }
         }
       } break;
       case FUNBLOCK: {
         fun_stack.push_back(child);
-        if (!t.contains(child->children[0].value, tables)) {
-          t.insert(child->children[0].value);
+        if (!t->contains(child->children[0].value, tables)) {
+          t->insert(child->children[0].value);
         } else {
           // Warning the function's name shadows a variable
         }
@@ -134,7 +123,6 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       }
     }
 
-    std::println("print hashmap 4 {}", symbol_table_to_string((*tables)[0]));
     if (node_stack.size()) {
       curr = node_stack[node_stack.size() - 1];
       node_stack.pop_back();
@@ -145,14 +133,14 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 
   // This part initializes the symbol table for the function that were
   // declared in this scope
-  std::println("print hashmap 3 {}", symbol_table_to_string((*tables)[0]));
   Node *child = fun_stack[0];
   for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[i++]) {
-    generate_symbol_table_aux_fun(child, number, table_count, tables, t);
+    generate_symbol_table_aux_fun(child, number, table_count, tables);
   }
 
-  std::println("table size = {}, number = {}", (*tables)[number].symbols.size(),
-               number);
+  // std::println("table size = {}, number = {}",
+  // (*tables)[number].symbols.size(),
+  //              number);
 }
 
 std::vector<SymbolTable> generate_symbol_table(Node *ast) {
