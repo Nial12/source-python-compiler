@@ -3,7 +3,6 @@
 #include "../parser/parser.hpp"
 #include <cstddef>
 #include <cstdio>
-#include <ostream>
 #include <print>
 #include <string>
 #include <unordered_map>
@@ -48,7 +47,7 @@ void SymbolTable::insert(std::string s) {
 }
 
 void SymbolTable::insert(std::string s, Symbol sy) {
-  this->symbols.insert_or_assign(s, sy);
+  this->symbols.try_emplace(s, sy);
 }
 
 void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
@@ -58,17 +57,15 @@ void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
                    SymbolTable(*table_count, number,
                                std::unordered_map<std::string, Symbol>()));
   SymbolTable *t = &(*tables)[number];
-  if (!t->contains(child->children[0].value, tables)) {
-    std::vector<Type> v;
-    for (unsigned int i = 0; i < child->children.size() - 2; i++) {
-      // This is where you are supposed to put the the types of the function's
-      // arguments
-      v.push_back(UNKNOWN_T);
-    }
-    t->insert(child->children[0].value, Symbol(FUNCTION_T, v));
-  } else {
-    // This function's name shadows another variable
+
+  std::vector<Type> v;
+  for (unsigned int i = 0; i < child->children.size() - 2; i++) {
+    // This is where you are supposed to put the the types of the function's
+    // arguments
+    v.push_back(UNKNOWN_T);
   }
+  t->symbols[child->children[0].value] = Symbol(FUNCTION_T, v);
+
   for (unsigned int i = 1; i < child->children.size() - 1; i++) {
     if (!t->contains(child->children[i].value, tables)) {
       (*tables)[*table_count].insert(child->children[i].value);
@@ -111,6 +108,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       case FUNBLOCK: {
         fun_stack.push_back(child);
         if (!t->contains(child->children[0].value, tables)) {
+          std::print("1");
           t->insert(child->children[0].value);
         } else {
           // Warning the function's name shadows a variable
