@@ -1,6 +1,5 @@
 #include "utils.hpp"
 #include "lexer/token.hpp"
-#include "parser/ast.hpp"
 #include "parser/parser.hpp"
 
 #include <cctype>
