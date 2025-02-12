@@ -154,8 +154,15 @@ std::string symbol_table_to_string(SymbolTable table) {
   std::string str = std::string("Number = ");
   str = str + std::to_string(table.number) + "\n";
   str = str + "Parent = " + std::to_string(table.parent) + "\n";
+  unsigned long maxl = 0;
   for (auto kv : table.symbols) {
-    str = str + kv.first + "\t" + kv.second.to_string() + "\n";
+    maxl = (kv.first.size() > maxl) ? kv.first.size() : maxl;
+  }
+  for (auto kv : table.symbols) {
+    std::string padding = "";
+    for (unsigned long i = 0; i < maxl - kv.first.size(); i++)
+      padding.push_back(' ');
+    str = str + kv.first + padding + " | " + kv.second.to_string() + "\n";
   }
 
   return str;
