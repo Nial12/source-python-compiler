@@ -107,7 +107,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       } break;
       case FUNBLOCK: {
         fun_stack.push_back(child);
-        std::println("test = {}", child->children[0].value);
+        // std::println("test = {}", child->children[0].value);
         if (!t->contains(child->children[0].value, tables)) {
           t->insert(child->children[0].value);
         } else {
