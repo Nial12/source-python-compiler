@@ -1,5 +1,6 @@
 #include "lexer.hpp"
 #include "../utils.hpp"
+#include <format>
 
 #define keyword_lex(keyw, tok)                                                 \
   if (*buffer == keyw) {                                                       \
