@@ -97,17 +97,26 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 
   if (ast->construct == FUNBLOCK) {
     for (unsigned int i = 1; i < ast->children.size() - 1; i++) {
-      if (!t->contains(ast->children[i].value, tables)) {
-        t->insert(&ast->children[i]);
+      std::string name = ast->children[i].value;
+      if (name != "len" && name != "list" && name != "range") {
+        if (!t->contains(ast->children[i].value, tables)) {
+          t->insert(&ast->children[i]);
+        } else {
+          std::print("\x1b[38:5:9mERROR\x1b[0m : Function parameter {} {} "
+                     "shadows {} {}\n",
+                     ast->children[i].value,
+                     ast->children[i].position.to_string(),
+                     ast->children[i].value,
+                     t->get(ast->children[i].value, tables)->p.to_string());
+          *no_error = false;
+          // Warning the function's parameter shadows a variable
+        }
       } else {
         std::print("\x1b[38:5:9mERROR\x1b[0m : Function parameter {} {} "
-                   "shadows {} {}\n",
-                   ast->children[i].value,
-                   ast->children[i].position.to_string(),
-                   ast->children[i].value,
-                   t->get(ast->children[i].value, tables)->p.to_string());
+                   "shadows the built in function {}\n",
+                   name, ast->children[i].position.to_string(), name);
+
         *no_error = false;
-        // Warning the function's parameter shadows a variable
       }
     }
   }
@@ -119,24 +128,42 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       Node *child = &curr->children[i];
       switch (child->construct) {
       case ASSIGN: {
-        if (child->children[0].construct == IDENT) {
-          if (!t->contains(child->children[0].value, tables)) {
-            t->insert(&child->children[0]);
+        std::string name = child->children[0].value;
+        if (name != "len" && name != "list" && name != "range") {
+          if (child->children[0].construct == IDENT) {
+            if (!t->contains(child->children[0].value, tables)) {
+              t->insert(&child->children[0]);
+            }
           }
+        } else {
+          std::print("\x1b[38:5:9mERROR\x1b[0m : Variable {} {} "
+                     "shadows the built in function {}\n",
+                     name, child->children[0].position.to_string(), name);
+
+          *no_error = false;
         }
       } break;
       case FUNBLOCK: {
         fun_stack.push_back(child);
-        if (!t->contains(child->children[0].value, tables)) {
-          t->insert(&child->children[0]);
-        } else {
-          std::print("\x1b[38:5:9mERROR\x1b[0m :The function {} {} "
-                     "shadows {} {}\n",
-                     ast->children[0].value, ast->position.to_string(),
-                     ast->children[0].value,
-                     t->get(ast->children[0].value, tables)->p.to_string());
+        std::string name = child->children[0].value;
+        if (name != "len" && name != "list" && name != "range") {
+          if (!t->contains(name, tables)) {
+            t->insert(&child->children[0]);
+          } else {
+            std::print("\x1b[38:5:9mERROR\x1b[0m : Function {} {} "
+                       "shadows {} {}\n",
+                       name, child->children[0].position.to_string(), name,
+                       t->get(name, tables)->p.to_string());
+            *no_error = false;
 
-          // Warning the function's name shadows a variable
+            // Warning the function's name shadows a variable
+          }
+        } else {
+          std::print("\x1b[38:5:9mERROR\x1b[0m : Function {} {} "
+                     "shadows the built in function {}\n",
+                     name, child->children[0].position.to_string(), name);
+
+          *no_error = false;
         }
       } break;
 
