@@ -34,8 +34,7 @@ bool parameter_number(Node *n, std::vector<SymbolTable> tables) {
               "{} requires exactly {} parameter{} (defined at {}:{})\n",
               n->children.size() - 1, n->children.size() == 2 ? "" : "s", ident,
               n->position.line, n->position.column, ident, s.subtypes.size(),
-              s.subtypes.size() == 1 ? "" : "s", n->position.line,
-              n->position.column);
+              s.subtypes.size() == 1 ? "" : "s", s.p.line, s.p.column);
           return false;
         }
       }
