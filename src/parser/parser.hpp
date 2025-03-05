@@ -4,6 +4,7 @@
 #include "../lexer/lexer.hpp"
 #include "../lexer/token.hpp"
 #include "ast.hpp"
+#include <optional>
 #include <unordered_map>
 #include <vector>
 

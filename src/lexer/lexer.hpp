@@ -1,17 +1,24 @@
 //! @file lexer.hpp
 #pragma once
 
-#include <format>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "token.hpp"
 
-typedef struct {
+struct Position {
   size_t line;
   size_t column;
-} Position;
+
+  std::string to_string();
+};
+
+bool operator==(const Position &p1, const Position &p2);
+bool operator<=(const Position &p1, const Position &p2);
+bool operator>=(const Position &p1, const Position &p2);
+bool operator!=(const Position &p1, const Position &p2);
+bool operator>(const Position &p1, const Position &p2);
+bool operator<(const Position &p1, const Position &p2);
 
 //! a lexeme, a token and information attached to it.
 typedef std::tuple<Token, std::string, Position> Lexeme;
