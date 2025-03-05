@@ -3,3 +3,7 @@
 
 #include "../../parser/ast.hpp"
 #include "../../parser/parser.hpp"
+#include "../symbol_table.hpp"
+
+bool check_list_range(Node *n);
+bool check_function_in_arithmetic(Node *n, std::vector<SymbolTable> *table);
