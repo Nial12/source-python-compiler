@@ -18,6 +18,18 @@ std::string escape(std::string s) {
       s.insert(s.begin() + i + 1, '$');
       s.insert(s.begin() + i, '$');
       i += 2;
+    } else if (s[i] == '\n') {
+      s.insert(s.begin() + i, '$');
+      s.insert(s.begin() + i + 1, 'N');
+      s.insert(s.begin() + i + 2, 'E');
+      s.insert(s.begin() + i + 3, 'W');
+      s.insert(s.begin() + i + 4, 'L');
+      s.insert(s.begin() + i + 5, 'I');
+      s.insert(s.begin() + i + 6, 'N');
+      s.insert(s.begin() + i + 7, 'E');
+      s.insert(s.begin() + i + 8, '$');
+      s.erase(s.begin() + i + 9);
+      i += 8;
     }
   }
   return s;
