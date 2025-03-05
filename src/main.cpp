@@ -53,8 +53,8 @@ int main(int argc, char **argv) {
   // printf("\\Tree ");
   // std::print("{}\n", n.to_string());
   // printf("\n");
-
-  std::vector<SymbolTable> symbol_table = generate_symbol_table(&n);
+  bool no_error = true;
+  std::vector<SymbolTable> symbol_table = generate_symbol_table(&n, &no_error);
 
   std::print("{}", symbol_table_vec_to_string(symbol_table));
   // printf("size = %d\n", (int)symbol_table.size());
