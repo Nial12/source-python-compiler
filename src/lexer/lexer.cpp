@@ -326,7 +326,7 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
 }
 
 std::string Position::to_string() {
-  return std::format("({}, {})", this->line, this->column);
+  return std::format("({}, {})", (int)this->line, (int)this->column);
 }
 
 bool operator==(const Position &p1, const Position &p2) {

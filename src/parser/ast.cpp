@@ -353,7 +353,6 @@ void parent_check(Node *n) {
 
 void from_tree_to_ast(Node *n) {
   std::print("0\n");
-  parent_check(n);
   remove_expr_chain(n);
   std::print("1\n");
   swap_operator_place(n);
@@ -374,6 +373,7 @@ void from_tree_to_ast(Node *n) {
   std::print("9\n");
   clean_expr8(n);
   std::print("10\n");
+  parent_check(n);
 
   n->construct = ROOT;
 }
