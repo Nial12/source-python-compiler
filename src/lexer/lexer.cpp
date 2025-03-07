@@ -1,5 +1,6 @@
 #include "lexer.hpp"
 #include "../utils.hpp"
+#include <format>
 
 #define keyword_lex(keyw, tok)                                                 \
   if (*buffer == keyw) {                                                       \
@@ -322,4 +323,48 @@ std::vector<Lexeme> generate_lexemes(std::string source) {
   }
 
   return out;
+}
+
+std::string Position::to_string() {
+  return std::format("({}, {})", this->line, this->column);
+}
+
+bool operator==(const Position &p1, const Position &p2) {
+  return (p1.column == p2.column) && (p1.line == p2.line);
+}
+
+bool operator!=(const Position &p1, const Position &p2) {
+  return (p1.column != p2.column) || (p1.line != p2.line);
+}
+
+bool operator<=(const Position &p1, const Position &p2) {
+  if (p1.line <= p2.line) {
+    return p1.column <= p2.column;
+  } else {
+    return false;
+  }
+}
+
+bool operator>=(const Position &p1, const Position &p2) {
+  if (p1.line >= p2.line) {
+    return p1.column >= p2.column;
+  } else {
+    return false;
+  }
+}
+
+bool operator>(const Position &p1, const Position &p2) {
+  if (p1.line >= p2.line) {
+    return p1.column > p2.column;
+  } else {
+    return false;
+  }
+}
+
+bool operator<(const Position &p1, const Position &p2) {
+  if (p1.line <= p2.line) {
+    return p1.column < p2.column;
+  } else {
+    return false;
+  }
 }

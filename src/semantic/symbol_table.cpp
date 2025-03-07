@@ -3,6 +3,7 @@
 #include "../parser/parser.hpp"
 #include <cstddef>
 #include <cstdio>
+#include <optional>
 #include <print>
 #include <string>
 #include <unordered_map>
@@ -46,12 +47,31 @@ void SymbolTable::insert(std::string s) {
   this->insert(s, Symbol(UNKNOWN_T, subtypes));
 }
 
+void SymbolTable::insert(Node *n) {
+  std::vector<Type> subtypes = std::vector<Type>();
+  this->insert(n->value, Symbol(UNKNOWN_T, subtypes, n->position));
+}
+
 void SymbolTable::insert(std::string s, Symbol sy) {
   this->symbols.try_emplace(s, sy);
 }
 
+std::optional<Symbol> SymbolTable::get(std::string s,
+                                       std::vector<SymbolTable> *tables) {
+  if (this->symbols.contains(s)) {
+    return symbols[s];
+  } else {
+    if (this->parent == -1) {
+      return {};
+    } else {
+      return (*tables)[this->parent].get(s, tables);
+    }
+  }
+}
+
 void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
-                                   std::vector<SymbolTable> *tables) {
+                                   std::vector<SymbolTable> *tables,
+                                   bool *no_error) {
   (*table_count)++;
   (*tables).insert(tables->begin() + *table_count,
                    SymbolTable(*table_count, number,
@@ -66,28 +86,37 @@ void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
   }
   t->symbols[child->children[0].value] = Symbol(FUNCTION_T, v);
 
-  for (unsigned int i = 1; i < child->children.size() - 1; i++) {
-    if (!t->contains(child->children[i].value, tables)) {
-      (*tables)[*table_count].insert(child->children[i].value);
-    } else {
-      // This parameter of the function shadows another variable
-    }
-  }
-
-  generate_symbol_table_aux(child, table_count, tables);
+  generate_symbol_table_aux(child, table_count, tables, no_error);
 }
 
 void generate_symbol_table_aux(Node *ast, int *table_count,
-                               std::vector<SymbolTable> *tables) {
+                               std::vector<SymbolTable> *tables,
+                               bool *no_error) {
   int number = *table_count;
   SymbolTable *t = &(*tables)[number];
 
   if (ast->construct == FUNBLOCK) {
     for (unsigned int i = 1; i < ast->children.size() - 1; i++) {
-      if (!t->contains(ast->children[i].value, tables)) {
-        t->insert(ast->children[i].value);
+      std::string name = ast->children[i].value;
+      if (name != "len" && name != "list" && name != "range") {
+        if (!t->contains(ast->children[i].value, tables)) {
+          t->insert(&ast->children[i]);
+        } else {
+          std::print("\x1b[38:5:9mERROR\x1b[0m : Function parameter {} {} "
+                     "shadows {} {}\n",
+                     ast->children[i].value,
+                     ast->children[i].position.to_string(),
+                     ast->children[i].value,
+                     t->get(ast->children[i].value, tables)->p.to_string());
+          *no_error = false;
+          // Warning the function's parameter shadows a variable
+        }
       } else {
-        // Warning the function's parameter shadows a variable
+        std::print("\x1b[38:5:9mERROR\x1b[0m : Function parameter {} {} "
+                   "shadows the built in function {}\n",
+                   name, ast->children[i].position.to_string(), name);
+
+        *no_error = false;
       }
     }
   }
@@ -99,19 +128,42 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       Node *child = &curr->children[i];
       switch (child->construct) {
       case ASSIGN: {
-        if (child->children[0].construct == IDENT) {
-          if (!t->contains(child->children[0].value, tables)) {
-            t->insert(child->children[0].value);
+        std::string name = child->children[0].value;
+        if (name != "len" && name != "list" && name != "range") {
+          if (child->children[0].construct == IDENT) {
+            if (!t->contains(child->children[0].value, tables)) {
+              t->insert(&child->children[0]);
+            }
           }
+        } else {
+          std::print("\x1b[38:5:9mERROR\x1b[0m : Variable {} {} "
+                     "shadows the built in function {}\n",
+                     name, child->children[0].position.to_string(), name);
+
+          *no_error = false;
         }
       } break;
       case FUNBLOCK: {
         fun_stack.push_back(child);
-        // std::println("test = {}", child->children[0].value);
-        if (!t->contains(child->children[0].value, tables)) {
-          t->insert(child->children[0].value);
+        std::string name = child->children[0].value;
+        if (name != "len" && name != "list" && name != "range") {
+          if (!t->contains(name, tables)) {
+            t->insert(&child->children[0]);
+          } else {
+            std::print("\x1b[38:5:9mERROR\x1b[0m : Function {} {} "
+                       "shadows {} {}\n",
+                       name, child->children[0].position.to_string(), name,
+                       t->get(name, tables)->p.to_string());
+            *no_error = false;
+
+            // Warning the function's name shadows a variable
+          }
         } else {
-          // Warning the function's name shadows a variable
+          std::print("\x1b[38:5:9mERROR\x1b[0m : Function {} {} "
+                     "shadows the built in function {}\n",
+                     name, child->children[0].position.to_string(), name);
+
+          *no_error = false;
         }
       } break;
 
@@ -133,20 +185,16 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
   // declared in this scope
   Node *child = fun_stack[0];
   for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[++i]) {
-    generate_symbol_table_aux_fun(child, number, table_count, tables);
+    generate_symbol_table_aux_fun(child, number, table_count, tables, no_error);
   }
-
-  // std::println("table size = {}, number = {}",
-  // (*tables)[number].symbols.size(),
-  //              number);
 }
 
-std::vector<SymbolTable> generate_symbol_table(Node *ast) {
+std::vector<SymbolTable> generate_symbol_table(Node *ast, bool *no_error) {
   int table_count = 0;
   std::vector<SymbolTable> tables = std::vector<SymbolTable>();
   tables.push_back(
       SymbolTable(0, -1, std::unordered_map<std::string, Symbol>()));
-  generate_symbol_table_aux(ast, &table_count, &tables);
+  generate_symbol_table_aux(ast, &table_count, &tables, no_error);
   return tables;
 }
 

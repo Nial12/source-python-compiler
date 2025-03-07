@@ -2,6 +2,7 @@
 #pragma once
 
 #include "../parser/ast.hpp"
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -24,6 +25,7 @@ const std::string TYPE_TXT[] = {
 struct Symbol {
   Type type;
   std::vector<Type> subtypes;
+  Position p;
 
   std::string to_string();
 };
@@ -34,19 +36,24 @@ struct SymbolTable {
   std::unordered_map<std::string, Symbol> symbols;
 
   int contains(std::string, std::vector<SymbolTable> *);
+  std::optional<Symbol> get(std::string, std::vector<SymbolTable> *);
+
   void insert(std::string);
   void insert(std::string, Symbol);
+  void insert(Node *);
 
   SymbolTable(int number, int parent, std::unordered_map<std::string, Symbol>);
 };
 
 void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
-                                   std::vector<SymbolTable> *tables);
+                                   std::vector<SymbolTable> *tables,
+                                   bool *no_error);
 
 void generate_symbol_table_aux(Node *ast, int *table_count,
-                               std::vector<SymbolTable> *tables);
+                               std::vector<SymbolTable> *tables,
+                               bool *no_error);
 
-std::vector<SymbolTable> generate_symbol_table(Node *ast);
+std::vector<SymbolTable> generate_symbol_table(Node *ast, bool *no_error);
 
 std::string symbol_table_to_string(SymbolTable table);
 
