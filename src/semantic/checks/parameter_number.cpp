@@ -36,8 +36,15 @@ bool check_parameter_number(Node *n, std::vector<SymbolTable> tables) {
               n->children[0].position.to_string(), ident, s.subtypes.size(),
               s.subtypes.size() == 1 ? "" : "s", s.p.to_string());
           return false;
+        } else {
+          return true;
         }
       }
+    std::print("\x1b[38:5:9mERROR\x1b[0m : Tried to call undefined function "
+               "{} at {}\n",
+               ident, n->children[0].position.to_string());
+
+    return false;
   } else
     for (auto i = n->children.begin(); i != n->children.end(); i++)
       if (!check_parameter_number(&*i, tables))
