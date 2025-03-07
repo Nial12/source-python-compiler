@@ -22,22 +22,29 @@ bool parameter_number(Node *n, std::vector<SymbolTable> tables) {
         Symbol s = t->symbols.at(ident);
         if (s.type != FUNCTION_T) {
           std::print("\x1b[38:5:9mERROR\x1b[0m : Tried to call non function "
-                     "variable {} at {}:{}\n",
-                     ident, n->position.line, n->position.column);
+                     "variable {} at {}\n",
+                     ident, n->children[0].position.to_string());
 
           return false;
         }
-        if (s.subtypes.size() == n->children.size() - 1) {
+        if (s.subtypes.size() != n->children.size() - 1) {
           std::print(
               "\x1b[38:5:9mERROR\x1b[0m : {} parameter{} passed to {} at "
-              "{}:{},  "
-              "{} requires exactly {} parameter{} (defined at {}:{})\n",
+              "{},  "
+              "{} requires exactly {} parameter{} (defined at {})\n",
               n->children.size() - 1, n->children.size() == 2 ? "" : "s", ident,
-              n->position.line, n->position.column, ident, s.subtypes.size(),
-              s.subtypes.size() == 1 ? "" : "s", s.p.line, s.p.column);
+              n->children[0].position.to_string(), ident, s.subtypes.size(),
+              s.subtypes.size() == 1 ? "" : "s", s.p.to_string());
           return false;
+        } else {
+          return true;
         }
       }
+    std::print("\x1b[38:5:9mERROR\x1b[0m : Tried to call undefined function "
+               "{} at {}\n",
+               ident, n->children[0].position.to_string());
+
+    return false;
   } else
     for (auto i = n->children.begin(); i != n->children.end(); i++)
       if (!parameter_number(&*i, tables))
