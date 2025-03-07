@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdio>
 #include <format>
+#include <ostream>
+#include <print>
 #include <sys/types.h>
 
 std::string escape(std::string s) {
@@ -334,17 +336,44 @@ void clean_if(Node *n) {
   }
 }
 
+void parent_check(Node *n) {
+  if (n->parent != NULL) {
+    std::print("{} \n", n->parent->position.to_string());
+  }
+  std::print("children nb = {}\n", n->children.size());
+  if (n->children.size() > 0) {
+    Node *n2 = &n->children[0];
+    std::print("aaaaaaaaaaa\n");
+    for (unsigned int i = 0; i < n->children.size(); n2 = &n->children[++i]) {
+      std::print("bbbbbbbbbbbbbbb\n");
+      parent_check(n2);
+    }
+  }
+}
+
 void from_tree_to_ast(Node *n) {
+  std::print("0\n");
+  parent_check(n);
   remove_expr_chain(n);
+  std::print("1\n");
   swap_operator_place(n);
+  std::print("2\n");
   clean_if(n);
+  std::print("3\n");
   remove_useless_nodes(n);
+  std::print("4\n");
   remove_instmt(n);
+  std::print("5\n");
   remove_printexp_retexp(n);
+  std::print("6\n");
   flatten_list(n);
+  std::print("7\n");
   flatten_statement(n);
+  std::print("8\n");
   specify_expr8(n);
+  std::print("9\n");
   clean_expr8(n);
+  std::print("10\n");
 
   n->construct = ROOT;
 }
