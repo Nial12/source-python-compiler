@@ -200,7 +200,7 @@ Node Table::parse(std::vector<Lexeme> input) {
             "\x1b[38:5:9mERROR\x1b[0m ({},{}) : unexpected token {} \"{}\"\n",
             std::get<Position>(cur).line, std::get<Position>(cur).column,
             object_to_string(std::get<Token>(cur)), std::get<std::string>(cur));
-        std::abort();
+        std::exit(0);
       }
     }
   }
