@@ -1,7 +1,7 @@
 #include "checks.hpp"
 #include <print>
 
-bool parameter_number(Node *n, std::vector<SymbolTable> tables) {
+bool check_parameter_number(Node *n, std::vector<SymbolTable> tables) {
   if (n->construct == FUNCALL) {
     std::string ident = n->children[0].value;
 
@@ -40,7 +40,7 @@ bool parameter_number(Node *n, std::vector<SymbolTable> tables) {
       }
   } else
     for (auto i = n->children.begin(); i != n->children.end(); i++)
-      if (!parameter_number(&*i, tables))
+      if (!check_parameter_number(&*i, tables))
         return false;
   return true;
 }

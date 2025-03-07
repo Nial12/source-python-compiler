@@ -1,6 +1,7 @@
 #include "lexer/lexer.hpp"
 #include "parser/ast.hpp"
 #include "parser/parser.hpp"
+#include "semantic/checks/checks.hpp"
 #include "semantic/symbol_table.hpp"
 #include "tests/test_ressource.hpp"
 #include <cstdio>
@@ -57,6 +58,15 @@ int main(int argc, char **argv) {
   std::vector<SymbolTable> symbol_table = generate_symbol_table(&n, &no_error);
 
   std::print("{}", symbol_table_vec_to_string(symbol_table));
+
+  bool is_ok = true;
+  is_ok = check_list_range(&n) ? is_ok : false;
+  is_ok = check_parameter_number(&n, symbol_table) ? is_ok : false;
+  is_ok = check_function_in_arithmetic(&n, &symbol_table) ? is_ok : false;
+
+  if (!is_ok)
+    return 1;
+
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //
