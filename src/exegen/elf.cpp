@@ -1,0 +1,32 @@
+#include "elf.hpp"
+
+std::vector<uint8_t> generate_file(std::vector<uint8_t> code) {
+  Elf64_Ehdr h = {{0x7f, 'E', 'L', 'F', ELFCLASS64, ELFDATA2LSB, EV_CURRENT,
+                   ELFOSABI_LINUX, 0, 0, 0, 0, 0, 0, 0, 0},
+                  ET_EXEC,
+                  EM_X86_64,
+                  EV_CURRENT,
+                  ENTRY /*entry*/,
+                  0x40 /*phoff*/,
+                  0 /*shoff*/,
+                  0,
+                  0x40,
+                  0x38 /*phentsize*/,
+                  1 /*phnum*/,
+                  0 /*shentsize*/,
+                  0 /*shnum*/,
+                  0};
+  Elf64_Phdr ph = {
+      PT_LOAD, 0, 0x80000000, 0x80000000, code.size(), code.size(), PF_R | PF_X,
+  };
+  std::vector<uint8_t> out;
+  uint8_t *p = (uint8_t *)&h;
+  for (int i = 0; i < 0x40; i++)
+    out.push_back(*(p + i));
+  p = (uint8_t *)&ph;
+  for (int i = 0; i < 0x38; i++)
+    out.push_back(*(p + i));
+  for (uint8_t b : code)
+    out.push_back(b);
+  return out;
+}
