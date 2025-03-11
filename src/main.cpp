@@ -72,6 +72,7 @@ int main(int argc, char **argv) {
   if (!is_ok)
     return 1;
 
+  delete n;
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //
