@@ -56,9 +56,9 @@ int main(int argc, char **argv) {
   // }
   Node *n = t.parse(lexemes);
   from_tree_to_ast(n);
-  // printf("\\Tree ");
-  // std::print("{}\n", n.to_string());
-  // printf("\n");
+  printf("\\Tree ");
+  std::print("{}\n", n->to_string());
+  printf("\n");
   bool no_error = true;
   std::vector<SymbolTable> symbol_table = generate_symbol_table(n, &no_error);
 
@@ -68,6 +68,7 @@ int main(int argc, char **argv) {
   is_ok = check_list_range(n) ? is_ok : false;
   is_ok = check_parameter_number(n, symbol_table) ? is_ok : false;
   is_ok = check_function_in_arithmetic(n, &symbol_table) ? is_ok : false;
+  is_ok = check_dead_code(n) ? is_ok : false;
 
   if (!is_ok)
     return 1;
