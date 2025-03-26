@@ -64,9 +64,11 @@ int main(int argc, char **argv) {
 
   std::print("{}", symbol_table_vec_to_string(symbol_table));
 
-  bool is_ok = check_list_range(n) && check_parameter_number(n, symbol_table) &&
-               check_function_in_arithmetic(n, &symbol_table) &&
-               check_dead_code(n);
+  bool is_ok = true;
+  is_ok = check_list_range(n) && is_ok;
+  is_ok = check_parameter_number(n, symbol_table) && is_ok;
+  is_ok = check_function_in_arithmetic(n, &symbol_table) && is_ok;
+  is_ok = check_dead_code(n) && is_ok;
 
   if (!is_ok)
     return 1;
