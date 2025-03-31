@@ -17,8 +17,15 @@ std::string Symbol::to_string() {
     for (Type t : this->subtypes) {
       str = str + std::string(TYPE_TXT[t]) + ", ";
     }
-    str.erase(str.size() - 1);
-    str[str.size() - 1] = ')';
+    // str.erase(str.size() - 1);
+    // str[str.size()] = ')';
+    if (subtypes.size() != 0) {
+      str.erase(str.size() - 1);
+      str.erase(str.size() - 1);
+    }
+    str.push_back(')');
+    str.push_back('\0');
+
     return str;
   }
 }
