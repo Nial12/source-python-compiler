@@ -1,9 +1,11 @@
 #include "lexer/lexer.hpp"
 #include "parser/ast.hpp"
 #include "parser/parser.hpp"
+#include "semantic/checks/checks.hpp"
 #include "semantic/symbol_table.hpp"
 #include "tests/test_ressource.hpp"
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <print>
@@ -29,6 +31,10 @@ int main(int argc, char **argv) {
       std::stringstream buffer;
       buffer << t.rdbuf();
       source = buffer.str();
+      if (source.size() == 0) {
+        std::print("File not found or empty\n");
+        std::exit(1);
+      }
     } else if (arguments.size() == 2 && arguments[0] == "-stdin") {
       source = arguments[1];
     } else if (arguments.size() == 1 && arguments[0] == "-test") {
@@ -48,15 +54,26 @@ int main(int argc, char **argv) {
   // for (Lexeme l : lexemes) {
   //   std::print("({},\"{}\")\n", TOKEN_TXT[std::get<0>(l)], std::get<1>(l));
   // }
-  Node n = t.parse(lexemes);
-  from_tree_to_ast(&n);
+  Node *n = t.parse(lexemes);
+  from_tree_to_ast(n);
   // printf("\\Tree ");
-  // std::print("{}\n", n.to_string());
+  // std::print("{}\n", n->to_string());
   // printf("\n");
   bool no_error = true;
-  std::vector<SymbolTable> symbol_table = generate_symbol_table(&n, &no_error);
+  std::vector<SymbolTable> symbol_table = generate_symbol_table(n, &no_error);
 
   std::print("{}", symbol_table_vec_to_string(symbol_table));
+
+  bool is_ok = true;
+  is_ok = check_list_range(n) && is_ok;
+  is_ok = check_parameter_number(n, symbol_table) && is_ok;
+  is_ok = check_function_in_arithmetic(n, &symbol_table) && is_ok;
+  is_ok = check_dead_code(n) && is_ok;
+
+  if (!is_ok)
+    return 1;
+
+  delete n;
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //

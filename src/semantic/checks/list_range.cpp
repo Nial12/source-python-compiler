@@ -14,17 +14,17 @@ bool check_list_range(Node *n) {
           continue;
         } else {
           std::print(
-              "\x1b[38:5:9mERROR\x1b[0m ({},{}) : call to built-in function "
+              "\x1b[38:5:9mERROR\x1b[0m {} : call to built-in function "
               "\"list\" can only be used in a \"list(range(e))\" construct\n",
-              c.position.line, c.position.column);
+              c.children[0].position.to_string());
           out = false;
         }
 
       } else if (c.children[0].value == "range") {
         std::print(
-            "\x1b[38:5:9mERROR\x1b[0m ({},{}) : call to built-in function "
+            "\x1b[38:5:9mERROR\x1b[0m {} : call to built-in function "
             "\"range\" can only be used in a \"list(range(e))\" construct\n",
-            c.position.line, c.position.column);
+            c.children[0].position.to_string());
         out = false;
       }
     }

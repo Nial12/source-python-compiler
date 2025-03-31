@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdio>
 #include <format>
+#include <ostream>
+#include <print>
 #include <sys/types.h>
 
 std::string escape(std::string s) {
@@ -334,6 +336,17 @@ void clean_if(Node *n) {
   }
 }
 
+void parent_check(Node *n) {
+  if (n->parent != NULL) {
+  }
+  if (n->children.size() > 0) {
+    Node *n2 = &n->children[0];
+    for (unsigned int i = 0; i < n->children.size(); n2 = &n->children[++i]) {
+      parent_check(n2);
+    }
+  }
+}
+
 void from_tree_to_ast(Node *n) {
   remove_expr_chain(n);
   swap_operator_place(n);
@@ -345,6 +358,7 @@ void from_tree_to_ast(Node *n) {
   flatten_statement(n);
   specify_expr8(n);
   clean_expr8(n);
+  parent_check(n);
 
   n->construct = ROOT;
 }

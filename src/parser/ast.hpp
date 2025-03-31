@@ -34,6 +34,7 @@ struct Node {
     this->construct = constr;
     this->parent = parent;
     this->children = {};
+    this->position = Position(-1, -1);
   };
 
   //! The constructor used when the `Node` is made from a `Lexeme`.

@@ -338,5 +338,5 @@ struct Table {
 
   Table(std::vector<Rule>);
   std::optional<Rule> get(Object i, Object j);
-  Node parse(std::vector<Lexeme> input);
+  Node *parse(std::vector<Lexeme> input);
 };
