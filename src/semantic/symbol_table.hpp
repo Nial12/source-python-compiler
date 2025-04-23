@@ -26,10 +26,20 @@ struct Symbol {
   Type type;
   std::vector<Type> subtypes;
   Position p;
-  size_t static_pos;
-  size_t position_tracker_entry;
+
+  bool is_stack;
+  size_t replacement_index;
+  size_t stack_offset;
 
   std::string to_string();
+  void set_replacement_index(size_t i) {
+    this->is_stack = false;
+    this->replacement_index = i;
+  }
+  void set_stack_offset(size_t s) {
+    this->is_stack = true;
+    this->replacement_index = s;
+  }
 };
 
 struct SymbolTable {

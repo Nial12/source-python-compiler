@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <numeric>
 
 CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
 CodeTriple::CodeTriple() {}
@@ -47,18 +48,73 @@ std::vector<uint8_t> FUNCTION_EPILOGUE = {
     0xC3  // ret
 };
 
-CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
+std::vector<uint8_t> RETURN_LAST_VAR = {
+    0x48, 0x89, 0x45, 0x08, // mov [rbp+8], rax
+    0x48, 0x89, 0x5d, 0x10  // mov [rbp+10], rbx
+};
+
+std::vector<uint8_t> JUMP_STARTER = {
+    0xFF, 0x25, 0x00, 0x00, 0x00, 0x00 // jmp QWORD PTR [rip+0]
+};
+std::vector<uint8_t> EMPTY_ADDRESS = {0x00, 0x00, 0x00, 0x00,
+                                      0x00, 0x00, 0x00, 0x00};
+
+size_t STATIC_KEYS = 0;
+size_t WORK_KEYS = std::numeric_limits<size_t>::max();
+
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
+                    int current_table_index) {
   CodeTriple out;
   switch (ast->construct) {
   case ROOT:
   case FIL:
     for (auto a : ast->children)
-      out.append(gen_code(&a, tables));
+      out.append(gen_code(&a, tables, current_table_index));
+  case IDENT: {
+    uint32_t so = (*tables)[current_table_index]
+                      .get(ast->value, tables)
+                      .value()
+                      .stack_offset;
+    std::vector<uint8_t> rax = {0x48, 0x8b, 0x85};
+    for (size_t i = 0; i < 4; i++)
+      rax.push_back(*(((uint8_t *)&so) + i));
+    std::vector<uint8_t> rbx = {0x48, 0x8b, 0x9d};
+    so += 8;
+    for (size_t i = 0; i < 4; i++)
+      rax.push_back(*(((uint8_t *)&so) + i));
+    out.append(CodeTriple(rax)); // mov rax, QWORD PTR [rbp+so]
+    out.append(CodeTriple(rbx)); // mov rbx, QWORD PTR [rbp+so+8]
+  }
+
   case RETURN:
-    // out.append()
-    // TODO: actually return a value
+    out.append(gen_code(&ast->children[0], tables, current_table_index));
+    out.append(CodeTriple(RETURN_LAST_VAR));
     out.append(CodeTriple(FUNCTION_EPILOGUE));
   case FUNBLOCK: {
+    CodeTriple out2(JUMP_STARTER);
+    auto current_work_key = WORK_KEYS--;
+    out2.replacement_keys.emplace(out2.code.size(), current_work_key);
+    out2.append(CodeTriple(EMPTY_ADDRESS));
+
+    std::string name = ast->children[0].value;
+
+    (*tables)[current_table_index].symbols[name].set_replacement_index(
+        STATIC_KEYS);
+    out2.replacement_indices.emplace(STATIC_KEYS++, out2.code.size());
+
+    auto child_index =
+        get_table_index_from_parent_and_name(tables, current_table_index, name);
+
+    for (size_t i = 1; i < ast->children.size() - 1; i++) {
+      (*tables)[child_index].symbols[ast->children[i].value].set_stack_offset(
+          i * 16 + 8);
+    }
+
+    out2.append(gen_code(&ast->children[ast->children.size() - 1], tables,
+                         child_index));
+
+    out2.replacement_indices.emplace(current_work_key, out2.code.size() - 1);
+    out.append(out2);
   }
 
   default:
