@@ -58,6 +58,12 @@ std::vector<uint8_t> JUMP_STARTER = {
 };
 std::vector<uint8_t> EMPTY_ADDRESS = {0x00, 0x00, 0x00, 0x00,
                                       0x00, 0x00, 0x00, 0x00};
+std::vector<uint8_t> CALL_STARTER = {0xFF, 0x15, 0x00,
+                                     0x00, 0x00, 0x00}; // call [rip+0]
+std::vector<uint8_t> PUSH_RAX = {0x50};                 // push rax
+std::vector<uint8_t> PUSH_RBX = {0x53};                 // push rbx
+std::vector<uint8_t> POP_RAX = {0x58};                  // push rax
+std::vector<uint8_t> POP_RBX = {0x5B};                  // push rbx
 
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
@@ -115,6 +121,31 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
 
     out2.replacement_indices.emplace(current_work_key, out2.code.size() - 1);
     out.append(out2);
+  }
+
+  case FUNCALL: {
+    int i = (*tables)[current_table_index]
+                .get(ast->children[0].value, tables)
+                .value()
+                .replacement_index;
+    out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple(PUSH_RAX));
+
+    for (auto nya = ast->children.begin() + 1; nya != ast->children.end();
+         nya++) {
+      gen_code(&*nya, tables, current_table_index);
+      out.append(CodeTriple(PUSH_RAX));
+      out.append(CodeTriple(PUSH_RBX));
+    }
+
+    out.append(CodeTriple(CALL_STARTER));
+    out.replacement_keys.emplace(out.code.size(), i);
+    out.append(CodeTriple(EMPTY_ADDRESS));
+
+    for (Node _ : ast->children) {
+      out.append(CodeTriple(POP_RAX));
+      out.append(CodeTriple(POP_RBX));
+    }
   }
 
   default:
