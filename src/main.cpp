@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
   //
   // std::print("{}\n", "\\end{document}");
 
-  auto a = generate_file({0x90, 0xeb, 0xfd});
+  auto a = generate_file(CodeTriple({0x90, 0xeb, 0xfd}));
   std::ofstream(out, std::ios::binary).write((const char *)&a[0], a.size());
 
   delete n;
