@@ -30,7 +30,7 @@ c = range(1)
 # parameter number checking
 
 def fun0():
- return list(1)
+ return 1
 
 c = fun0(1)
 

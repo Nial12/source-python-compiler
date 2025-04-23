@@ -85,7 +85,7 @@ int main(int argc, char **argv) {
 
   bool is_ok = true;
   is_ok = check_list_range(n) && is_ok;
-  is_ok = check_parameter_number(n, symbol_table) && is_ok;
+  is_ok = check_parameter_number(n, &symbol_table) && is_ok;
   is_ok = check_function_in_arithmetic(n, &symbol_table) && is_ok;
   is_ok = check_dead_code(n) && is_ok;
   is_ok = check_zero_division(n) && is_ok;
