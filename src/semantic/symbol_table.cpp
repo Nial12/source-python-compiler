@@ -1,4 +1,5 @@
 #include "symbol_table.hpp"
+#include "../exegen/codegen.hpp"
 #include "../lexer/token.hpp"
 #include "../parser/parser.hpp"
 #include <cstddef>
@@ -42,6 +43,18 @@ bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
   }
 }
 
+bool SymbolTable::contains(std::string name) {
+  if (this->symbols.contains(name)) {
+    return true;
+  } else {
+    if (this->parent == -1) {
+      return false;
+    } else {
+      return (*tables)[this->parent].contains(name, tables);
+    }
+  }
+}
+
 bool SymbolTable::assign_contains(std::string name,
                                   std::vector<SymbolTable> *tables,
                                   Position p) {
@@ -57,8 +70,29 @@ bool SymbolTable::assign_contains(std::string name,
   }
 }
 
+bool SymbolTable::assign_contains(std::string name, Position p) {
+  if (!this->contains(name, tables)) {
+    return false;
+  } else {
+    Symbol s = this->get(name, tables).value();
+    if (s.p > p) {
+      s.p = p;
+      this->replace(name, tables, s);
+    }
+    return true;
+  }
+}
+
 void SymbolTable::replace(std::string name, std::vector<SymbolTable> *tables,
                           Symbol s) {
+  if (this->symbols.contains(name)) {
+    this->symbols[name] = s;
+  } else {
+    (*tables)[this->parent].replace(name, tables, s);
+  }
+}
+
+void SymbolTable::replace(std::string name, Symbol s) {
   if (this->symbols.contains(name)) {
     this->symbols[name] = s;
   } else {
@@ -86,11 +120,13 @@ std::string SymbolTable::to_string() {
 }
 
 SymbolTable::SymbolTable(int number, int parent, std::string function,
-                         std::unordered_map<std::string, Symbol> symbols) {
+                         std::unordered_map<std::string, Symbol> symbols,
+                         std::vector<SymbolTable> *tables) {
   this->number = number;
   this->parent = parent;
   this->symbols = symbols;
   this->function = function;
+  this->tables = tables;
 }
 
 void SymbolTable::insert(std::string s) {
@@ -120,6 +156,26 @@ std::optional<Symbol> SymbolTable::get(std::string s,
   }
 }
 
+std::optional<Symbol> SymbolTable::get(std::string s) {
+  if (this->symbols.contains(s)) {
+    return symbols[s];
+  } else {
+    if (this->parent == -1) {
+      return {};
+    } else {
+      return (*tables)[this->parent].get(s, tables);
+    }
+  }
+}
+
+Symbol SymbolTable::operator[](std::string s) {
+  if (this->symbols.contains(s)) {
+    return symbols[s];
+  } else {
+    return (*tables)[this->parent][s];
+  }
+}
+
 void generate_symbol_table_aux_fun(Node *child, int number,
                                    std::string function, int *table_count,
                                    std::vector<SymbolTable> *tables,
@@ -127,7 +183,8 @@ void generate_symbol_table_aux_fun(Node *child, int number,
   (*table_count)++;
   (*tables).insert(tables->begin() + *table_count,
                    SymbolTable(*table_count, number, function,
-                               std::unordered_map<std::string, Symbol>()));
+                               std::unordered_map<std::string, Symbol>(),
+                               tables));
   SymbolTable *t = &(*tables)[number];
 
   std::vector<Type> v;
@@ -136,7 +193,9 @@ void generate_symbol_table_aux_fun(Node *child, int number,
     // arguments
     v.push_back(UNKNOWN_T);
   }
-  t->symbols[child->children[0].value] = Symbol(FUNCTION_T, v);
+  t->symbols[child->children[0].value] =
+      Symbol(FUNCTION_T, v, child->children[0].position);
+  (*t)[child->children[0].value].set_replacement_index(STATIC_KEYS++);
 
   generate_symbol_table_aux(child, table_count, tables, no_error);
 }
@@ -279,8 +338,8 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 std::vector<SymbolTable> generate_symbol_table(Node *ast, bool *no_error) {
   int table_count = 0;
   std::vector<SymbolTable> tables = std::vector<SymbolTable>();
-  tables.push_back(
-      SymbolTable(0, -1, "@main", std::unordered_map<std::string, Symbol>()));
+  tables.push_back(SymbolTable(
+      0, -1, "@main", std::unordered_map<std::string, Symbol>(), &tables));
   generate_symbol_table_aux(ast, &table_count, &tables, no_error);
   return tables;
 }

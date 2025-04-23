@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <ostream>
 #include <print>
 #include <sstream>
 #include <string>
@@ -23,7 +24,7 @@ int main(int argc, char **argv) {
 
   std::vector<std::string> arguments(argv + 1, argv + argc);
   std::string source;
-  std::string out;
+  std::string out = "a.out";
   if (arguments.size() >= 1) {
     if (arguments[0] == "-h") {
       print_help();
@@ -37,7 +38,6 @@ int main(int argc, char **argv) {
       std::stringstream buffer;
       buffer << t.rdbuf();
       source = buffer.str();
-      out = "a.out";
       if (source.size() == 0) {
         std::print("File not found or empty\n");
         std::exit(1);
@@ -85,13 +85,15 @@ int main(int argc, char **argv) {
 
   bool is_ok = true;
   is_ok = check_list_range(n) && is_ok;
-  is_ok = check_parameter_number(n, symbol_table) && is_ok;
+  is_ok = check_parameter_number(n, &symbol_table) && is_ok;
   is_ok = check_function_in_arithmetic(n, &symbol_table) && is_ok;
   is_ok = check_dead_code(n) && is_ok;
   is_ok = check_zero_division(n) && is_ok;
 
-  if (!is_ok)
-    return 1;
+  // if (!is_ok) {
+  //   delete n;
+  //   return 1;
+  // }
 
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");

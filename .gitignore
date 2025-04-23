@@ -3,8 +3,5 @@ main
 .vscode/*
 tex*
 vgcore.*
-<<<<<<< HEAD
 .gdb_history
-=======
 *.out
->>>>>>> ghislain
