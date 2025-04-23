@@ -90,10 +90,10 @@ int main(int argc, char **argv) {
   is_ok = check_dead_code(n) && is_ok;
   is_ok = check_zero_division(n) && is_ok;
 
-  // if (!is_ok) {
-  //   delete n;
-  //   return 1;
-  // }
+  if (!is_ok) {
+    delete n;
+    return 1;
+  }
 
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
