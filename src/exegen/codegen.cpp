@@ -98,9 +98,9 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
 
     std::string name = ast->children[0].value;
 
-    (*tables)[current_table_index].symbols[name].set_replacement_index(
-        STATIC_KEYS);
-    out2.replacement_indices.emplace(STATIC_KEYS++, out2.code.size());
+    out2.replacement_indices.emplace(
+        (*tables)[current_table_index].symbols[name].replacement_index,
+        out2.code.size());
 
     auto child_index =
         get_table_index_from_parent_and_name(tables, current_table_index, name);
