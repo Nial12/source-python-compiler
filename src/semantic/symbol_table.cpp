@@ -32,10 +32,10 @@ std::string Symbol::to_string() {
 
 bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(name)) {
-    return 1;
+    return true;
   } else {
     if (this->parent == -1) {
-      return 0;
+      return false;
     } else {
       return (*tables)[this->parent].contains(name, tables);
     }
@@ -66,11 +66,31 @@ void SymbolTable::replace(std::string name, std::vector<SymbolTable> *tables,
   }
 }
 
-SymbolTable::SymbolTable(int number, int parent,
+std::string SymbolTable::to_string() {
+  std::string str = "Number = ";
+  str = str + std::to_string(this->number) + "\n";
+  str = str + "Function = " + this->function + "\n";
+  str = str + "Parent = " + std::to_string(this->parent) + "\n";
+  unsigned long maxl = 0;
+  for (auto kv : this->symbols) {
+    maxl = (kv.first.size() > maxl) ? kv.first.size() : maxl;
+  }
+  for (auto kv : this->symbols) {
+    std::string padding = "";
+    for (unsigned long i = 0; i < maxl - kv.first.size(); i++)
+      padding.push_back(' ');
+    str = str + kv.first + padding + " | " + kv.second.to_string() + "\n";
+  }
+
+  return str;
+}
+
+SymbolTable::SymbolTable(int number, int parent, std::string function,
                          std::unordered_map<std::string, Symbol> symbols) {
   this->number = number;
   this->parent = parent;
   this->symbols = symbols;
+  this->function = function;
 }
 
 void SymbolTable::insert(std::string s) {
@@ -100,12 +120,13 @@ std::optional<Symbol> SymbolTable::get(std::string s,
   }
 }
 
-void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
+void generate_symbol_table_aux_fun(Node *child, int number,
+                                   std::string function, int *table_count,
                                    std::vector<SymbolTable> *tables,
                                    bool *no_error) {
   (*table_count)++;
   (*tables).insert(tables->begin() + *table_count,
-                   SymbolTable(*table_count, number,
+                   SymbolTable(*table_count, number, function,
                                std::unordered_map<std::string, Symbol>()));
   SymbolTable *t = &(*tables)[number];
 
@@ -154,6 +175,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
   std::vector<Node *> unk_stack;
   std::vector<Node *> node_stack;
   std::vector<Node *> fun_stack;
+  std::vector<std::string> fun_name_stack;
   Node *curr = ast;
   while (curr != NULL) {
     for (unsigned int i = 0; i < curr->children.size(); i++) {
@@ -180,6 +202,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       case FUNBLOCK: {
         fun_stack.push_back(child);
         std::string name = child->children[0].value;
+        fun_name_stack.push_back(name);
         if (name != "len" && name != "list" && name != "range") {
           if (!table->contains(name, tables)) {
             table->insert(&child->children[0]);
@@ -248,7 +271,8 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 
   Node *child = fun_stack[0];
   for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[++i]) {
-    generate_symbol_table_aux_fun(child, number, table_count, tables, no_error);
+    generate_symbol_table_aux_fun(child, number, fun_name_stack[i], table_count,
+                                  tables, no_error);
   }
 }
 
@@ -256,41 +280,35 @@ std::vector<SymbolTable> generate_symbol_table(Node *ast, bool *no_error) {
   int table_count = 0;
   std::vector<SymbolTable> tables = std::vector<SymbolTable>();
   tables.push_back(
-      SymbolTable(0, -1, std::unordered_map<std::string, Symbol>()));
+      SymbolTable(0, -1, "@main", std::unordered_map<std::string, Symbol>()));
   generate_symbol_table_aux(ast, &table_count, &tables, no_error);
   return tables;
-}
-
-std::string symbol_table_to_string(SymbolTable table) {
-  std::string str = std::string("Number = ");
-  str = str + std::to_string(table.number) + "\n";
-  str = str + "Parent = " + std::to_string(table.parent) + "\n";
-  unsigned long maxl = 0;
-  for (auto kv : table.symbols) {
-    maxl = (kv.first.size() > maxl) ? kv.first.size() : maxl;
-  }
-  for (auto kv : table.symbols) {
-    std::string padding = "";
-    for (unsigned long i = 0; i < maxl - kv.first.size(); i++)
-      padding.push_back(' ');
-    str = str + kv.first + padding + " | " + kv.second.to_string() + "\n";
-  }
-
-  return str;
 }
 
 std::string symbol_table_vec_to_string(std::vector<SymbolTable> tables) {
   unsigned int i = 0;
   std::string str = std::string();
   for (; i < tables.size() - 1; i++) {
-    str = str + symbol_table_to_string(tables[i]) +
+    str = str + tables[i].to_string() +
           "\n"
           "--------------------------------------------------------------------"
           "-------------" +
           "\n\n";
   }
 
-  str = str + symbol_table_to_string(tables[i]);
+  str = str + tables[i].to_string();
 
   return str;
+}
+
+int get_table_index_from_parent_and_name(std::vector<SymbolTable> *tables,
+                                         unsigned int parent,
+                                         std::string name) {
+  for (unsigned int i = parent + 1; i < tables->size(); i++) {
+    if ((*tables)[i].parent == (int)parent && (*tables)[i].function == name) {
+      return i;
+    }
+  }
+
+  return -1;
 }
