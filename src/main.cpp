@@ -9,6 +9,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <ostream>
 #include <print>
 #include <sstream>
 #include <string>
@@ -89,8 +90,10 @@ int main(int argc, char **argv) {
   is_ok = check_dead_code(n) && is_ok;
   is_ok = check_zero_division(n) && is_ok;
 
-  if (!is_ok)
+  if (!is_ok) {
+    delete n;
     return 1;
+  }
 
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
@@ -112,9 +115,10 @@ int main(int argc, char **argv) {
   //
   // std::print("{}\n", "\\end{document}");
 
-  auto a = generate_file({0x90, 0xeb, 0xfd});
-  std::ofstream(out, std::ios::binary).write((const char *)&a[0], a.size());
+  // auto a = generate_file({0x90, 0xeb, 0xfd});
+  // std::ofstream(out, std::ios::binary).write((const char *)&a[0], a.size());
 
   delete n;
+  std::println("erthfjgfhtdgrwsef<qz");
   return 0;
 }
