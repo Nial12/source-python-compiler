@@ -68,3 +68,6 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 std::vector<SymbolTable> generate_symbol_table(Node *ast, bool *no_error);
 
 std::string symbol_table_vec_to_string(std::vector<SymbolTable> tables);
+
+int get_table_index_from_parent_and_name(std::vector<SymbolTable> *tables,
+                                         unsigned int parent, std::string name);

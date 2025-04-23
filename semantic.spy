@@ -20,5 +20,16 @@ return 1
 def f():
  return 1
 
-b = f + 1
+c = f + 1
 
+# list range checking
+
+c = list(1)
+c = range(1)
+
+# parameter number checking
+
+def fun0():
+ return list(1)
+
+c = fun0(1)

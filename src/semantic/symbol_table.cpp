@@ -32,10 +32,10 @@ std::string Symbol::to_string() {
 
 bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(name)) {
-    return 1;
+    return true;
   } else {
     if (this->parent == -1) {
-      return 0;
+      return false;
     } else {
       return (*tables)[this->parent].contains(name, tables);
     }
@@ -299,4 +299,16 @@ std::string symbol_table_vec_to_string(std::vector<SymbolTable> tables) {
   str = str + tables[i].to_string();
 
   return str;
+}
+
+int get_table_index_from_parent_and_name(std::vector<SymbolTable> *tables,
+                                         unsigned int parent,
+                                         std::string name) {
+  for (unsigned int i = parent + 1; i < tables->size(); i++) {
+    if ((*tables)[i].parent == (int)parent && (*tables)[i].function == name) {
+      return i;
+    }
+  }
+
+  return -1;
 }
