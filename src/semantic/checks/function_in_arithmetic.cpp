@@ -9,7 +9,7 @@ bool is_function(std::string ident, std::vector<SymbolTable> *tables,
   std::optional<Symbol> s = t.get(ident, tables);
   if (!s.has_value())
     return false;
-  if (t.get(ident, tables).value().type == FUNCTION_T)
+  if (s.value().type == FUNCTION_T)
     return true;
   return false;
 }
