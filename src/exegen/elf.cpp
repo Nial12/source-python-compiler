@@ -6,7 +6,7 @@ std::vector<uint8_t> generate_file(std::vector<uint8_t> code) {
                   ET_EXEC,
                   EM_X86_64,
                   EV_CURRENT,
-                  ENTRY /*entry*/,
+                  ENTRY + 0x80000000 /*entry*/,
                   0x40 /*phoff*/,
                   0 /*shoff*/,
                   0,
@@ -16,10 +16,10 @@ std::vector<uint8_t> generate_file(std::vector<uint8_t> code) {
                   0 /*shentsize*/,
                   0 /*shnum*/,
                   0};
-  Elf64_Phdr ph = {
-      PT_LOAD, 0, 0x80000000, 0x80000000, code.size(), code.size(), PF_R | PF_X,
-  };
+  Elf64_Phdr ph = {PT_LOAD,    PF_R | PF_X, 0,           0x80000000,
+                   0x80000000, code.size(), code.size(), 0};
   std::vector<uint8_t> out;
+
   uint8_t *p = (uint8_t *)&h;
   for (int i = 0; i < 0x40; i++)
     out.push_back(*(p + i));

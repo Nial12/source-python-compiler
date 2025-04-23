@@ -1,3 +1,4 @@
+#include "exegen/elf.hpp"
 #include "lexer/lexer.hpp"
 #include "parser/ast.hpp"
 #include "parser/parser.hpp"
@@ -13,9 +14,15 @@
 #include <string>
 #include <vector>
 
+#include <fstream>
+
 void print_help() { printf("uwu\n"); }
 
 int main(int argc, char **argv) {
+
+  auto a = generate_file({0x90, 0xeb, 0xfd});
+  std::ofstream("a.out", std::ios::binary).write((const char *)&a[0], a.size());
+
   std::vector<std::string> arguments(argv + 1, argv + argc);
   std::string source;
   if (arguments.size() >= 1) {
