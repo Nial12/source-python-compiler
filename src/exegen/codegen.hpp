@@ -4,6 +4,7 @@
 #include <vector>
 
 struct CodeTriple {
+  CodeTriple();
   CodeTriple(std::vector<uint8_t>);
   std::vector<uint8_t> code;
   std::unordered_map<size_t, size_t> replacement_keys;
@@ -13,11 +14,12 @@ struct CodeTriple {
   void append(CodeTriple);
 };
 /*
-push ebp
-mov ebp, esp
-mov eax, [ebp + 8]
-mov edx, [ebp + 16]
-add eax, edx
-pop ebp
+push rbp
+mov rbp, rsp
+mov [rbp + 8], rbp ; return value
+mov rdx, [rbp + 24] ; first arg
+mov rdx, [rbp + 40] ; second arg
+add rax, rdx
+pop rbp
 ret
 */

@@ -1,7 +1,13 @@
 #include "codegen.hpp"
+#include "../parser/ast.hpp"
+#include "../parser/parser.hpp"
+#include "../semantic/symbol_table.hpp"
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 
 CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
+CodeTriple::CodeTriple() {}
 
 std::vector<uint8_t> CodeTriple::get_final_code(size_t offset) {
   std::vector<uint8_t> out;
@@ -31,12 +37,32 @@ void CodeTriple::append(CodeTriple rhs) {
   this->code.insert(this->code.end(), rhs.code.begin(), rhs.code.end());
 }
 
-uint8_t FUNCTION_PROLOGUE[] = {
+std::vector<uint8_t> FUNCTION_PROLOGUE = {
     0x55,            // push rbp
     0x48, 0x89, 0xE5 // mov rbp, rsp
 };
 
-uint8_t FUNCTION_EPOLOGUE[] = {
+std::vector<uint8_t> FUNCTION_EPILOGUE = {
     0x5D, // pop rbp
     0xC3  // ret
 };
+
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
+  CodeTriple out;
+  switch (ast->construct) {
+  case ROOT:
+  case FIL:
+    for (auto a : ast->children)
+      out.append(gen_code(&a, tables));
+  case RETURN:
+    // out.append()
+    // TODO: actually return a value
+    out.append(CodeTriple(FUNCTION_EPILOGUE));
+  case FUNBLOCK: {
+  }
+
+  default:
+    printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!%i\n", ast->construct);
+    exit(-1);
+  }
+}
