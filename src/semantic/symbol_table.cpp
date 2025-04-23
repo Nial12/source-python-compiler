@@ -32,10 +32,10 @@ std::string Symbol::to_string() {
 
 bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(name)) {
-    return 1;
+    return true;
   } else {
     if (this->parent == -1) {
-      return 0;
+      return false;
     } else {
       return (*tables)[this->parent].contains(name, tables);
     }
