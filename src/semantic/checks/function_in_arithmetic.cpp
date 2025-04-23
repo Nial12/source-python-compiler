@@ -1,14 +1,16 @@
 #include "../../parser/parser.hpp"
 #include "checks.hpp"
+#include <optional>
 #include <print>
 
 bool is_function(std::string ident, std::vector<SymbolTable> *tables,
                  int parent) {
-  int i = get_table_index_from_parent_and_name(tables, parent, ident);
-  SymbolTable t = (*tables)[i];
-  if (t.symbols.contains(ident))
-    if (t.symbols[ident].type == FUNCTION_T)
-      return true;
+  SymbolTable t = (*tables)[parent];
+  std::optional<Symbol> s = t.get(ident, tables);
+  if (!s.has_value())
+    return false;
+  if (t.get(ident, tables).value().type == FUNCTION_T)
+    return true;
   return false;
 }
 
@@ -68,7 +70,7 @@ bool check_function_in_arithmetic(Node *n, std::vector<SymbolTable> *tables,
     case FUNBLOCK:
       if (c.children[0].construct == IDENT) {
         new_parent = get_table_index_from_parent_and_name(tables, parent,
-                                                          c.children[1].value);
+                                                          c.children[0].value);
       }
       break;
     }
@@ -78,5 +80,5 @@ bool check_function_in_arithmetic(Node *n, std::vector<SymbolTable> *tables,
 }
 
 bool check_function_in_arithmetic(Node *n, std::vector<SymbolTable> *tables) {
-  return check_function_in_arithmetic(n, tables, -1);
+  return check_function_in_arithmetic(n, tables, 0);
 }

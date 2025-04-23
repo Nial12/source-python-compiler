@@ -1,6 +1,6 @@
 def a():
  def l():
-  a = 0
+  d = 0
 
 def b():
  def nya():
