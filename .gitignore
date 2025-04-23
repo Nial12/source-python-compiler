@@ -3,3 +3,4 @@ main
 .vscode/*
 tex*
 vgcore.*
+.gdb_history

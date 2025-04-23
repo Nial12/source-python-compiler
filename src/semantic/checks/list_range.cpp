@@ -5,10 +5,11 @@ bool check_list_range(Node *n) {
 
   bool out = true;
 
+  printf("call\n");
   for (Node c : n->children) {
     if (c.construct == FUNCALL) {
       if (c.children[0].value == "list") {
-        if (c.children[1].construct == FUNCALL &&
+        if (c.children[1].construct != FUNCALL &&
             c.children[1].children[0].value == "range") {
           out = check_list_range(&c.children[1]) ? out : false;
           continue;

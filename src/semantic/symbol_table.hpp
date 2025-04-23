@@ -26,6 +26,8 @@ struct Symbol {
   Type type;
   std::vector<Type> subtypes;
   Position p;
+  size_t static_pos;
+  size_t position_tracker_entry;
 
   std::string to_string();
 };

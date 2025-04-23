@@ -20,7 +20,7 @@ void print_help() { printf("uwu\n"); }
 
 int main(int argc, char **argv) {
 
-  auto a = generate_file({0x90, 0xeb, 0xfd});
+  auto a = generate_file(CodeTriple({0x90, 0xeb, 0xfd}));
   std::ofstream("a.out", std::ios::binary).write((const char *)&a[0], a.size());
 
   std::vector<std::string> arguments(argv + 1, argv + argc);
@@ -80,7 +80,6 @@ int main(int argc, char **argv) {
   if (!is_ok)
     return 1;
 
-  delete n;
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //
@@ -101,5 +100,6 @@ int main(int argc, char **argv) {
   //
   // std::print("{}\n", "\\end{document}");
 
+  delete n;
   return 0;
 }
