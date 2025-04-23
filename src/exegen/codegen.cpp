@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <numeric>
+#include <vector>
 
 CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
 CodeTriple::CodeTriple() {}
@@ -61,6 +62,13 @@ std::vector<uint8_t> PUSH_RAX = {0x50};                 // push rax
 std::vector<uint8_t> PUSH_RBX = {0x53};                 // push rbx
 std::vector<uint8_t> POP_RAX = {0x58};                  // push rax
 std::vector<uint8_t> POP_RBX = {0x5B};                  // push rbx
+std::vector<uint8_t> MOV_RAX_RIP = {0x48, 0x8B, 0x05, 0x01,
+                                    0x00, 0x00, 0x00}; // mov rax,[rip]
+std::vector<uint8_t> MOV_RBX_RIP = {0x48, 0x8B, 0x1D, 0x00,
+                                    0x00, 0x00, 0x00}; // mov rbx,[rip]
+
+#define TYPE_INT (0x01)
+#define MOV_RAX_TYPE(type) {0x48, 0xC7, 0xC0, type, 0x00, 0x00, 0x00}
 
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
@@ -147,6 +155,17 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
       out.append(CodeTriple(POP_RAX));
       out.append(CodeTriple(POP_RBX));
     }
+  }
+
+  case INT: {
+    uint64_t i = std::atoi(ast->value.c_str());
+    uint8_t *i_point = (uint8_t *)&i;
+    std::vector<uint8_t> i_vec = {i_point[0], i_point[1], i_point[2],
+                                  i_point[3]};
+    out.append(CodeTriple());
+    out.append(CodeTriple(MOV_RBX_RIP));
+    out.append(CodeTriple(i_vec));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_INT)));
   }
 
   default:
