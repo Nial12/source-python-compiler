@@ -1,4 +1,7 @@
 #pragma once
+#include "../parser/ast.hpp"
+#include "../parser/parser.hpp"
+#include "../semantic/symbol_table.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <unordered_map>
@@ -17,6 +20,8 @@ struct CodeTriple {
 
 extern size_t STATIC_KEYS;
 
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
+                    int current_table_index);
 /*
 push rbp
 mov rbp, rsp
