@@ -17,21 +17,52 @@ std::string Symbol::to_string() {
     for (Type t : this->subtypes) {
       str = str + std::string(TYPE_TXT[t]) + ", ";
     }
-    str.erase(str.size() - 1);
-    str[str.size() - 1] = ')';
+    // str.erase(str.size() - 1);
+    // str[str.size()] = ')';
+    if (subtypes.size() != 0) {
+      str.erase(str.size() - 1);
+      str.erase(str.size() - 1);
+    }
+    str.push_back(')');
+    str.push_back('\0');
+
     return str;
   }
 }
 
-int SymbolTable::contains(std::string s, std::vector<SymbolTable> *tables) {
-  if (this->symbols.contains(s)) {
+bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
+  if (this->symbols.contains(name)) {
     return 1;
   } else {
     if (this->parent == -1) {
       return 0;
     } else {
-      return (*tables)[this->parent].contains(s, tables);
+      return (*tables)[this->parent].contains(name, tables);
     }
+  }
+}
+
+bool SymbolTable::assign_contains(std::string name,
+                                  std::vector<SymbolTable> *tables,
+                                  Position p) {
+  if (!this->contains(name, tables)) {
+    return false;
+  } else {
+    Symbol s = this->get(name, tables).value();
+    if (s.p > p) {
+      s.p = p;
+      this->replace(name, tables, s);
+    }
+    return true;
+  }
+}
+
+void SymbolTable::replace(std::string name, std::vector<SymbolTable> *tables,
+                          Symbol s) {
+  if (this->symbols.contains(name)) {
+    this->symbols[name] = s;
+  } else {
+    (*tables)[this->parent].replace(name, tables, s);
   }
 }
 
@@ -93,21 +124,21 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
                                std::vector<SymbolTable> *tables,
                                bool *no_error) {
   int number = *table_count;
-  SymbolTable *t = &(*tables)[number];
+  SymbolTable *table = &(*tables)[number];
 
   if (ast->construct == FUNBLOCK) {
     for (unsigned int i = 1; i < ast->children.size() - 1; i++) {
       std::string name = ast->children[i].value;
       if (name != "len" && name != "list" && name != "range") {
-        if (!t->contains(ast->children[i].value, tables)) {
-          t->insert(&ast->children[i]);
+        if (!table->contains(ast->children[i].value, tables)) {
+          table->insert(&ast->children[i]);
         } else {
           std::print("\x1b[38:5:9mERROR\x1b[0m : Function parameter {} {} "
                      "shadows {} {}\n",
                      ast->children[i].value,
                      ast->children[i].position.to_string(),
                      ast->children[i].value,
-                     t->get(ast->children[i].value, tables)->p.to_string());
+                     table->get(ast->children[i].value, tables)->p.to_string());
           *no_error = false;
           // Warning the function's parameter shadows a variable
         }
@@ -120,6 +151,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
       }
     }
   }
+  std::vector<Node *> unk_stack;
   std::vector<Node *> node_stack;
   std::vector<Node *> fun_stack;
   Node *curr = ast;
@@ -131,8 +163,9 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
         std::string name = child->children[0].value;
         if (name != "len" && name != "list" && name != "range") {
           if (child->children[0].construct == IDENT) {
-            if (!t->contains(child->children[0].value, tables)) {
-              t->insert(&child->children[0]);
+            if (!table->assign_contains(child->children[0].value, tables,
+                                        child->children[0].position)) {
+              table->insert(&child->children[0]);
             }
           }
         } else {
@@ -142,18 +175,19 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 
           *no_error = false;
         }
+        node_stack.push_back(child);
       } break;
       case FUNBLOCK: {
         fun_stack.push_back(child);
         std::string name = child->children[0].value;
         if (name != "len" && name != "list" && name != "range") {
-          if (!t->contains(name, tables)) {
-            t->insert(&child->children[0]);
+          if (!table->contains(name, tables)) {
+            table->insert(&child->children[0]);
           } else {
             std::print("\x1b[38:5:9mERROR\x1b[0m : Function {} {} "
                        "shadows {} {}\n",
                        name, child->children[0].position.to_string(), name,
-                       t->get(name, tables)->p.to_string());
+                       table->get(name, tables)->p.to_string());
             *no_error = false;
 
             // Warning the function's name shadows a variable
@@ -166,6 +200,15 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
           *no_error = false;
         }
       } break;
+
+      case IDENT: {
+        std::string name = child->value;
+        if (name != "len" && name != "list" && name != "range") {
+          if (!table->contains(name, tables)) {
+            unk_stack.push_back(child);
+          }
+        }
+      }
 
       default: {
         node_stack.push_back(child);
@@ -183,6 +226,26 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
 
   // This part initializes the symbol table for the function that were
   // declared in this scope
+
+  Node *unk_id = unk_stack[0];
+  for (unsigned int i = 0; i < unk_stack.size(); unk_id = unk_stack[++i]) {
+    if (!table->contains(unk_id->value, tables)) {
+      std::print("\x1b[38:5:9mERROR 1\x1b[0m : Undefined identifier {} {}\n",
+                 unk_id->value, unk_id->position.to_string());
+      *no_error = false;
+    } else {
+      Symbol id = table->get(unk_id->value, tables).value();
+      if (id.p > unk_id->position) {
+        if (id.type != FUNCTION_T) {
+          std::print(
+              "\x1b[38:5:9mERROR 2\x1b[0m : Undefined identifier {} {}\n",
+              unk_id->value, unk_id->position.to_string());
+          *no_error = false;
+        }
+      }
+    }
+  }
+
   Node *child = fun_stack[0];
   for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[++i]) {
     generate_symbol_table_aux_fun(child, number, table_count, tables, no_error);

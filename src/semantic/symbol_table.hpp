@@ -35,7 +35,10 @@ struct SymbolTable {
   int parent;
   std::unordered_map<std::string, Symbol> symbols;
 
-  int contains(std::string, std::vector<SymbolTable> *);
+  bool contains(std::string name, std::vector<SymbolTable> *tables);
+  bool assign_contains(std::string name, std::vector<SymbolTable> *tables,
+                       Position p);
+
   std::optional<Symbol> get(std::string, std::vector<SymbolTable> *);
 
   void insert(std::string);
@@ -43,6 +46,9 @@ struct SymbolTable {
   void insert(Node *);
 
   SymbolTable(int number, int parent, std::unordered_map<std::string, Symbol>);
+
+private:
+  void replace(std::string name, std::vector<SymbolTable> *tables, Symbol s);
 };
 
 void generate_symbol_table_aux_fun(Node *child, int number, int *table_count,
