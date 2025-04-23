@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <numeric>
+#include <print>
 
 CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
 CodeTriple::CodeTriple() {}
@@ -15,9 +16,16 @@ std::vector<uint8_t> CodeTriple::get_final_code(size_t offset) {
     if (this->replacement_keys.contains(i)) {
       size_t raddr =
           this->replacement_indices[this->replacement_keys[i]] + offset;
+      // std::println("{:x}",
+      //              this->replacement_indices[this->replacement_keys[i]]);
+      // std::println("{:x}", offset);
+      // std::println("{:x}", raddr);
       for (size_t j = 0; j < 8; j++) {
+        // std::println("  {:x}", *(((uint8_t *)&raddr) + j));
         out.push_back(*(((uint8_t *)&raddr) + j));
+        i++;
       }
+      i--;
     } else
       out.push_back(code[i]);
   }
@@ -56,6 +64,12 @@ std::vector<uint8_t> JUMP_STARTER = {
 std::vector<uint8_t> EMPTY_ADDRESS = {0x00, 0x00, 0x00, 0x00,
                                       0x00, 0x00, 0x00, 0x00};
 
+std::vector<uint8_t> EXIT_0 = {
+    0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, // mov rax, 60
+    0x48, 0xC7, 0xC7, 0x00, 0x00, 0x00, 0x00, // mov rdi, 0
+    0x0F, 0x05                                // syscall
+};
+
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 
@@ -79,7 +93,7 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
     std::vector<uint8_t> rbx = {0x48, 0x8b, 0x9d};
     so += 8;
     for (size_t i = 0; i < 4; i++)
-      rax.push_back(*(((uint8_t *)&so) + i));
+      rbx.push_back(*(((uint8_t *)&so) + i));
     out.append(CodeTriple(rax)); // mov rax, QWORD PTR [rbp+so]
     out.append(CodeTriple(rbx)); // mov rbx, QWORD PTR [rbp+so+8]
     break;
@@ -110,10 +124,11 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
           i * 16 + 8);
     }
 
+    out2.append(CodeTriple(FUNCTION_PROLOGUE));
     out2.append(gen_code(&ast->children[ast->children.size() - 1], tables,
                          child_index));
-
-    out2.replacement_indices.emplace(current_work_key, out2.code.size() - 1);
+    out2.append(CodeTriple(FUNCTION_EPILOGUE));
+    out2.replacement_indices.emplace(current_work_key, out2.code.size());
     out.append(out2);
     break;
   }
@@ -122,5 +137,6 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
     printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!%i\n", ast->construct);
     // exit(-1);
   }
+  out.append(CodeTriple(EXIT_0));
   return out;
 }

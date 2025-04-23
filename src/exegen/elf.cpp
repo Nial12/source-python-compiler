@@ -33,7 +33,7 @@ std::vector<uint8_t> generate_file(CodeTriple triple) {
   for (int i = 0; i < 0x38; i++)
     out.push_back(*(p + i));
 
-  auto code = triple.get_final_code(out.size() + 0x80000000);
+  auto code = triple.get_final_code(ENTRY + 0x80000000);
   for (uint8_t b : code)
     out.push_back(b);
   return out;
