@@ -24,7 +24,7 @@ int main(int argc, char **argv) {
 
   std::vector<std::string> arguments(argv + 1, argv + argc);
   std::string source;
-  std::string out;
+  std::string out = "a.out";
   if (arguments.size() >= 1) {
     if (arguments[0] == "-h") {
       print_help();
@@ -38,7 +38,6 @@ int main(int argc, char **argv) {
       std::stringstream buffer;
       buffer << t.rdbuf();
       source = buffer.str();
-      out = "a.out";
       if (source.size() == 0) {
         std::print("File not found or empty\n");
         std::exit(1);
@@ -91,10 +90,10 @@ int main(int argc, char **argv) {
   is_ok = check_dead_code(n) && is_ok;
   is_ok = check_zero_division(n) && is_ok;
 
-  if (!is_ok) {
-    delete n;
-    return 1;
-  }
+  // if (!is_ok) {
+  //   delete n;
+  //   return 1;
+  // }
 
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
@@ -120,6 +119,5 @@ int main(int argc, char **argv) {
   std::ofstream(out, std::ios::binary).write((const char *)&a[0], a.size());
 
   delete n;
-  std::println("erthfjgfhtdgrwsef<qz");
   return 0;
 }
