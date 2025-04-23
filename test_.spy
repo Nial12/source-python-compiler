@@ -1,0 +1,8 @@
+def a():
+ def l():
+  d = 0
+
+def b():
+ def nya():
+  l = ""
+  l = l + 4

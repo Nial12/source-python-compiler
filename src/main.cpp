@@ -20,11 +20,9 @@ void print_help() { printf("uwu\n"); }
 
 int main(int argc, char **argv) {
 
-  auto a = generate_file({0x90, 0xeb, 0xfd});
-  std::ofstream("a.out", std::ios::binary).write((const char *)&a[0], a.size());
-
   std::vector<std::string> arguments(argv + 1, argv + argc);
   std::string source;
+  std::string out;
   if (arguments.size() >= 1) {
     if (arguments[0] == "-h") {
       print_help();
@@ -38,14 +36,27 @@ int main(int argc, char **argv) {
       std::stringstream buffer;
       buffer << t.rdbuf();
       source = buffer.str();
+      out = "a.out";
       if (source.size() == 0) {
         std::print("File not found or empty\n");
         std::exit(1);
       }
     } else if (arguments.size() == 2 && arguments[0] == "-stdin") {
-      source = arguments[1];
+      source = std::string(arguments[1]);
     } else if (arguments.size() == 1 && arguments[0] == "-test") {
       test();
+    } else if (arguments.size() == 2 &&
+               arguments[0][0] != '-') { // Files that will be compiled must not
+                                         // start with a `-`
+      std::ifstream t(arguments[0]);
+      std::stringstream buffer;
+      buffer << t.rdbuf();
+      source = buffer.str();
+      if (source.size() == 0) {
+        std::print("File not found or empty\n");
+        std::exit(1);
+      }
+      out = std::string(arguments[1]);
     } else {
       print_help();
       return 1;
@@ -76,11 +87,11 @@ int main(int argc, char **argv) {
   is_ok = check_parameter_number(n, symbol_table) && is_ok;
   is_ok = check_function_in_arithmetic(n, &symbol_table) && is_ok;
   is_ok = check_dead_code(n) && is_ok;
+  is_ok = check_zero_division(n) && is_ok;
 
   if (!is_ok)
     return 1;
 
-  delete n;
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //
@@ -97,9 +108,13 @@ int main(int argc, char **argv) {
   // \begin{document}
   // )");
   // printf("\\Tree ");
-  // std::print("{}\n", n.to_string());
+  // std::print("{}\n", n->to_string());
   //
   // std::print("{}\n", "\\end{document}");
 
+  auto a = generate_file({0x90, 0xeb, 0xfd});
+  std::ofstream(out, std::ios::binary).write((const char *)&a[0], a.size());
+
+  delete n;
   return 0;
 }

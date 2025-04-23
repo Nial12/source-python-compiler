@@ -1,0 +1,39 @@
+# dead code checking
+
+def dead_code1(a):
+ if a:
+  print(a)
+  return a
+ else:
+  print(-1)
+  return -1
+ b = 2
+
+def dead_code2(a):
+ return a
+ b = 1
+
+return 1
+
+# function_in_arithmetic checking
+
+def f():
+ return 1
+
+c = f + 1
+
+# list range checking
+
+c = list(1)
+c = range(1)
+
+# parameter number checking
+
+def fun0():
+ return list(1)
+
+c = fun0(1)
+
+# zero division checking
+
+1 // 0
