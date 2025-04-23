@@ -76,11 +76,11 @@ int main(int argc, char **argv) {
   is_ok = check_parameter_number(n, symbol_table) && is_ok;
   is_ok = check_function_in_arithmetic(n, &symbol_table) && is_ok;
   is_ok = check_dead_code(n) && is_ok;
+  is_ok = check_zero_division(n) && is_ok;
 
   if (!is_ok)
     return 1;
 
-  delete n;
   // printf("size = %d\n", (int)symbol_table.size());
   // printf("\n\n");
   //
@@ -97,9 +97,10 @@ int main(int argc, char **argv) {
   // \begin{document}
   // )");
   // printf("\\Tree ");
-  // std::print("{}\n", n.to_string());
+  // std::print("{}\n", n->to_string());
   //
   // std::print("{}\n", "\\end{document}");
 
+  delete n;
   return 0;
 }

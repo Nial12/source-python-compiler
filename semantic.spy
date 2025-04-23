@@ -33,3 +33,7 @@ def fun0():
  return list(1)
 
 c = fun0(1)
+
+# zero division checking
+
+1 // 0
