@@ -300,3 +300,15 @@ std::string symbol_table_vec_to_string(std::vector<SymbolTable> tables) {
 
   return str;
 }
+
+int get_table_index_from_parent_and_name(std::vector<SymbolTable> *tables,
+                                         unsigned int parent,
+                                         std::string name) {
+  for (unsigned int i = parent + 1; i < tables->size(); i++) {
+    if ((*tables)[i].parent == (int)parent && (*tables)[i].function == name) {
+      return i;
+    }
+  }
+
+  return -1;
+}
