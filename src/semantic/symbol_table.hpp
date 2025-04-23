@@ -44,6 +44,7 @@ struct SymbolTable {
   bool assign_contains(std::string name, Position p);
 
   std::optional<Symbol> get(std::string, std::vector<SymbolTable> *);
+  std::optional<Symbol> get(std::string s);
 
   void insert(std::string);
   void insert(std::string, Symbol);

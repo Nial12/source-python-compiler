@@ -155,6 +155,18 @@ std::optional<Symbol> SymbolTable::get(std::string s,
   }
 }
 
+std::optional<Symbol> SymbolTable::get(std::string s) {
+  if (this->symbols.contains(s)) {
+    return symbols[s];
+  } else {
+    if (this->parent == -1) {
+      return {};
+    } else {
+      return (*tables)[this->parent].get(s, tables);
+    }
+  }
+}
+
 Symbol SymbolTable::operator[](std::string s) {
   if (this->symbols.contains(s)) {
     return symbols[s];
