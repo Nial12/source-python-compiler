@@ -1,0 +1,124 @@
+#include "codegen.hpp"
+#include "../parser/ast.hpp"
+#include "../parser/parser.hpp"
+#include "../semantic/symbol_table.hpp"
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <numeric>
+
+CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
+CodeTriple::CodeTriple() {}
+
+std::vector<uint8_t> CodeTriple::get_final_code(size_t offset) {
+  std::vector<uint8_t> out;
+  out.reserve(this->code.size());
+
+  for (size_t i = 0; i < code.size(); i++) {
+    if (this->replacement_keys.contains(i)) {
+      size_t raddr =
+          this->replacement_indices[this->replacement_keys[i]] + offset;
+      for (size_t j = 0; j < 8; j++) {
+        out.push_back(*(((uint8_t *)&raddr) + j));
+      }
+    } else
+      out.push_back(code[i]);
+  }
+
+  return out;
+}
+
+void CodeTriple::append(CodeTriple rhs) {
+  for (std::pair<size_t, size_t> i : rhs.replacement_keys) {
+    this->replacement_keys.emplace(i.first + this->code.size(), i.second);
+  }
+  for (std::pair<size_t, size_t> i : rhs.replacement_indices) {
+    this->replacement_indices.emplace(i.first, i.second + this->code.size());
+  }
+  this->code.insert(this->code.end(), rhs.code.begin(), rhs.code.end());
+}
+
+std::vector<uint8_t> FUNCTION_PROLOGUE = {
+    0x55,            // push rbp
+    0x48, 0x89, 0xE5 // mov rbp, rsp
+};
+
+std::vector<uint8_t> FUNCTION_EPILOGUE = {
+    0x5D, // pop rbp
+    0xC3  // ret
+};
+
+std::vector<uint8_t> RETURN_LAST_VAR = {
+    0x48, 0x89, 0x45, 0x08, // mov [rbp+8], rax
+    0x48, 0x89, 0x5d, 0x10  // mov [rbp+10], rbx
+};
+
+std::vector<uint8_t> JUMP_STARTER = {
+    0xFF, 0x25, 0x00, 0x00, 0x00, 0x00 // jmp QWORD PTR [rip+0]
+};
+std::vector<uint8_t> EMPTY_ADDRESS = {0x00, 0x00, 0x00, 0x00,
+                                      0x00, 0x00, 0x00, 0x00};
+
+size_t STATIC_KEYS = 0;
+size_t WORK_KEYS = std::numeric_limits<size_t>::max();
+
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
+                    int current_table_index) {
+  CodeTriple out;
+  switch (ast->construct) {
+  case ROOT:
+  case FIL:
+    for (auto a : ast->children)
+      out.append(gen_code(&a, tables, current_table_index));
+  case IDENT: {
+    uint32_t so = (*tables)[current_table_index]
+                      .get(ast->value, tables)
+                      .value()
+                      .stack_offset;
+    std::vector<uint8_t> rax = {0x48, 0x8b, 0x85};
+    for (size_t i = 0; i < 4; i++)
+      rax.push_back(*(((uint8_t *)&so) + i));
+    std::vector<uint8_t> rbx = {0x48, 0x8b, 0x9d};
+    so += 8;
+    for (size_t i = 0; i < 4; i++)
+      rax.push_back(*(((uint8_t *)&so) + i));
+    out.append(CodeTriple(rax)); // mov rax, QWORD PTR [rbp+so]
+    out.append(CodeTriple(rbx)); // mov rbx, QWORD PTR [rbp+so+8]
+  }
+
+  case RETURN:
+    out.append(gen_code(&ast->children[0], tables, current_table_index));
+    out.append(CodeTriple(RETURN_LAST_VAR));
+    out.append(CodeTriple(FUNCTION_EPILOGUE));
+  case FUNBLOCK: {
+    CodeTriple out2(JUMP_STARTER);
+    auto current_work_key = WORK_KEYS--;
+    out2.replacement_keys.emplace(out2.code.size(), current_work_key);
+    out2.append(CodeTriple(EMPTY_ADDRESS));
+
+    std::string name = ast->children[0].value;
+
+    (*tables)[current_table_index].symbols[name].set_replacement_index(
+        STATIC_KEYS);
+    out2.replacement_indices.emplace(STATIC_KEYS++, out2.code.size());
+
+    auto child_index =
+        get_table_index_from_parent_and_name(tables, current_table_index, name);
+
+    for (size_t i = 1; i < ast->children.size() - 1; i++) {
+      (*tables)[child_index].symbols[ast->children[i].value].set_stack_offset(
+          i * 16 + 8);
+    }
+
+    out2.append(gen_code(&ast->children[ast->children.size() - 1], tables,
+                         child_index));
+
+    out2.replacement_indices.emplace(current_work_key, out2.code.size() - 1);
+    out.append(out2);
+  }
+
+  default:
+    printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!%i\n", ast->construct);
+    exit(-1);
+  }
+}
