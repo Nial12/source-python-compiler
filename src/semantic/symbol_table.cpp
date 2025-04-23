@@ -194,7 +194,8 @@ void generate_symbol_table_aux_fun(Node *child, int number,
     v.push_back(UNKNOWN_T);
   }
   t->symbols[child->children[0].value] =
-      Symbol(FUNCTION_T, v); ///////////////////
+      Symbol(FUNCTION_T, v, child->children[0].position);
+  (*t)[child->children[0].value].set_replacement_index(STATIC_KEYS++);
 
   generate_symbol_table_aux(child, table_count, tables, no_error);
 }
