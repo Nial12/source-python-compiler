@@ -1,4 +1,5 @@
 #pragma once
+#include <cstddef>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -13,6 +14,9 @@ struct CodeTriple {
   std::vector<uint8_t> get_final_code(size_t);
   void append(CodeTriple);
 };
+
+extern size_t STATIC_KEYS;
+
 /*
 push rbp
 mov rbp, rsp

@@ -1,4 +1,5 @@
 #include "symbol_table.hpp"
+#include "../exegen/codegen.hpp"
 #include "../lexer/token.hpp"
 #include "../parser/parser.hpp"
 #include <cstddef>
@@ -192,7 +193,8 @@ void generate_symbol_table_aux_fun(Node *child, int number,
     // arguments
     v.push_back(UNKNOWN_T);
   }
-  t->symbols[child->children[0].value] = Symbol(FUNCTION_T, v);
+  t->symbols[child->children[0].value] =
+      Symbol(FUNCTION_T, v); ///////////////////
 
   generate_symbol_table_aux(child, table_count, tables, no_error);
 }
