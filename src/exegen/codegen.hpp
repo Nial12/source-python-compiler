@@ -1,4 +1,7 @@
 #pragma once
+#include "../parser/ast.hpp"
+#include "../parser/parser.hpp"
+#include "../semantic/symbol_table.hpp"
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -13,6 +16,9 @@ struct CodeTriple {
   std::vector<uint8_t> get_final_code(size_t);
   void append(CodeTriple);
 };
+
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
+                    int current_table_index);
 /*
 push rbp
 mov rbp, rsp

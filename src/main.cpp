@@ -1,3 +1,4 @@
+#include "exegen/codegen.hpp"
 #include "exegen/elf.hpp"
 #include "lexer/lexer.hpp"
 #include "parser/ast.hpp"
@@ -112,7 +113,7 @@ int main(int argc, char **argv) {
   //
   // std::print("{}\n", "\\end{document}");
 
-  auto a = generate_file(CodeTriple({0x90, 0xeb, 0xfd}));
+  auto a = generate_file(gen_code(n, &symbol_table, 0));
   std::ofstream(out, std::ios::binary).write((const char *)&a[0], a.size());
 
   delete n;

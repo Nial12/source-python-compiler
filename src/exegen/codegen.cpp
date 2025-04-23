@@ -1,7 +1,4 @@
 #include "codegen.hpp"
-#include "../parser/ast.hpp"
-#include "../parser/parser.hpp"
-#include "../semantic/symbol_table.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -50,7 +47,7 @@ std::vector<uint8_t> FUNCTION_EPILOGUE = {
 
 std::vector<uint8_t> RETURN_LAST_VAR = {
     0x48, 0x89, 0x45, 0x08, // mov [rbp+8], rax
-    0x48, 0x89, 0x5d, 0x10  // mov [rbp+10], rbx
+    0x48, 0x89, 0x5d, 0x10  // mov [rbp+16], rbx
 };
 
 std::vector<uint8_t> JUMP_STARTER = {
@@ -76,6 +73,7 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
   case FIL:
     for (auto a : ast->children)
       out.append(gen_code(&a, tables, current_table_index));
+    break;
   case IDENT: {
     uint32_t so = (*tables)[current_table_index]
                       .get(ast->value, tables)
@@ -90,12 +88,14 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
       rax.push_back(*(((uint8_t *)&so) + i));
     out.append(CodeTriple(rax)); // mov rax, QWORD PTR [rbp+so]
     out.append(CodeTriple(rbx)); // mov rbx, QWORD PTR [rbp+so+8]
+    break;
   }
 
   case RETURN:
     out.append(gen_code(&ast->children[0], tables, current_table_index));
     out.append(CodeTriple(RETURN_LAST_VAR));
     out.append(CodeTriple(FUNCTION_EPILOGUE));
+    break;
   case FUNBLOCK: {
     CodeTriple out2(JUMP_STARTER);
     auto current_work_key = WORK_KEYS--;
@@ -104,9 +104,9 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
 
     std::string name = ast->children[0].value;
 
-    (*tables)[current_table_index].symbols[name].set_replacement_index(
-        STATIC_KEYS);
-    out2.replacement_indices.emplace(STATIC_KEYS++, out2.code.size());
+    out2.replacement_indices.emplace(
+        (*tables)[current_table_index].symbols[name].replacement_index,
+        out2.code.size());
 
     auto child_index =
         get_table_index_from_parent_and_name(tables, current_table_index, name);
@@ -121,6 +121,7 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
 
     out2.replacement_indices.emplace(current_work_key, out2.code.size() - 1);
     out.append(out2);
+    break;
   }
 
   case FUNCALL: {
@@ -150,6 +151,7 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
 
   default:
     printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!%i\n", ast->construct);
-    exit(-1);
+    // exit(-1);
   }
+  return out;
 }
