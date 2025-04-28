@@ -20,15 +20,4 @@ struct CodeTriple {
 
 extern size_t STATIC_KEYS;
 
-CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
-                    int current_table_index);
-/*
-push rbp
-mov rbp, rsp
-mov [rbp + 8], rbp ; return value
-mov rdx, [rbp + 24] ; first arg
-mov rdx, [rbp + 40] ; second arg
-add rax, rdx
-pop rbp
-ret
-*/
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables);

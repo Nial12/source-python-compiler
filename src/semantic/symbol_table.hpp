@@ -38,7 +38,7 @@ struct Symbol {
   }
   void set_stack_offset(size_t s) {
     this->is_stack = true;
-    this->replacement_index = s;
+    this->stack_offset = s;
   }
 };
 
