@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <numeric>
 #include <print>
+#include <vector>
 
 CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
 CodeTriple::CodeTriple() {}
@@ -63,6 +64,19 @@ std::vector<uint8_t> JUMP_STARTER = {
 };
 std::vector<uint8_t> EMPTY_ADDRESS = {0x00, 0x00, 0x00, 0x00,
                                       0x00, 0x00, 0x00, 0x00};
+std::vector<uint8_t> CALL_STARTER = {0xFF, 0x15, 0x00,
+                                     0x00, 0x00, 0x00}; // call [rip+0]
+std::vector<uint8_t> PUSH_RAX = {0x50};                 // push rax
+std::vector<uint8_t> PUSH_RBX = {0x53};                 // push rbx
+std::vector<uint8_t> POP_RAX = {0x58};                  // push rax
+std::vector<uint8_t> POP_RBX = {0x5B};                  // push rbx
+std::vector<uint8_t> MOV_RAX_RIP = {0x48, 0x8B, 0x05, 0x01,
+                                    0x00, 0x00, 0x00}; // mov rax,[rip]
+std::vector<uint8_t> MOV_RBX_RIP = {0x48, 0x8B, 0x1D, 0x00,
+                                    0x00, 0x00, 0x00}; // mov rbx,[rip]
+
+#define TYPE_INT (0x01)
+#define MOV_RAX_TYPE(type) {0x48, 0xC7, 0xC0, type, 0x00, 0x00, 0x00}
 
 std::vector<uint8_t> EXIT_0 = {
     0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, // mov rax, 60
@@ -131,6 +145,42 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
     out2.replacement_indices.emplace(current_work_key, out2.code.size());
     out.append(out2);
     break;
+  }
+
+  case FUNCALL: {
+    int i = (*tables)[current_table_index]
+                .get(ast->children[0].value, tables)
+                .value()
+                .replacement_index;
+    out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple(PUSH_RAX));
+
+    for (auto nya = ast->children.begin() + 1; nya != ast->children.end();
+         nya++) {
+      gen_code(&*nya, tables, current_table_index);
+      out.append(CodeTriple(PUSH_RAX));
+      out.append(CodeTriple(PUSH_RBX));
+    }
+
+    out.append(CodeTriple(CALL_STARTER));
+    out.replacement_keys.emplace(out.code.size(), i);
+    out.append(CodeTriple(EMPTY_ADDRESS));
+
+    for (Node _ : ast->children) {
+      out.append(CodeTriple(POP_RAX));
+      out.append(CodeTriple(POP_RBX));
+    }
+  }
+
+  case INT: {
+    uint64_t i = std::atoi(ast->value.c_str());
+    uint8_t *i_point = (uint8_t *)&i;
+    std::vector<uint8_t> i_vec = {i_point[0], i_point[1], i_point[2],
+                                  i_point[3]};
+    out.append(CodeTriple());
+    out.append(CodeTriple(MOV_RBX_RIP));
+    out.append(CodeTriple(i_vec));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_INT)));
   }
 
   default:
