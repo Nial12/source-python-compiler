@@ -1,5 +1,7 @@
 #include "elf.hpp"
 
+int ENTRY = 0x40 + 0x38 * 1;
+
 std::vector<uint8_t> generate_file(CodeTriple triple) {
   Elf64_Ehdr h = {{0x7f, 'E', 'L', 'F', ELFCLASS64, ELFDATA2LSB, EV_CURRENT,
                    ELFOSABI_LINUX, 0, 0, 0, 0, 0, 0, 0, 0},
@@ -33,7 +35,7 @@ std::vector<uint8_t> generate_file(CodeTriple triple) {
   for (int i = 0; i < 0x38; i++)
     out.push_back(*(p + i));
 
-  auto code = triple.get_final_code(ENTRY + 0x80000000);
+  auto code = triple.get_final_code(0x40 + 0x38 * 1 + 0x80000000);
   for (uint8_t b : code)
     out.push_back(b);
   return out;
