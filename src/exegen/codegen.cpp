@@ -4,6 +4,9 @@
 #include <cstdlib>
 #include <numeric>
 #include <print>
+#include <vector>
+
+// #define DEBUG
 
 CodeTriple::CodeTriple(std::vector<uint8_t> code) { this->code = code; }
 CodeTriple::CodeTriple() {}
@@ -54,8 +57,8 @@ std::vector<uint8_t> FUNCTION_EPILOGUE = {
 };
 
 std::vector<uint8_t> RETURN_LAST_VAR = {
-    0x48, 0x89, 0x45, 0x08, // mov [rbp+8], rax
-    0x48, 0x89, 0x5d, 0x10  // mov [rbp+16], rbx
+    0x48, 0x89, 0x45, 0x10, // mov [rbp+16], rax
+    0x48, 0x89, 0x5d, 0x08  // mov [rbp+8], rbx
 };
 
 std::vector<uint8_t> JUMP_STARTER = {
@@ -63,6 +66,24 @@ std::vector<uint8_t> JUMP_STARTER = {
 };
 std::vector<uint8_t> EMPTY_ADDRESS = {0x00, 0x00, 0x00, 0x00,
                                       0x00, 0x00, 0x00, 0x00};
+std::vector<uint8_t> CALL_STARTER = {0xFF, 0x15, 0x00,
+                                     0x00, 0x00, 0x00}; // call [rip+0]
+std::vector<uint8_t> PUSH_RAX = {0x50};                 // push rax
+std::vector<uint8_t> PUSH_RBX = {0x53};                 // push rbx
+std::vector<uint8_t> POP_RAX = {0x58};                  // push rax
+std::vector<uint8_t> POP_RBX = {0x5B};                  // push rbx
+std::vector<uint8_t> MOV_RAX_RIP = {
+    0x48, 0x8B, 0x05, 0x02, 0x00, 0x00, 0x00, // mov rax,[rip+2]
+    0xEB, 0x08                                // jmp short 0x8
+};
+std::vector<uint8_t> MOV_RBX_RIP = {
+    0x48, 0x8B, 0x1D, 0x02, 0x00, 0x00, 0x00, // mov rbx,[rip+2]
+    0xEB, 0x08                                // jmp short 0x8
+
+};
+
+#define TYPE_INT (0x01)
+#define MOV_RAX_TYPE(type) {0x48, 0xC7, 0xC0, type, 0x00, 0x00, 0x00}
 
 std::vector<uint8_t> EXIT_0 = {
     0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, // mov rax, 60
@@ -70,19 +91,31 @@ std::vector<uint8_t> EXIT_0 = {
     0x0F, 0x05                                // syscall
 };
 
+std::vector<uint8_t> EXE_PROLOGUE = {
+    0x48, 0x89, 0xE5 // mov rbp, rsp
+};
+
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 
-CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
-                    int current_table_index) {
+CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
+                             int current_table_index) {
   CodeTriple out;
   switch (ast->construct) {
   case ROOT:
+    out.append(CodeTriple(EXE_PROLOGUE));
+    // no break is intentional
   case FIL:
+#ifdef DEBUG
+    std::print("ROOT or FIL\n");
+#endif
     for (auto a : ast->children)
-      out.append(gen_code(&a, tables, current_table_index));
+      out.append(gen_code_internal(&a, tables, current_table_index));
     break;
   case IDENT: {
+#ifdef DEBUG
+    std::print("IDENT\n");
+#endif
     uint32_t so = (*tables)[current_table_index]
                       .get(ast->value, tables)
                       .value()
@@ -100,11 +133,19 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
   }
 
   case RETURN:
-    out.append(gen_code(&ast->children[0], tables, current_table_index));
+#ifdef DEBUG
+    std::print("RETURN\n");
+#endif
+    out.append(
+        gen_code_internal(&ast->children[0], tables, current_table_index));
     out.append(CodeTriple(RETURN_LAST_VAR));
     out.append(CodeTriple(FUNCTION_EPILOGUE));
     break;
   case FUNBLOCK: {
+#ifdef DEBUG
+    std::print("FUNBLOCK\n");
+#endif
+
     CodeTriple out2(JUMP_STARTER);
     auto current_work_key = WORK_KEYS--;
     out2.replacement_keys.emplace(out2.code.size(), current_work_key);
@@ -120,23 +161,72 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables,
         get_table_index_from_parent_and_name(tables, current_table_index, name);
 
     for (size_t i = 1; i < ast->children.size() - 1; i++) {
+      int j = ast->children.size() - i;
       (*tables)[child_index].symbols[ast->children[i].value].set_stack_offset(
-          i * 16 + 8);
+          j * 16);
     }
 
     out2.append(CodeTriple(FUNCTION_PROLOGUE));
-    out2.append(gen_code(&ast->children[ast->children.size() - 1], tables,
-                         child_index));
+    out2.append(gen_code_internal(&ast->children[ast->children.size() - 1],
+                                  tables, child_index));
     out2.append(CodeTriple(FUNCTION_EPILOGUE));
     out2.replacement_indices.emplace(current_work_key, out2.code.size());
     out.append(out2);
     break;
   }
 
+  case FUNCALL: {
+#ifdef DEBUG
+    std::print("FUNCALL\n");
+#endif
+    int i = (*tables)[current_table_index]
+                .get(ast->children[0].value, tables)
+                .value()
+                .replacement_index;
+    for (auto nya = ast->children.begin() + 1; nya != ast->children.end();
+         nya++) {
+      out.append(gen_code_internal(&*nya, tables, current_table_index));
+      out.append(CodeTriple(PUSH_RAX));
+      out.append(CodeTriple(PUSH_RBX));
+    }
+
+    out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple(PUSH_RAX));
+
+    out.append(CodeTriple(CALL_STARTER));
+    out.replacement_keys.emplace(out.code.size(), i);
+    out.append(CodeTriple(EMPTY_ADDRESS));
+
+    for (Node _ : ast->children) {
+      out.append(CodeTriple(POP_RAX));
+      out.append(CodeTriple(POP_RBX));
+    }
+    break;
+  }
+
+  case INT: {
+#ifdef DEBUG
+    std::print("INT\n");
+#endif
+    uint64_t i = std::atoi(ast->value.c_str());
+    uint8_t *i_point = (uint8_t *)&i;
+    std::vector<uint8_t> i_vec = std::vector<uint8_t>(i_point, i_point + 8);
+    out.append(CodeTriple(MOV_RBX_RIP));
+    out.append(CodeTriple(i_vec));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_INT)));
+    break;
+  }
+
   default:
-    printf("!!!!!!!!!!!!!!!!!!!!!!!!!!!%i\n", ast->construct);
+    std::print("!!!!!!!!!!!!!!!!!!!!!!!!!!!{}\n",
+               object_to_string(ast->construct));
     // exit(-1);
   }
+  return out;
+}
+
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
+  auto out = gen_code_internal(ast, tables, 0);
   out.append(CodeTriple(EXIT_0));
   return out;
 }
