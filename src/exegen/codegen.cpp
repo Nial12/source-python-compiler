@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <numeric>
 #include <print>
+#include <stdint.h>
 #include <vector>
 
 // #define DEBUG
@@ -259,12 +260,44 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #ifdef DEBUG
     std::print("TRUE\n");
 #endif
-    uint64_t i = std::atoi(ast->value.c_str());
-    uint8_t *i_point = (uint8_t *)&i;
-    std::vector<uint8_t> i_vec = std::vector<uint8_t>(i_point, i_point + 8);
+    std::vector<uint8_t> i_vec = std::vector<uint8_t>(0x01);
     out.append(CodeTriple(MOV_RBX_RIP));
     out.append(CodeTriple(i_vec));
-    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_INT)));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_BOOL)));
+    break;
+  }
+
+  case FALSE: {
+#ifdef DEBUG
+    std::print("FALSE\n");
+#endif
+    std::vector<uint8_t> i_vec = std::vector<uint8_t>(0x00);
+    out.append(CodeTriple(MOV_RBX_RIP));
+    out.append(CodeTriple(i_vec));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_BOOL)));
+    break;
+  }
+
+  case NONE: {
+#ifdef DEBUG
+    std::print("NONE\n");
+#endif
+    std::vector<uint8_t> i_vec = std::vector<uint8_t>(0x00);
+    out.append(CodeTriple(MOV_RBX_RIP));
+    out.append(CodeTriple(i_vec));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_NONE)));
+    break;
+  }
+
+  case STR: {
+#ifdef DEBUG
+    std::print("STR\n");
+#endif
+    const char *str = ast->value.c_str();
+    int64_t size = ast->value.size();
+    out.append(CodeTriple(CALL_STARTER));
+    out.append(CodeTriple(std::vector<uint8_t>(0xac))); // malloc address
+
     break;
   }
 
