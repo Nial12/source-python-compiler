@@ -84,6 +84,27 @@ std::vector<uint8_t> MOV_RBX_RIP = {
 
 };
 
+#define CALL_ADDRESS(addr)                                                     \
+  {0xFF,                                                                       \
+   0x15,                                                                       \
+   0x05,                                                                       \
+   0x00,                                                                       \
+   0x00,                                                                       \
+   0x00,                                                                       \
+   0xe9,                                                                       \
+   0x08,                                                                       \
+   0x00,                                                                       \
+   0x00,                                                                       \
+   0x00,                                                                       \
+   (uint8_t)(addr),                                                            \
+   (uint8_t)((addr) >> 8),                                                     \
+   (uint8_t)((addr) >> 16),                                                    \
+   (uint8_t)((addr) >> 24),                                                    \
+   (uint8_t)((addr) >> 32),                                                    \
+   (uint8_t)((addr) >> 40),                                                    \
+   (uint8_t)((addr) >> 48),                                                    \
+   (uint8_t)((addr) >> 56)}
+
 #define TYPE_INT (0x01)
 #define TYPE_BOOL (0x02)
 #define TYPE_STRING (0x08)
@@ -133,6 +154,11 @@ std::vector<uint8_t> MALLOC_IMPL = {
     0x04, 0x00, 0x00, 0x49, 0x90, 0x48, 0x97, 0x48, 0x99, 0x48, 0xF7, 0xF9,
     0x48, 0x97, 0x58, 0x89, 0xF9, 0xD3, 0xE0, 0x48, 0x98, 0x4A, 0x31, 0x04,
     0xC6, 0xC3};
+
+std::vector<uint8_t> IS_TRUE_IMPL = {
+    0x48, 0x83, 0xF8, 0x10, 0x74, 0x02, 0xEB, 0x08, 0x48, 0xC7, 0xC0,
+    0x00, 0x00, 0x00, 0x00, 0xC3, 0x48, 0x83, 0xF8, 0x04, 0x74, 0x07,
+    0x48, 0x83, 0xF8, 0x08, 0x74, 0x01, 0xC3, 0x48, 0x8B, 0x03, 0xC3};
 
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
@@ -242,7 +268,23 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     }
     break;
   }
-
+  case IFBLOCK: {
+    out.append(
+        gen_code_internal(&ast->children[0], tables, current_table_index));
+    uint64_t a = 0x800001A6;
+    out.append(CodeTriple(CALL_ADDRESS(a)));
+    auto ifcode =
+        gen_code_internal(&ast->children[1], tables, current_table_index);
+    int l = ifcode.code.size();
+    out.append(CodeTriple({0x48, 0x83, 0xF8, 0x00, 0x0F, 0x85, (uint8_t)l,
+                           (uint8_t)(l >> 8), (uint8_t)(l >> 16),
+                           (uint8_t)(l >> 24)}));
+    out.append(ifcode);
+    if (ast->children.size() >= 3)
+      out.append(
+          gen_code_internal(&ast->children[2], tables, current_table_index));
+    break;
+  }
   case INT: {
 #ifdef DEBUG
     std::print("INT\n");
@@ -312,8 +354,17 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
   // base = 0x40 + 0x38 * 1 + 0x80000000 = 0x80000078
   auto out = CodeTriple(MALLOC_IMPL);
+  std::println("{:x}", ENTRY);
   ENTRY += MALLOC_IMPL.size();
-  out.append(gen_code_internal(ast, tables, 0));
+  std::println("{:x}", ENTRY);
+  // is_true = base + sizeof(MALLOC_IMPL) + 0 = 0x800001A6
+  out.append(CodeTriple(IS_TRUE_IMPL));
+  ENTRY += IS_TRUE_IMPL.size();
+  std::println("{:x}", ENTRY);
+  auto a = gen_code_internal(ast, tables, 0);
+  std::println("{}:{}", out.code.size(), a.code.size());
+  out.append(a);
   out.append(CodeTriple(EXIT_0));
+  std::println("{}", out.code.size());
   return out;
 }
