@@ -112,6 +112,36 @@ std::vector<uint8_t> MOV_RBX_RIP = {
 #define TYPE_NONE (0x20)
 #define MOV_RAX_TYPE(type) {0x48, 0xC7, 0xC0, type, 0x00, 0x00, 0x00}
 
+#define MOV_RDI_VAL(val)                                                       \
+  {0x48,                                                                       \
+   0xBF,                                                                       \
+   (uint8_t)(val),                                                             \
+   (uint8_t)((val) >> 8),                                                      \
+   (uint8_t)((val) >> 16),                                                     \
+   (uint8_t)((val) >> 24),                                                     \
+   (uint8_t)((val) >> 32),                                                     \
+   (uint8_t)((val) >> 40),                                                     \
+   (uint8_t)((val) >> 48),                                                     \
+   (uint8_t)((val) >> 56) /*movabs rdi,0x...*/}
+
+#define MOV_RCX_PTR_VAL(val)                                                   \
+  {0x48,                                                                       \
+   0xBB,                                                                       \
+   (uint8_t)(val),                                                             \
+   (uint8_t)((val) >> 8),                                                      \
+   (uint8_t)((val) >> 16),                                                     \
+   (uint8_t)((val) >> 24),                                                     \
+   (uint8_t)((val) >> 32),                                                     \
+   (uint8_t)((val) >> 40),                                                     \
+   (uint8_t)((val) >> 48),                                                     \
+   (uint8_t)((val) >> 56), /*movabs rbx,0x...*/                                \
+   0x48,                                                                       \
+   0x89,                                                                       \
+   0x19 /*mov [rax],rbx*/}
+
+#define MOV_RCX_PTR_BYTE(byte)                                                 \
+  {0x48, 0xC7, 0x01, byte, 0x00, 0x00, 0x00} // mov QWORD PTR [rcx],byte
+
 std::vector<uint8_t> EXIT_0 = {
     0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, // mov rax, 60
     0x48, 0xC7, 0xC7, 0x00, 0x00, 0x00, 0x00, // mov rdi, 0
@@ -337,9 +367,18 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #endif
     const char *str = ast->value.c_str();
     int64_t size = ast->value.size();
-    out.append(CodeTriple(CALL_STARTER));
-    out.append(CodeTriple(std::vector<uint8_t>(0xac))); // malloc address
 
+    out.append(CodeTriple(MOV_RDI_VAL(size + 8)));
+    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0xac)));
+    out.append(CodeTriple({0x48, 0x89, 0xC1})); // mov rcx,rax
+    out.append(CodeTriple(MOV_RCX_PTR_VAL(size)));
+    out.append(CodeTriple({0x48, 0x83, 0xC1, 0x08})); // add rcx,0x08
+    for (int i = 0; i < size; i++) {
+      out.append(CodeTriple(MOV_RCX_PTR_BYTE((unsigned char)str[i])));
+      out.append(CodeTriple({0x48, 0x83, 0xC1, 0x01})); // add rcx,0x01
+    }
+    out.append(CodeTriple({0x48, 0x89, 0xC3})); // mov rbx,rax
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_STRING)));
     break;
   }
 
