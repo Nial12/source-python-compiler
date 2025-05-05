@@ -85,9 +85,9 @@ std::vector<uint8_t> MOV_RBX_RIP = {
 
 #define TYPE_INT (0x01)
 #define TYPE_BOOL (0x02)
-#define TYPE_STRING (0x08)
-#define TYPE_ARRAY (0x10)
-#define TYPE_NONE (0x20)
+#define TYPE_STRING (0x04)
+#define TYPE_ARRAY (0x08)
+#define TYPE_NONE (0x10)
 #define MOV_RAX_TYPE(type) {0x48, 0xC7, 0xC0, type, 0x00, 0x00, 0x00}
 
 std::vector<uint8_t> EXIT_0 = {
