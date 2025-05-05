@@ -251,6 +251,19 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     break;
   }
 
+  case TRUE: {
+#ifdef DEBUG
+    std::print("TRUE\n");
+#endif
+    uint64_t i = std::atoi(ast->value.c_str());
+    uint8_t *i_point = (uint8_t *)&i;
+    std::vector<uint8_t> i_vec = std::vector<uint8_t>(i_point, i_point + 8);
+    out.append(CodeTriple(MOV_RBX_RIP));
+    out.append(CodeTriple(i_vec));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_INT)));
+    break;
+  }
+
   default:
     std::print("!!!!!!!!!!!!!!!!!!!!!!!!!!!{}\n",
                object_to_string(ast->construct));
