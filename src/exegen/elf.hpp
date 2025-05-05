@@ -7,6 +7,6 @@
 
 #include "codegen.hpp"
 
-const int ENTRY = 0x40 + 0x38 * 1;
+extern int ENTRY;
 
 std::vector<uint8_t> generate_file(CodeTriple triple);
