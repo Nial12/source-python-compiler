@@ -447,10 +447,6 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
     STACK_INDICES.back() += 16;
 
-    (*tables)[current_table_index]
-        .symbols[ast->children[0].value]
-        .set_stack_offset(so);
-
     for (auto i : ast->children) {
       out.append(gen_code_internal(&i, tables, current_table_index));
       out.append(CodeTriple(MOV_RCX_RBP_DEC(so)));
