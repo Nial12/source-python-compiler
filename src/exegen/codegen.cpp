@@ -72,8 +72,8 @@ std::vector<uint8_t> CALL_STARTER = {0xFF, 0x15, 0x00,
                                      0x00, 0x00, 0x00}; // call [rip+0]
 std::vector<uint8_t> PUSH_RAX = {0x50};                 // push rax
 std::vector<uint8_t> PUSH_RBX = {0x53};                 // push rbx
-std::vector<uint8_t> POP_RAX = {0x58};                  // push rax
-std::vector<uint8_t> POP_RBX = {0x5B};                  // push rbx
+std::vector<uint8_t> POP_RAX = {0x58};                  // pop rax
+std::vector<uint8_t> POP_RBX = {0x5B};                  // pop rbx
 std::vector<uint8_t> MOV_RAX_RIP = {
     0x48, 0x8B, 0x05, 0x02, 0x00, 0x00, 0x00, // mov rax,[rip+2]
     0xEB, 0x08                                // jmp short 0x8
@@ -379,6 +379,21 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     }
     out.append(CodeTriple({0x48, 0x89, 0xC3})); // mov rbx,rax
     out.append(CodeTriple(MOV_RAX_TYPE(TYPE_STRING)));
+    break;
+  }
+
+  case LIST: {
+    int64_t size = ast->children.size();
+    out.append(CodeTriple(MOV_RDI_VAL(size + 8)));
+    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0xac)));
+    out.append(CodeTriple({0x48, 0x89, 0xC1})); // mov rcx,rax
+    out.append(CodeTriple(MOV_RCX_PTR_VAL(size)));
+    out.append(CodeTriple(MOV_RAX_RIP));
+
+    for (auto i : ast->children) {
+      out.append(gen_code_internal(&i, tables, current_table_index));
+    }
+
     break;
   }
 
