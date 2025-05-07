@@ -142,6 +142,20 @@ std::vector<uint8_t> MOV_RBX_RIP = {
 #define MOV_RCX_PTR_BYTE(byte)                                                 \
   {0x48, 0xC7, 0x01, byte, 0x00, 0x00, 0x00} // mov QWORD PTR [rcx],byte
 
+#define MOV_RCX_RBP_DEC(decal)                                                 \
+  {0x48,                                                                       \
+   0x89,                                                                       \
+   0xE8,                                                                       \
+   0x48,                                                                       \
+   0x05, /*mov rax,rbp*/                                                       \
+   (uint8_t)(decal),                                                           \
+   (uint8_t)((decal) >> 8),                                                    \
+   (uint8_t)((decal) >> 16),                                                   \
+   (uint8_t)((decal) >> 24), /*add rax,decal*/                                 \
+   0x48,                                                                       \
+   0x8B,                                                                       \
+   0x08 /*mov rax,QWORD PTR [rax]*/}
+
 std::vector<uint8_t> EXIT_0 = {
     0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, // mov rax, 60
     0x48, 0xC7, 0xC7, 0x00, 0x00, 0x00, 0x00, // mov rdi, 0
@@ -403,7 +417,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     int64_t size = ast->value.size();
 
     out.append(CodeTriple(MOV_RDI_VAL(size + 8)));
-    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0xac)));
+    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0x800000ac)));
     out.append(CodeTriple({0x48, 0x89, 0xC1})); // mov rcx,rax
     out.append(CodeTriple(MOV_RCX_PTR_VAL(size)));
     out.append(CodeTriple({0x48, 0x83, 0xC1, 0x08})); // add rcx,0x08
@@ -418,16 +432,39 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
   case LIST: {
     int64_t size = ast->children.size();
-    out.append(CodeTriple(MOV_RDI_VAL(size + 8)));
-    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0xac)));
+    out.append(CodeTriple(MOV_RDI_VAL(16 * size + 8)));
+    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0x800000ac)));
     out.append(CodeTriple({0x48, 0x89, 0xC1})); // mov rcx,rax
     out.append(CodeTriple(MOV_RCX_PTR_VAL(size)));
-    out.append(CodeTriple(MOV_RAX_RIP));
+    out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple(PUSH_RAX));
+
+    auto so = STACK_INDICES.back();
+    if (current_table_index != 0)
+      so += 16 * (*tables)[current_table_index]
+                          [(*tables)[current_table_index].function]
+                              .subtypes.size();
+
+    STACK_INDICES.back() += 16;
+
+    (*tables)[current_table_index]
+        .symbols[ast->children[0].value]
+        .set_stack_offset(so);
 
     for (auto i : ast->children) {
       out.append(gen_code_internal(&i, tables, current_table_index));
+      out.append(CodeTriple(MOV_RCX_RBP_DEC(so)));
+      out.append(CodeTriple({
+          0x48, 0x89, 0x01,       /*mov [rcx],rax*/
+          0x48, 0x83, 0xC1, 0x08, /*add rcx,8*/
+          0x48, 0x89, 0x19,       /*mov [rcx],rbx*/
+          0x48, 0x83, 0xC1, 0x08  /*add rcx,8*/
+      }));
     }
 
+    out.append(CodeTriple(MOV_RCX_RBP_DEC(so - 8)));
+    out.append(CodeTriple(MOV_RAX_TYPE(TYPE_ARRAY)));
+    out.append(CodeTriple({0x48, 0x89, 0xCB})); // mov rcx
     break;
   }
 
