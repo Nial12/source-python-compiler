@@ -464,6 +464,11 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     break;
   }
 
+  case AND: {
+    ;
+    break;
+  }
+
   default:
     std::print("!!!!!!!!!!!!!!!!!!!!!!!!!!!{}\n",
                object_to_string(ast->construct));
