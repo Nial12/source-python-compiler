@@ -19,7 +19,7 @@ std::vector<uint8_t> generate_file(CodeTriple triple) {
                   0 /*shnum*/,
                   0};
   Elf64_Phdr ph = {PT_LOAD,
-                   PF_R | PF_X,
+                   PF_R | PF_W | PF_X,
                    0,
                    0x80000000,
                    0x80000000,
