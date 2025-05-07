@@ -84,26 +84,14 @@ std::vector<uint8_t> MOV_RBX_RIP = {
 
 };
 
-#define CALL_ADDRESS(addr)                                                     \
-  {0xFF,                                                                       \
-   0x15,                                                                       \
-   0x05,                                                                       \
-   0x00,                                                                       \
-   0x00,                                                                       \
-   0x00,                                                                       \
-   0xe9,                                                                       \
-   0x08,                                                                       \
-   0x00,                                                                       \
-   0x00,                                                                       \
-   0x00,                                                                       \
-   (uint8_t)(addr),                                                            \
-   (uint8_t)((addr) >> 8),                                                     \
-   (uint8_t)((addr) >> 16),                                                    \
-   (uint8_t)((addr) >> 24),                                                    \
-   (uint8_t)((addr) >> 32),                                                    \
-   (uint8_t)((addr) >> 40),                                                    \
-   (uint8_t)((addr) >> 48),                                                    \
-   (uint8_t)((addr) >> 56)}
+#define CALL_ADDRESS_INNER(addr)                                               \
+  0xFF, 0x15, 0x05, 0x00, 0x00, 0x00, 0xe9, 0x08, 0x00, 0x00, 0x00,            \
+      (uint8_t)(uint64_t)(addr), (uint8_t)((uint64_t)(addr) >> 8),             \
+      (uint8_t)((uint64_t)(addr) >> 16), (uint8_t)((uint64_t)(addr) >> 24),    \
+      (uint8_t)((uint64_t)(addr) >> 32), (uint8_t)((uint64_t)(addr) >> 40),    \
+      (uint8_t)((uint64_t)(addr) >> 48), (uint8_t)((uint64_t)(addr) >> 56)
+
+#define CALL_ADDRESS(addr) {CALL_ADDRESS_INNER(addr)}
 
 #define TYPE_INT (0x01)
 #define TYPE_BOOL (0x02)
@@ -162,9 +150,8 @@ std::vector<uint8_t> EXIT_0 = {
     0x0F, 0x05                                // syscall
 };
 
-std::vector<uint8_t> EXE_PROLOGUE = {
-    0x48, 0x89, 0xE5 // mov rbp, rsp
-};
+std::vector<uint8_t> EXE_PROLOGUE = {0x48, 0x89, 0xE5, // mov rbp, rsp
+                                     CALL_ADDRESS_INNER(0x80000078)};
 
 std::vector<uint8_t> MALLOC_IMPL = {
     // Cf randd/malloc.c for implementation. Call with SysV ABI
