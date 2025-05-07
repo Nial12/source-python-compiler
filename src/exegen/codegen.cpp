@@ -193,6 +193,8 @@ std::vector<uint8_t> IS_TRUE_IMPL = {
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 
+std::vector<int> STACK_INDICES = {0};
+
 CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
                              int current_table_index) {
   CodeTriple out;
@@ -261,12 +263,15 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
           j * 16);
     }
 
+    STACK_INDICES.push_back(16);
     out2.append(CodeTriple(FUNCTION_PROLOGUE));
     out2.append(gen_code_internal(&ast->children[ast->children.size() - 1],
                                   tables, child_index));
     out2.append(CodeTriple(FUNCTION_EPILOGUE));
+    STACK_INDICES.pop_back();
     out2.replacement_indices.emplace(current_work_key, out2.code.size());
     out.append(out2);
+    std::println("{:x}", ENTRY);
     break;
   }
 
@@ -305,14 +310,43 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     out.append(CodeTriple(CALL_ADDRESS(a)));
     auto ifcode =
         gen_code_internal(&ast->children[1], tables, current_table_index);
+
+    auto elsecode = CodeTriple();
+    if (ast->children.size() >= 3)
+      elsecode =
+          gen_code_internal(&ast->children[2], tables, current_table_index);
+
+    if (elsecode.code.size() != 0) {
+      int l = elsecode.code.size();
+      ifcode.append(CodeTriple({0xe9, (uint8_t)l, (uint8_t)(l >> 8),
+                                (uint8_t)(l >> 16), (uint8_t)(l >> 24)}));
+    }
     int l = ifcode.code.size();
     out.append(CodeTriple({0x48, 0x83, 0xF8, 0x00, 0x0F, 0x85, (uint8_t)l,
                            (uint8_t)(l >> 8), (uint8_t)(l >> 16),
                            (uint8_t)(l >> 24)}));
     out.append(ifcode);
-    if (ast->children.size() >= 3)
-      out.append(
-          gen_code_internal(&ast->children[2], tables, current_table_index));
+    out.append(elsecode);
+    break;
+  }
+  case ASSIGN: {
+    out.append(
+        gen_code_internal(&ast->children[1], tables, current_table_index));
+    out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple(PUSH_RBX));
+
+    auto so = STACK_INDICES.back();
+    if (current_table_index != 0)
+      so += 16 * (*tables)[current_table_index]
+                          [(*tables)[current_table_index].function]
+                              .subtypes.size();
+
+    STACK_INDICES.back() += 16;
+
+    (*tables)[current_table_index]
+        .symbols[ast->children[0].value]
+        .set_stack_offset(so);
+
     break;
   }
   case INT: {
