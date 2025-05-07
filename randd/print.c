@@ -6,6 +6,28 @@
 #define TYPE_ARRAY (0x08)
 #define TYPE_NONE (0x10)
 
+void sys_print_int(int64_t inc) {
+  char c;
+  char printed = 0;
+  uint64_t dix = 1000000000000000000;
+  for (int i = 19; i; i--) {
+    c = inc / dix + '0';
+    dix /= 10;
+    if (!printed || c != '0') {
+
+      asm volatile(
+          "mov $1, %%rax\n" // syscall print
+          "mov $1, %%rdi\n" // choose stdout
+          "mov %1, %%rdx\n" // print char_number chars
+          "mov %0, %%rsi\n" // mettre le string dans les parametre du syscall
+          "syscall\n"
+          :
+          : "g"(&c), "g"(1));
+      printed = 1;
+    }
+  }
+}
+
 void sys_print_bool(int64_t inc) {
   void *in;
   int64_t char_number;
@@ -78,7 +100,7 @@ void sys_print(int64_t x[2]) {
 }
 
 int main() {
-  sys_print_bool(1);
-  sys_print_bool(0);
+  sys_print_int(1);
+  sys_print_int(0);
   return 0;
 }
