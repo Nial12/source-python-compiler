@@ -629,6 +629,9 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
   ENTRY += IS_TRUE_IMPL.size();
   std::println("{:x}", ENTRY);
   // print = is_true + sizeof(IS_TRUE_IMPL) + 0 = 0x8000027C
+  out.append(CodeTriple(PRINT_IMPL));
+  ENTRY += PRINT_IMPL.size();
+  std::println("{:x}", ENTRY);
   auto a = gen_code_internal(ast, tables, 0);
   std::println("{}:{}", out.code.size(), a.code.size());
   out.append(a);
