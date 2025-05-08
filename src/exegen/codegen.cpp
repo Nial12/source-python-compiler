@@ -758,6 +758,18 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     break;
   }
 
+  case PRINT: {
+#ifdef DEBUG
+    std::print("PRINT\n");
+#endif
+    out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple(PUSH_RBX));
+    out.append(CodeTriple(CALL_ADDRESS((uint64_t)0x80000696)));
+    out.append(CodeTriple(POP_RBX));
+    out.append(CodeTriple(POP_RAX));
+    break;
+  }
+
   default:
     std::print("!!!!!!!!!!!!!!!!!!!!!!!!!!!{}\n",
                object_to_string(ast->construct));
