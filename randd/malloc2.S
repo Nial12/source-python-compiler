@@ -29,17 +29,24 @@ xchg   r8d,eax
 lea    r10d,[r8+0x1]                              
 mov    edi,DWORD PTR [rip+250]   
 mov    rsi,QWORD PTR [rip+251]   
-xor    eax,eax                                    
-xor    ecx,ecx                                    
+xor    eax,eax # j                                  
+xor    ecx,ecx                                   
 cmp    edi,eax                                    
 jle    _malloc+0x5e                        
 mov    r11,QWORD PTR [rsi+rax*1]                  
-xor    edx,edx                                    
+xor    edx,edx # i                                 
 bt     r11,rdx                                    
 jb     _malloc+0x4c                      
 lea    ebx,[rcx+0x1]                              
 cmp    r8d,ecx                                    
 jne    _malloc+0x50                      
+
+loop:
+cmp r8d, 0
+je end
+dec r8d
+end:
+
 shl    eax,0x6                                    
 sub    edx,r10d                                   
 lea    edx,[rdx+rax*1+0x1]                        
@@ -55,7 +62,7 @@ jne    _malloc+0x2d
 inc    rax                                        
 jmp    _malloc+0x23                        
 movsxd rax,edi                                    
-lea    rax,[rsi+rax*1+0x10040]                    
+lea    rax,[rsi+rax*1+0x10008]                    
 .byte 0x90
 mov    rdi,rax                                    
 mov    rax,0xc                                    
@@ -65,30 +72,28 @@ lea    rax,[rsi+0x10000]
 mov    edx,edi                                    
 xchg   rdi,rax                                    
 call   _memcpy                          
-movsxd rsi,DWORD PTR [rip+131]   
-mov    rdx,QWORD PTR [rip+132]   
+movsxd rsi,DWORD PTR [rip+130]   
+mov    rdx,QWORD PTR [rip+131]   
 mov    rax,rcx
-and    QWORD PTR [rdx+rcx*1],0x0
 add    rdx,0x2000
+and    QWORD PTR [rdx+rcx*1],0x0
 .nops 18
-
-
-add    eax,0x8                                    
-mov    QWORD PTR [rip+93],rdx   
-mov    DWORD PTR [rip+79],eax   
+add    eax,0x1                                    
+mov    QWORD PTR [rip+92],rdx   
+mov    DWORD PTR [rip+78],eax   
 jmp    _malloc+0x12                     
 movsxd rax,edx                                    
 pop    rbx                                        
 shl    rax,0xa                                    
-add    rax,QWORD PTR [rip+75]   
+add    rax,QWORD PTR [rip+74]   
 ret                                               
                                                   
 _free:
-sub    rdi,QWORD PTR [rip+67]   
+sub    rdi,QWORD PTR [rip+66]   
 mov    ecx,0x10000                                
 push   0x1                                        
 mov    rax,rdi                                    
-mov    rsi,QWORD PTR [rip+42]   
+mov    rsi,QWORD PTR [rip+41]   
 cqo                                               
 idiv   rcx                                        
 mov    ecx,0x400                                  
