@@ -17,10 +17,16 @@ INT:
 add rbx,rcx
 jmp END
 STRING:
-// get values in rcx,rdx
-xor rbx,rbx
-add rbx,[rcx]
-add rbx,[rdx]
+// get values in rbx,rcx
+xor rdx,rdx
+add rdx,[rbx]
+add rdx,[rcx]
+add rdx,8
+// malloc
+mov [rax],rdx
+mov rdx,rax
+add rax,8
+
 jmp END
 LIST:
 jmp END
