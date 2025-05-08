@@ -6,26 +6,87 @@
 #define TYPE_ARRAY (0x08)
 #define TYPE_NONE (0x10)
 
-void sys_print_int(int64_t inc) {
-  char c;
-  char printed = 0;
-  uint64_t dix = 1000000000000000000;
-  for (int i = 19; i; i--) {
-    c = inc / dix + '0';
-    dix /= 10;
-    if (!printed || c != '0') {
+#define PRINT(c)                                                               \
+  (asm volatile("mov r8, 0x01\n"                                               \
+                "add rax, '0'\n"                                               \
+                "push rax    \n"                                               \
+                "mov rax, 1  \n"                                               \
+                "mov rdi, 1  \n"                                               \
+                "mov rdx, 1  \n"                                               \
+                "mov rsi, rsp\n"                                               \
+                "syscall     \n"                                               \
+                "sub rsp, 8  \n" : : "g"(c);))
 
-      asm volatile(
-          "mov $1, %%rax\n" // syscall print
-          "mov $1, %%rdi\n" // choose stdout
-          "mov %1, %%rdx\n" // print char_number chars
-          "mov %0, %%rsi\n" // mettre le string dans les parametre du syscall
-          "syscall\n"
-          :
-          : "g"(&c), "g"(1));
-      printed = 1;
-    }
-  }
+void sys_print_int(int64_t inc) {
+  asm volatile("mov rax, %0                  \n"
+               "mov r13, 0x8000000000000000  \n"
+               "and r13, rax                 \n"
+               "test r13,r13                 \n"
+               "jz FIRST_DIGIT               \n"
+               "mov r12, rax                 \n"
+               "mov rax, 1                   \n"
+               "mov rdi, 1                   \n"
+               "mov rdx, 1                   \n"
+               "push '-'                     \n"
+               "mov rsi, rsp                 \n"
+               "syscall                      \n"
+               "sub rsp, 1                   \n"
+               "mov rax, r12                 \n"
+               "IMUL rax, -1                 \n"
+               "FIRST_DIGIT:                 \n"
+               "mov r13, 10                  \n"
+               "mov r8, 0                    \n"
+               "mov rdx, 0                   \n"
+               "mov r10, 10000000000000000000\n"
+               "div r10                      \n"
+               "mov r12, rdx                 \n"
+               "test rax, rax                \n"
+               "jnz PRINT                    \n"
+               "LOOP:                        \n"
+               "mov rdx, 0                   \n"
+               "mov rax, r10                 \n"
+               "div r13                      \n"
+               "mov r10, rax                 \n"
+               "test r10,r10                 \n"
+               "jz ZERO_CHECK                \n"
+               "mov rax, r12                 \n"
+               "div r10                      \n"
+               "mov r12, rdx                 \n"
+               "mov r9,0                     \n"
+               "test r8, r8                  \n"
+               "jnz PRINT                    \n"
+               "test rax, rax                \n"
+               "jnz PRINT                    \n"
+               ";cette adresse               \n"
+               "jmp LOOP                     \n"
+               "PRINT:                       \n"
+               "mov r8, 0x01                 \n"
+               "add rax, '0'                 \n"
+               "push rax                     \n"
+               "mov rax, 1                   \n"
+               "mov rdi, 1                   \n"
+               "mov rdx, 1                   \n"
+               "mov rsi, rsp                 \n"
+               "syscall                      \n"
+               "sub rsp, 8                   \n"
+               "jmp LOOP                     \n"
+               "PRINT_END:                   \n"
+               "mov r8, 0x01                 \n"
+               "add rax, 32                  \n"
+               "push rax                     \n"
+               "mov rax, 1                   \n"
+               "mov rdi, 1                   \n"
+               "mov rdx, 1                   \n"
+               "mov rsi, rsp                 \n"
+               "syscall                      \n"
+               "sub rsp, 8                   \n"
+               "jmp END                      \n"
+               "ZERO_CHECK:                  \n"
+               "test r8,r8                   \n"
+               "mov rax, 0                   \n"
+               "jz PRINT_END                 \n"
+
+               "END:" ::"g"(inc));
 }
 
 void sys_print_bool(int64_t inc) {
