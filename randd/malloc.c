@@ -55,12 +55,11 @@ start:
   }
 afterloop:
   if (place == -1) {
-    sys_brk((uintptr_t)heap_end + table_size + SUBLOCK_SIZE * CORE_WIDTH * 8 +
-            CORE_WIDTH * 8);
-    _memcpy(heap_end + SUBLOCK_SIZE * CORE_WIDTH * 8, heap_end, table_size);
-    for (int i = 0; i < 8; i++)
-      *(uint64_t *)(heap_end + table_size + i) = 0;
-    heap_end += SUBLOCK_SIZE * CORE_WIDTH * 8;
+    sys_brk((uintptr_t)heap_end + table_size + SUBLOCK_SIZE * CORE_WIDTH +
+            CORE_WIDTH);
+    _memcpy(heap_end + SUBLOCK_SIZE * CORE_WIDTH, heap_end, table_size);
+    *(uint64_t *)(heap_end + table_size) = 0;
+    heap_end += SUBLOCK_SIZE * CORE_WIDTH;
     table_size += CORE_WIDTH;
     goto start;
   }

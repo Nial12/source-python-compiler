@@ -57,8 +57,8 @@ jmp    _malloc+0x23
 movsxd rax,edi                                    
 lea    rax,[rsi+rax*1+0x10040]                    
 .byte 0x90
-mov    rax,0xc                                    
 mov    rdi,rax                                    
+mov    rax,0xc                                    
 syscall                                           
 mov    r9,rax                                     
 lea    rax,[rsi+0x10000]                          
@@ -67,14 +67,12 @@ xchg   rdi,rax
 call   _memcpy                          
 movsxd rsi,DWORD PTR [rip+131]   
 mov    rdx,QWORD PTR [rip+132]   
-xor    ecx,ecx                                    
-mov    rax,rsi                                    
-add    rsi,rdx                                    
-and    QWORD PTR [rsi+rcx*1],0x0                  
-inc    rcx                                        
-cmp    rcx,0x8                                    
-jne    _malloc+0x9e                    
-add    rdx,0x10000                                
+mov    rax,rcx
+and    QWORD PTR [rdx+rcx*1],0x0
+add    rdx,0x2000
+.nops 18
+
+
 add    eax,0x8                                    
 mov    QWORD PTR [rip+93],rdx   
 mov    DWORD PTR [rip+79],eax   
