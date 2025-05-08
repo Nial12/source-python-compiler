@@ -618,6 +618,8 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
     out.append(CodeTriple(MOV_RCX_RBP_DEC(so - 16)));
     out.append(CodeTriple(MOV_RAX_TYPE(TYPE_ARRAY)));
+    out.append(CodeTriple(POP_RBX));
+    out.append(CodeTriple(POP_RBX));
     out.append(CodeTriple({0x48, 0x89, 0xCB})); // mov rbx,rcx
     break;
   }
@@ -646,6 +648,8 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     }));
     out.append(CodeTriple(MOV_RCX_RBP_DEC(so - 16)));
 
+    out.append(CodeTriple({0x41, 0x58})); // pop r8
+    out.append(CodeTriple({0x41, 0x58})); // pop r8
     out.append(CodeTriple(ADD_IMPL));
     break;
   }
