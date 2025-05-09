@@ -9,7 +9,7 @@ bool is_function(std::string ident, std::vector<SymbolTable> *tables,
   std::optional<Symbol> s = t.get(ident, tables);
   if (!s.has_value())
     return false;
-  if (t.get(ident, tables).value().type == FUNCTION_T)
+  if (s.value().type == FUNCTION_T)
     return true;
   return false;
 }
@@ -29,7 +29,6 @@ bool check_function_in_arithmetic(Node *n, std::vector<SymbolTable> *tables,
     case NOT:
     case OR:
     case AND:
-    case ASSIGN:
     case MOD:
     case INDEXATION:
       for (Node c2 : c.children)
@@ -39,6 +38,16 @@ bool check_function_in_arithmetic(Node *n, std::vector<SymbolTable> *tables,
                      c2.position.to_string(), c2.value);
           out = false;
         }
+
+      break;
+    case ASSIGN:
+      if (c.children[0].construct == IDENT &&
+          is_function(c.children[0].value, tables, parent)) {
+        std::print("\x1b[38:5:9mERROR\x1b[0m {} : function identifier \"{}\" "
+                   "cannot be assigned to\n",
+                   c.children[0].position.to_string(), c.children[0].value);
+        out = false;
+      }
 
       break;
     case IFBLOCK:

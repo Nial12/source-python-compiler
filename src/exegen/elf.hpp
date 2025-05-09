@@ -5,6 +5,8 @@
 
 #include <elf.h>
 
-const int ENTRY = 0x40 + 0x38 * 1;
+#include "codegen.hpp"
 
-std::vector<uint8_t> generate_file(std::vector<uint8_t> code);
+extern int ENTRY;
+
+std::vector<uint8_t> generate_file(CodeTriple triple);

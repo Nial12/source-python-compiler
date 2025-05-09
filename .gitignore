@@ -3,4 +3,6 @@ main
 .vscode/*
 tex*
 vgcore.*
+.gdb_history
 *.out
+buffer.spy

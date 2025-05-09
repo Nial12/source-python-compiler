@@ -21,6 +21,8 @@ def f():
  return 1
 
 c = f + 1
+f = "nya"
+c = f
 
 # list range checking
 
@@ -30,7 +32,7 @@ c = range(1)
 # parameter number checking
 
 def fun0():
- return list(1)
+ return 1
 
 c = fun0(1)
 
