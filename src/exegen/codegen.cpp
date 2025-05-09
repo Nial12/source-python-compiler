@@ -349,6 +349,13 @@ std::vector<uint8_t> INDEX_IMPL = {
     0xEB, 0x10, 0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, 0x48, 0xC7,
     0xC7, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05};
 
+std::vector<uint8_t> INDEX_ASSIGN_IMPL = {
+    0x48, 0x83, 0xF8, 0x10, 0x75, 0x21, 0x48, 0x83, 0xFB, 0x01, 0x75,
+    0x1B, 0x48, 0x39, 0x11, 0x7C, 0x16, 0x48, 0x83, 0xC1, 0x08, 0x48,
+    0x89, 0xD0, 0x49, 0xC7, 0xC0, 0x10, 0x00, 0x00, 0x00, 0x49, 0xF7,
+    0xE0, 0x48, 0x01, 0xC1, 0xEB, 0x10, 0x48, 0xC7, 0xC0, 0x3C, 0x00,
+    0x00, 0x00, 0x48, 0xC7, 0xC7, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05};
+
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 
@@ -497,23 +504,45 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     break;
   }
   case ASSIGN: {
-    out.append(
-        gen_code_internal(&ast->children[1], tables, current_table_index));
-    out.append(CodeTriple(PUSH_RAX));
-    out.append(CodeTriple(PUSH_RBX));
+    if (ast->children[1].construct == INDEXATION) {
+      for (uint64_t i = 1; i < ast->children[1].children.size(); i++) {
+        if (i != ast->children[i].children.size() - 1) {
+          out.append(CodeTriple(PUSH_RAX));
+          out.append(CodeTriple(PUSH_RBX));
+          binary_opp_starter(&ast->children[1], tables, current_table_index,
+                             &out, i);
+          out.append(CodeTriple({0x59} /*pop rcx*/));
+          out.append(CodeTriple(POP_RAX));
+          out.append(CodeTriple(INDEX_IMPL));
+        } else {
+          binary_opp_starter(&ast->children[1], tables, current_table_index,
+                             &out, i);
+          out.append(CodeTriple(INDEX_ASSIGN_IMPL));
+        }
+      }
+      out.append(
+          gen_code_internal(&ast->children[1], tables, current_table_index));
+      out.append(CodeTriple({0x48, 0x89, 0x01} /*mov [rcx], rax*/));
+      out.append(CodeTriple({0x48, 0x89, 0x59, 0x08} /*mov [rcx+8], rbx*/));
 
-    auto so = STACK_INDICES.back();
-    if (current_table_index != 0)
-      so += 16 * (*tables)[current_table_index]
-                          [(*tables)[current_table_index].function]
-                              .subtypes.size();
+    } else {
+      out.append(
+          gen_code_internal(&ast->children[1], tables, current_table_index));
+      out.append(CodeTriple(PUSH_RAX));
+      out.append(CodeTriple(PUSH_RBX));
 
-    STACK_INDICES.back() += 16;
+      auto so = STACK_INDICES.back();
+      if (current_table_index != 0)
+        so += 16 * (*tables)[current_table_index]
+                            [(*tables)[current_table_index].function]
+                                .subtypes.size();
 
-    (*tables)[current_table_index]
-        .symbols[ast->children[0].value]
-        .set_stack_offset(so);
+      STACK_INDICES.back() += 16;
 
+      (*tables)[current_table_index]
+          .symbols[ast->children[0].value]
+          .set_stack_offset(so);
+    }
     break;
   }
   case INT: {
