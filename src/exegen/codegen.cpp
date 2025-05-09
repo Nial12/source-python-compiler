@@ -53,8 +53,9 @@ std::vector<uint8_t> FUNCTION_PROLOGUE = {
 };
 
 std::vector<uint8_t> FUNCTION_EPILOGUE = {
-    0x5D, // pop rbp
-    0xC3  // ret
+    0x48, 0x89, 0xEC, // mov rsp, rbp
+    0x5D,             // pop rbp
+    0xC3              // ret
 };
 
 std::vector<uint8_t> RETURN_LAST_VAR = {
@@ -587,9 +588,8 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     out.append(CodeTriple(PUSH_RAX));
     out.append(CodeTriple(PUSH_RAX));
 
-    out.append(CodeTriple(CALL_STARTER));
-    out.replacement_keys.emplace(out.code.size(), i);
-    out.append(CodeTriple(EMPTY_ADDRESS));
+    out.replacement_keys.emplace(out.code.size() + 11, i);
+    out.append(CodeTriple(CALL_ADDRESS(0)));
 
     for (Node _ : ast->children) {
       out.append(CodeTriple(POP_RAX));
