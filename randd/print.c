@@ -20,10 +20,10 @@ void __attribute__((optimize(0))) __attribute__((noinline)) PRINT(char c) {
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_aux(int64_t x[2]);
+sys_print_aux(volatile int64_t x[2]);
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_int(int64_t inc) {
+sys_print_int(volatile int64_t inc) {
   /* asm volatile("mov    %0,%%rax                                  \n" */
   /*              "movabs $0x8000000000000000,%%r13                 \n" */
   /*              "and    %%rax,%%r13                               \n" */
@@ -99,8 +99,8 @@ sys_print_int(int64_t inc) {
   /*              "END:" ::"g"(inc)); */
 
   /* printf("step 3\n"); */
-  int64_t digit;
-  int64_t mod = inc;
+  volatile int64_t digit;
+  volatile int64_t mod = inc;
   if (inc < 0) {
     PRINT('-');
     mod = mod * -1;
@@ -109,8 +109,8 @@ sys_print_int(int64_t inc) {
     return;
   }
   /* printf("mod = %ld\n", mod); */
-  int64_t b = 0;
-  for (int64_t tens = 1e18; tens != 0; tens /= 10) {
+  volatile int64_t b = 0;
+  for (volatile int64_t tens = 1e18; tens != 0; tens /= 10) {
     digit = mod / tens;
     mod %= tens;
     /* printf("digit = %ld, mod = %ld, tens = %ld\n", digit, mod, tens); */
@@ -124,7 +124,7 @@ sys_print_int(int64_t inc) {
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_bool(int64_t inc) {
+sys_print_bool(volatile int64_t inc) {
   if (inc == 0) {
     PRINT('F');
     PRINT('a');
@@ -141,9 +141,9 @@ sys_print_bool(int64_t inc) {
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_string(int64_t inc) {
-  char *str = (char *)((int64_t *)inc + 1);
-  int64_t char_number = ((int64_t *)inc)[0];
+sys_print_string(volatile int64_t inc) {
+  volatile char *str = (char *)((int64_t *)inc + 1);
+  volatile int64_t char_number = ((int64_t *)inc)[0];
 
   asm volatile(
       "mov $1, %%rax\n" // syscall print
@@ -152,14 +152,14 @@ sys_print_string(int64_t inc) {
       "mov %0, %%rsi\n" // mettre le string dans les parametre du syscall
       "syscall\n"
       :
-      : "g"(str + 1), "g"(char_number)
+      : "g"(str), "g"(char_number)
       : "rax", "rdi", "rdx", "rsi");
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_array(int64_t inc) {
-  int64_t *arr = (void *)inc;
-  int64_t size = arr[0];
+sys_print_array(volatile int64_t inc) {
+  volatile int64_t *arr = (void *)inc;
+  volatile int64_t size = arr[0];
 
   PRINT('[');
 
@@ -176,7 +176,7 @@ sys_print_array(int64_t inc) {
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_none(__attribute__((unused)) int64_t inc) {
+sys_print_none(volatile int64_t inc) {
   PRINT('N');
   PRINT('o');
   PRINT('n');
@@ -185,9 +185,9 @@ sys_print_none(__attribute__((unused)) int64_t inc) {
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print_aux(int64_t x[2]) {
-  int64_t type = x[0];
-  int64_t val = x[1];
+sys_print_aux(volatile int64_t x[2]) {
+  volatile int64_t type = x[0];
+  volatile int64_t val = x[1];
 
   if (type == TYPE_INT) {
     sys_print_int(val);
@@ -199,13 +199,35 @@ sys_print_aux(int64_t x[2]) {
     sys_print_array(val);
   } else if (type == TYPE_NONE) {
     sys_print_none(val);
+  } else {
+    PRINT('E');
+    PRINT('R');
+    PRINT('R');
+    PRINT('O');
+    PRINT('R');
+    PRINT(' ');
+    PRINT('U');
+    PRINT('N');
+    PRINT('K');
+    PRINT('N');
+    PRINT('O');
+    PRINT('W');
+    PRINT('N');
+    PRINT(' ');
+    PRINT('T');
+    PRINT('Y');
+    PRINT('P');
+    PRINT('E');
+    PRINT(':');
+    PRINT(' ');
+    sys_print_int(type);
   }
   return;
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print(int64_t type, int64_t value) {
-  int64_t x[2] = {type, value};
+sys_print(volatile int64_t type, volatile int64_t value) {
+  volatile int64_t x[2] = {type, value};
   sys_print_aux(x);
   /* printf("step 1\n"); */
   /* int64_t x[2] = {TYPE_NONE, 0}; */
