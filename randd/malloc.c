@@ -17,7 +17,8 @@ inline void *sys_brk(intptr_t inc) {
                "syscall\n"
                "mov %%rax, %0"
                : "+g"(out)
-               : "g"(inc));
+               : "g"(inc)
+               : "rax", "rdi");
   return out;
 }
 
