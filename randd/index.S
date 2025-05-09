@@ -1,4 +1,4 @@
-  cmp rax,0x10
+  cmp rax,0x08
   jne ERROR
   cmp rbx,0x01
   jne ERROR
