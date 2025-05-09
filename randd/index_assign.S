@@ -9,8 +9,8 @@
   mov r8,0x10
   mul r8
   add rcx,rax
-  # mov rax,[rcx]
-  # mov rbx,[rcx+8]
+  mov rax,0x08
+  mov rbx,rcx
   jmp END
 ERROR:
   mov rax,0x3c

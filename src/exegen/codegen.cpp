@@ -593,13 +593,18 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
           out.append(CodeTriple(POP_RAX));
           out.append(CodeTriple(INDEX_IMPL));
         } else {
+          out.append(CodeTriple(PUSH_RAX));
+          out.append(CodeTriple(PUSH_RBX));
+          STACK_INDICES.back() -= 16;
           binary_opp_starter(&ast->children[0], tables, current_table_index,
                              &out, i);
+          STACK_INDICES.back() += 16;
+          out.append(CodeTriple({0x59} /*pop rcx*/));
+          out.append(CodeTriple(POP_RAX));
           out.append(CodeTriple(INDEX_ASSIGN_IMPL));
         }
       }
       out.append(CodeTriple({0x51} /*push rcx*/));
-      auto addr = STACK_INDICES.back();
       STACK_INDICES.back() -= 8;
       out.append(
           gen_code_internal(&ast->children[1], tables, current_table_index));
