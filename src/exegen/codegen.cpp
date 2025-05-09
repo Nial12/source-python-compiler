@@ -347,7 +347,12 @@ size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 std::vector<int> STACK_INDICES = {0};
 
 void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
-                        int current_table_index, CodeTriple *out);
+                        int current_table_index, CodeTriple *out,
+                        uint64_t child);
+void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
+                        int current_table_index, CodeTriple *out) {
+  return binary_opp_starter(ast, tables, current_table_index, out, 1);
+}
 
 CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
                              int current_table_index) {
@@ -520,10 +525,9 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #ifdef DEBUG
     std::print("TRUE\n");
 #endif
-    std::vector<uint8_t> i_vec = std::vector<uint8_t>(0x01);
-    out.append(CodeTriple(MOV_RBX_RIP));
-    out.append(CodeTriple(i_vec));
     out.append(CodeTriple(MOV_RAX_TYPE(TYPE_BOOL)));
+    out.append(
+        CodeTriple({0x48, 0xC7, 0xC3, 0x01, 0x00, 0x00, 0x00})); // mov rbx,0x01
     break;
   }
 
@@ -531,10 +535,9 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #ifdef DEBUG
     std::print("FALSE\n");
 #endif
-    std::vector<uint8_t> i_vec = std::vector<uint8_t>(0x00);
-    out.append(CodeTriple(MOV_RBX_RIP));
-    out.append(CodeTriple(i_vec));
     out.append(CodeTriple(MOV_RAX_TYPE(TYPE_BOOL)));
+    out.append(
+        CodeTriple({0x48, 0xC7, 0xC3, 0x00, 0x00, 0x00, 0x00})); // mov rbx,0x00
     break;
   }
 
@@ -542,10 +545,9 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #ifdef DEBUG
     std::print("NONE\n");
 #endif
-    std::vector<uint8_t> i_vec = std::vector<uint8_t>(0x00);
-    out.append(CodeTriple(MOV_RBX_RIP));
-    out.append(CodeTriple(i_vec));
     out.append(CodeTriple(MOV_RAX_TYPE(TYPE_NONE)));
+    out.append(
+        CodeTriple({0x48, 0xC7, 0xC3, 0x00, 0x00, 0x00, 0x00})); // mov rbx,0x00
     break;
   }
 
@@ -661,6 +663,18 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     break;
   }
 
+  case INDEXATION: {
+    binary_opp_starter(ast, tables, current_table_index, &out, 1);
+    for (uint64_t i = 2; i < ast->children.size(); i++) {
+      out.append(CodeTriple(PUSH_RAX));
+      out.append(CodeTriple(PUSH_RBX));
+      binary_opp_starter(ast, tables, current_table_index, &out, i);
+      out.append(CodeTriple(POP_RAX));
+      out.append(CodeTriple(POP_RBX));
+    }
+    break;
+  }
+
   default:
     std::print("!!!!!!!!!!!!!!!!!!!!!!!!!!!{}\n",
                object_to_string(ast->construct));
@@ -670,9 +684,10 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 }
 
 void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
-                        int current_table_index, CodeTriple *out) {
+                        int current_table_index, CodeTriple *out,
+                        uint64_t child) {
   out->append(
-      gen_code_internal(&ast->children[1], tables, current_table_index));
+      gen_code_internal(&ast->children[child], tables, current_table_index));
   out->append(CodeTriple(PUSH_RAX));
   out->append(CodeTriple(PUSH_RBX));
 
