@@ -811,8 +811,8 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
       out.append(CodeTriple(PUSH_RAX));
       out.append(CodeTriple(PUSH_RBX));
       binary_opp_starter(ast, tables, current_table_index, &out, i);
+      out.append(CodeTriple({0x59})); // pop rcx
       out.append(CodeTriple(POP_RAX));
-      out.append(CodeTriple(POP_RBX));
       out.append(CodeTriple(INDEX_IMPL));
     }
     break;
