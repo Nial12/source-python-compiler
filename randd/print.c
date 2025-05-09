@@ -163,8 +163,12 @@ sys_print_array(volatile int64_t inc) {
 
   PRINT('[');
 
-  for (int64_t k = 0; k < size; k++) {
+  for (volatile int64_t k = 0; k < size; k++) {
+    if (arr[2 * k + 1] == TYPE_STRING)
+      PRINT('"');
     sys_print_aux(&(arr[2 * k + 1]));
+    if (arr[2 * k + 1] == TYPE_STRING)
+      PRINT('"');
     if (k + 1 != size) {
       PRINT(',');
       PRINT(' ');
