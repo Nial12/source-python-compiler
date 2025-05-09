@@ -708,7 +708,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
     for (auto i : ast->children) {
       out.append(gen_code_internal(&i, tables, current_table_index));
-      out.append(CodeTriple(MOV_RCX_RBP_DEC(so + 16)));
+      out.append(CodeTriple(MOV_RCX_RBP_DEC(so)));
       out.append(CodeTriple({
           0x48, 0x89, 0x01,       /*mov [rcx],rax*/
           0x48, 0x83, 0xC1, 0x08, /*add rcx,8*/
@@ -716,7 +716,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
           0x48, 0x83, 0xC1, 0x08, /*add rcx,8*/
           0x48, 0x89, 0xCA        /*mov rdx,rcx*/
       }));
-      out.append(CodeTriple(MOV_RBP_DEC_RDX(so + 16)));
+      out.append(CodeTriple(MOV_RBP_DEC_RDX(so)));
     }
 
     out.append(CodeTriple(MOV_RCX_RBP_DEC(so + 8)));
