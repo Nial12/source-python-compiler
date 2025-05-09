@@ -479,7 +479,7 @@ std::vector<uint8_t> INDEX_ASSIGN_IMPL = {
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 
-std::vector<int> STACK_INDICES = {0};
+std::vector<int> STACK_INDICES = {-16};
 
 void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
                         int current_table_index, CodeTriple *out,
@@ -511,13 +511,13 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
                       .get(ast->value, tables)
                       .value()
                       .stack_offset;
-    std::vector<uint8_t> rax = {0x48, 0x8b, 0x85};
-    for (size_t i = 0; i < 4; i++)
-      rax.push_back(*(((uint8_t *)&so) + i));
     std::vector<uint8_t> rbx = {0x48, 0x8b, 0x9d};
-    so += 8;
     for (size_t i = 0; i < 4; i++)
       rbx.push_back(*(((uint8_t *)&so) + i));
+    std::vector<uint8_t> rax = {0x48, 0x8b, 0x85};
+    so += 8;
+    for (size_t i = 0; i < 4; i++)
+      rax.push_back(*(((uint8_t *)&so) + i));
     out.append(CodeTriple(rax)); // mov rax, QWORD PTR [rbp+so]
     out.append(CodeTriple(rbx)); // mov rbx, QWORD PTR [rbp+so+8]
     break;
@@ -557,7 +557,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
           j * 16);
     }
 
-    STACK_INDICES.push_back(16);
+    STACK_INDICES.push_back(-16);
     out2.append(CodeTriple(FUNCTION_PROLOGUE));
     out2.append(gen_code_internal(&ast->children[ast->children.size() - 1],
                                   tables, child_index));
@@ -652,12 +652,12 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
       out.append(CodeTriple(PUSH_RBX));
 
       auto so = STACK_INDICES.back();
-      if (current_table_index != 0)
-        so += 16 * (*tables)[current_table_index]
-                            [(*tables)[current_table_index].function]
-                                .subtypes.size();
+      // if (current_table_index != 0)
+      //   so += 16 * (*tables)[current_table_index]
+      //                       [(*tables)[current_table_index].function]
+      //                           .subtypes.size();
 
-      STACK_INDICES.back() += 16;
+      STACK_INDICES.back() -= 16;
 
       (*tables)[current_table_index]
           .symbols[ast->children[0].value]
@@ -744,15 +744,15 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
     auto so = STACK_INDICES.back();
     if (current_table_index != 0)
-      so += 16 * (*tables)[current_table_index]
+      so -= 16 * (*tables)[current_table_index]
                           [(*tables)[current_table_index].function]
                               .subtypes.size();
 
-    STACK_INDICES.back() += 16;
+    STACK_INDICES.back() -= 16;
 
     for (auto i : ast->children) {
       out.append(gen_code_internal(&i, tables, current_table_index));
-      out.append(CodeTriple(MOV_RCX_RBP_DEC(so - 16)));
+      out.append(CodeTriple(MOV_RCX_RBP_DEC(so + 16)));
       out.append(CodeTriple({
           0x48, 0x89, 0x01,       /*mov [rcx],rax*/
           0x48, 0x83, 0xC1, 0x08, /*add rcx,8*/
@@ -760,10 +760,10 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
           0x48, 0x83, 0xC1, 0x08, /*add rcx,8*/
           0x48, 0x89, 0xCA        /*mov rdx,rcx*/
       }));
-      out.append(CodeTriple(MOV_RBP_DEC_RDX(so - 16)));
+      out.append(CodeTriple(MOV_RBP_DEC_RDX(so + 16)));
     }
 
-    out.append(CodeTriple(MOV_RCX_RBP_DEC(so - 8)));
+    out.append(CodeTriple(MOV_RCX_RBP_DEC(so + 8)));
     out.append(CodeTriple(MOV_RAX_TYPE(TYPE_ARRAY)));
     out.append(CodeTriple(POP_RBX));
     out.append(CodeTriple(POP_RBX));
@@ -871,21 +871,21 @@ void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
 
   auto so = STACK_INDICES.back();
   if (current_table_index != 0)
-    so +=
+    so -=
         16 *
         (*tables)[current_table_index][(*tables)[current_table_index].function]
             .subtypes.size();
 
-  STACK_INDICES.back() += 16;
+  STACK_INDICES.back() -= 16;
 
   out->append(
       gen_code_internal(&ast->children[0], tables, current_table_index));
-  out->append(CodeTriple(MOV_RCX_RBP_DEC(so - 8)));
+  out->append(CodeTriple(MOV_RCX_RBP_DEC(so + 8)));
   out->append(CodeTriple({
       0x49, 0x89, 0xD8, // mov r8,rbx
       0x48, 0x89, 0xCB, // mov rbx,rcx
   }));
-  out->append(CodeTriple(MOV_RCX_RBP_DEC(so - 16)));
+  out->append(CodeTriple(MOV_RCX_RBP_DEC(so + 16)));
   out->append(CodeTriple({0x48, 0x89, 0xCA,    // mov rdx,rcx
                           0x4C, 0x89, 0xC1})); // mov rcx,r8
 
