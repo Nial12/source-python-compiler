@@ -590,6 +590,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     out.append(CodeTriple({0x48, 0x89, 0xC1})); // mov rcx,rax
     out.append(CodeTriple(MOV_RCX_PTR_VAL(size)));
     out.append(CodeTriple(PUSH_RAX));
+    out.append(CodeTriple({0x48, 0x83, 0xC0, 0x08})); // add rax,8
     out.append(CodeTriple(PUSH_RAX));
 
     auto so = STACK_INDICES.back();
@@ -687,6 +688,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
   case AND: {
     binary_opp_starter(ast, tables, current_table_index, &out);
+
     break;
   }
 
