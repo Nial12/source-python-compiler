@@ -574,7 +574,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
                                 (uint8_t)(l >> 16), (uint8_t)(l >> 24)}));
     }
     int l = ifcode.code.size();
-    out.append(CodeTriple({0x48, 0x83, 0xF8, 0x00, 0x0F, 0x85, (uint8_t)l,
+    out.append(CodeTriple({0x48, 0x83, 0xF8, 0x00, 0x0F, 0x84, (uint8_t)l,
                            (uint8_t)(l >> 8), (uint8_t)(l >> 16),
                            (uint8_t)(l >> 24)}));
     out.append(ifcode);
