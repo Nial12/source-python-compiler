@@ -992,11 +992,11 @@ void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
   out->append(CodeTriple(PUSH_RBX));
 
   auto so = STACK_INDICES.back();
-  if (current_table_index != 0)
-    so -=
-        16 *
-        (*tables)[current_table_index][(*tables)[current_table_index].function]
-            .subtypes.size();
+  // if (current_table_index != 0)
+  //   so -=
+  //       16 *
+  //       (*tables)[current_table_index][(*tables)[current_table_index].function]
+  //           .subtypes.size();
 
   STACK_INDICES.back() -= 16;
 
