@@ -1,1 +1,1 @@
-print(not False)
+print("abc" < "aac ")
