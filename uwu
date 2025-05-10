@@ -1,8 +1,5 @@
-a= 5
-b = 8
+def foo(x):
+ a =5
+ return a*x
 
-print(a<b)
-if a > b:
- print("a")
-else:
- print("b")
+print(foo("nya "))

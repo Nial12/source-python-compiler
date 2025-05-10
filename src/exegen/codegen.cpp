@@ -631,6 +631,7 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
       }
       break;
     }
+  }
   case IFBLOCK: {
 #ifdef DEBUG
     std::print("IFBLOCK\n");
@@ -979,58 +980,59 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
                object_to_string(ast->construct));
     // exit(-1);
   }
-    return out;
-  }
+  return out;
+}
 
-  void binary_opp_starter(Node * ast, std::vector<SymbolTable> * tables,
-                          int current_table_index, CodeTriple *out,
-                          uint64_t child) {
-    out->append(
-        gen_code_internal(&ast->children[child], tables, current_table_index));
-    out->append(CodeTriple(PUSH_RAX));
-    out->append(CodeTriple(PUSH_RBX));
+void binary_opp_starter(Node *ast, std::vector<SymbolTable> *tables,
+                        int current_table_index, CodeTriple *out,
+                        uint64_t child) {
+  out->append(
+      gen_code_internal(&ast->children[child], tables, current_table_index));
+  out->append(CodeTriple(PUSH_RAX));
+  out->append(CodeTriple(PUSH_RBX));
 
-    auto so = STACK_INDICES.back();
-    if (current_table_index != 0)
-      so -= 16 * (*tables)[current_table_index]
-                          [(*tables)[current_table_index].function]
-                              .subtypes.size();
+  auto so = STACK_INDICES.back();
+  if (current_table_index != 0)
+    so -=
+        16 *
+        (*tables)[current_table_index][(*tables)[current_table_index].function]
+            .subtypes.size();
 
-    STACK_INDICES.back() -= 16;
+  STACK_INDICES.back() -= 16;
 
-    out->append(
-        gen_code_internal(&ast->children[0], tables, current_table_index));
-    out->append(CodeTriple(MOV_RCX_RBP_DEC(so + 8)));
-    out->append(CodeTriple({0x49, 0x89, 0xD8,    // mov r8,rbx
-                            0x48, 0x89, 0xCB})); // mov rbx,rcx
-    out->append(CodeTriple(MOV_RCX_RBP_DEC(so)));
-    out->append(CodeTriple({0x48, 0x89, 0xCA,    // mov rdx,rcx
-                            0x4C, 0x89, 0xC1})); // mov rcx,r8
+  out->append(
+      gen_code_internal(&ast->children[0], tables, current_table_index));
+  out->append(CodeTriple(MOV_RCX_RBP_DEC(so + 8)));
+  out->append(CodeTriple({0x49, 0x89, 0xD8,    // mov r8,rbx
+                          0x48, 0x89, 0xCB})); // mov rbx,rcx
+  out->append(CodeTriple(MOV_RCX_RBP_DEC(so)));
+  out->append(CodeTriple({0x48, 0x89, 0xCA,    // mov rdx,rcx
+                          0x4C, 0x89, 0xC1})); // mov rcx,r8
 
-    out->append(CodeTriple({0x41, 0x58})); // pop r8
-    out->append(CodeTriple({0x41, 0x58})); // pop r8
-    STACK_INDICES.back() += 16;
-  }
+  out->append(CodeTriple({0x41, 0x58})); // pop r8
+  out->append(CodeTriple({0x41, 0x58})); // pop r8
+  STACK_INDICES.back() += 16;
+}
 
-  CodeTriple gen_code(Node * ast, std::vector<SymbolTable> * tables) {
-    // base = 0x40 + 0x38 * 1 + 0x80000000 = 0x80000078
-    auto out = CodeTriple(MALLOC_IMPL);
-    std::println("{:x}", ENTRY);
-    ENTRY += MALLOC_IMPL.size();
-    std::println("{:x}", ENTRY);
-    // is_true = base + sizeof(MALLOC_IMPL) + 0 = 0x80000258
-    out.append(CodeTriple(IS_TRUE_IMPL));
-    ENTRY += IS_TRUE_IMPL.size();
-    std::println("{:x}", ENTRY);
-    // std::println("sizeof IS_TRUE_IMPL = {}", sizeof(IS_TRUE_IMPL));
-    // print = is_true + sizeof(IS_TRUE_IMPL) + 0 = 0x80000270
-    out.append(CodeTriple(PRINT_IMPL));
-    ENTRY += PRINT_IMPL.size();
-    std::println("{:x}", ENTRY);
-    auto a = gen_code_internal(ast, tables, 0);
-    std::println("{}:{}", out.code.size(), a.code.size());
-    out.append(a);
-    out.append(CodeTriple(EXIT_0));
-    std::println("{}", out.code.size());
-    return out;
-  }
+CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
+  // base = 0x40 + 0x38 * 1 + 0x80000000 = 0x80000078
+  auto out = CodeTriple(MALLOC_IMPL);
+  std::println("{:x}", ENTRY);
+  ENTRY += MALLOC_IMPL.size();
+  std::println("{:x}", ENTRY);
+  // is_true = base + sizeof(MALLOC_IMPL) + 0 = 0x80000258
+  out.append(CodeTriple(IS_TRUE_IMPL));
+  ENTRY += IS_TRUE_IMPL.size();
+  std::println("{:x}", ENTRY);
+  // std::println("sizeof IS_TRUE_IMPL = {}", sizeof(IS_TRUE_IMPL));
+  // print = is_true + sizeof(IS_TRUE_IMPL) + 0 = 0x80000270
+  out.append(CodeTriple(PRINT_IMPL));
+  ENTRY += PRINT_IMPL.size();
+  std::println("{:x}", ENTRY);
+  auto a = gen_code_internal(ast, tables, 0);
+  std::println("{}:{}", out.code.size(), a.code.size());
+  out.append(a);
+  out.append(CodeTriple(EXIT_0));
+  std::println("{}", out.code.size());
+  return out;
+}
