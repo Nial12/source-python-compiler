@@ -2,4 +2,4 @@ def foo(x):
  a =5
  return a*x
 
-print(foo("nya "))
+print(foo(4))
