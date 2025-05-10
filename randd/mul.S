@@ -12,7 +12,7 @@ AFTER_INT_MOVE:
 FIRST_INT:
   cmp rbx,0x01
   je INT
-  cmp rbx,0x08
+  cmp rbx,0x04
   je STRING
   jmp ERROR
 INT:
@@ -60,7 +60,7 @@ STR_START:
   add rdx,1
   jmp STR_START
 LOOP_END:
-  mov rax,0x08
+  mov rax,0x04
   jmp END
 ERROR:
   mov rax,0x3c

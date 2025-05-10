@@ -1,7 +1,7 @@
 // types in rax,rbx  ;  values in rcx,rdx
 cmp rax,rbx
 jne ADD_ERROR
-mov rax,0x20
+mov rax,0x10
 cmp rax,rbx
 je ADD_ERROR
 mov rax,0x01
@@ -10,10 +10,10 @@ je INT
 mov rax,0x02
 cmp rax,rbx
 je BOOL
-mov rax,0x08
+mov rax,0x04
 cmp rax,rbx
 je STRING
-mov rax,0x10
+mov rax,0x08
 cmp rax,rbx
 je LIST
 INT:
@@ -65,7 +65,7 @@ add rax,1
 add rcx,1
 jmp STR2_START
 STR2_END:
-mov rax,0x08
+mov rax,0x04
 mov rbx,rdx
 jmp END
 LIST:
@@ -116,7 +116,7 @@ add rax,16
 add rcx,16
 jmp LIST2_START
 LIST2_END:
-mov rax,0x10
+mov rax,0x08
 mov rbx,rdx
 jmp END
 ADD_ERROR:

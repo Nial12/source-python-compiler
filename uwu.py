@@ -1,4 +1,3 @@
 def foo(x):
- return 0+5
-
-# print(foo(4))
+ return 2*x
+print(foo("nya "+"uwu "))
