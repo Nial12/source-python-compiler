@@ -480,6 +480,18 @@ std::vector<uint8_t> EQUALS_IMPL = {
     0xC7, 0xC3, 0x01, 0x00, 0x00, 0x00, 0xEB, 0x07, 0x48, 0xC7, 0xC3,
     0x00, 0x00, 0x00, 0x00, 0x48, 0xC7, 0xC0, 0x02, 0x00, 0x00, 0x00};
 
+std::vector<uint8_t> RANGE_IMPL = {
+    0x48, 0x83, 0xF8, 0x01, 0x75, 0x52, 0x48, 0x83, 0xFB, 0x00, 0x7C, 0x4C,
+    0x48, 0xC7, 0xC0, 0x10, 0x00, 0x00, 0x00, 0x48, 0xF7, 0xE3, 0x48, 0x83,
+    0xC0, 0x08, 0x48, 0x89, 0xC7, 0x53, 0x49, 0xB8, 0xAE, 0x00, 0x00, 0x80,
+    0x00, 0x00, 0x00, 0x00, 0x41, 0xFF, 0xD0, 0x5B, 0x48, 0x89, 0x18, 0x48,
+    0x89, 0xC1, 0x48, 0x83, 0xC0, 0x08, 0x48, 0x31, 0xD2, 0x48, 0x83, 0xFB,
+    0x00, 0x74, 0x29, 0x48, 0xC7, 0x00, 0x01, 0x00, 0x00, 0x00, 0x48, 0x89,
+    0x50, 0x08, 0x48, 0x83, 0xC0, 0x10, 0x48, 0x83, 0xEB, 0x01, 0x48, 0x83,
+    0xC2, 0x01, 0xEB, 0xE1, 0x48, 0xC7, 0xC0, 0x3C, 0x00, 0x00, 0x00, 0x48,
+    0xC7, 0xC7, 0x01, 0x00, 0x00, 0x00, 0x0F, 0x05, 0x48, 0x89, 0xCB, 0x48,
+    0xC7, 0xC0, 0x08, 0x00, 0x00, 0x00};
+
 size_t STATIC_KEYS = 0;
 size_t WORK_KEYS = std::numeric_limits<size_t>::max();
 
@@ -577,26 +589,35 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #ifdef DEBUG
     std::print("FUNCALL\n");
 #endif
-    int i = (*tables)[current_table_index]
-                .get(ast->children[0].value, tables)
-                .value()
-                .replacement_index;
-    for (auto nya = ast->children.begin() + 1; nya != ast->children.end();
-         nya++) {
-      out.append(gen_code_internal(&*nya, tables, current_table_index));
+    if (ast->children[0].value == "list") {
+      out.append(
+          gen_code_internal(&ast->children[1], tables, current_table_index));
+    } else if (ast->children[0].value == "range") {
+      out.append(
+          gen_code_internal(&ast->children[1], tables, current_table_index));
+      out.append(CodeTriple(RANGE_IMPL));
+    } else {
+      int i = (*tables)[current_table_index]
+                  .get(ast->children[0].value, tables)
+                  .value()
+                  .replacement_index;
+      for (auto nya = ast->children.begin() + 1; nya != ast->children.end();
+           nya++) {
+        out.append(gen_code_internal(&*nya, tables, current_table_index));
+        out.append(CodeTriple(PUSH_RAX));
+        out.append(CodeTriple(PUSH_RBX));
+      }
+
       out.append(CodeTriple(PUSH_RAX));
-      out.append(CodeTriple(PUSH_RBX));
-    }
+      out.append(CodeTriple(PUSH_RAX));
 
-    out.append(CodeTriple(PUSH_RAX));
-    out.append(CodeTriple(PUSH_RAX));
+      out.replacement_keys.emplace(out.code.size() + 11, i);
+      out.append(CodeTriple(CALL_ADDRESS(0)));
 
-    out.replacement_keys.emplace(out.code.size() + 11, i);
-    out.append(CodeTriple(CALL_ADDRESS(0)));
-
-    for (Node _ : ast->children) {
-      out.append(CodeTriple(POP_RAX));
-      out.append(CodeTriple(POP_RBX));
+      for (Node _ : ast->children) {
+        out.append(CodeTriple(POP_RAX));
+        out.append(CodeTriple(POP_RBX));
+      }
     }
     break;
   }

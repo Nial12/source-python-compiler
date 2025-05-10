@@ -1,1 +1,1 @@
-print("abc" < "aac ")
+print(list(range(0)))
