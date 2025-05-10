@@ -620,8 +620,8 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
       //         out.append(CodeTriple(POP_RBX));
       //       }
       // =======
-      out.replacement_keys.emplace(out.code.size() + 11, i);
-      out.append(CodeTriple(CALL_ADDRESS(0)));
+      // out.replacement_keys.emplace(out.code.size() + 11, i);
+      // out.append(CodeTriple(CALL_ADDRESS(0)));
 
       out.append(CodeTriple(POP_RBX));
       out.append(CodeTriple(POP_RAX));
