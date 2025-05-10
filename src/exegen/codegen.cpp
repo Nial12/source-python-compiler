@@ -59,8 +59,8 @@ std::vector<uint8_t> FUNCTION_EPILOGUE = {
 };
 
 std::vector<uint8_t> RETURN_LAST_VAR = {
-    0x48, 0x89, 0x45, 0x10, // mov [rbp+16], rax
-    0x48, 0x89, 0x5d, 0x08  // mov [rbp+8], rbx
+    0x48, 0x89, 0x45, 0x18, // mov [rbp+24], rax
+    0x48, 0x89, 0x5d, 0x10  // mov [rbp+16], rbx
 };
 
 std::vector<uint8_t> JUMP_STARTER = {
@@ -547,9 +547,11 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     out.replacement_keys.emplace(out.code.size() + 11, i);
     out.append(CodeTriple(CALL_ADDRESS(0)));
 
-    for (Node _ : ast->children) {
-      out.append(CodeTriple(POP_RAX));
-      out.append(CodeTriple(POP_RBX));
+    out.append(CodeTriple(POP_RBX));
+    out.append(CodeTriple(POP_RAX));
+    for (size_t i = 1; i < ast->children.size(); i++) {
+      out.append(CodeTriple({0x41, 0x5F} /*pop r15*/));
+      out.append(CodeTriple({0x41, 0x5F} /*pop r15*/));
     }
     break;
   }
