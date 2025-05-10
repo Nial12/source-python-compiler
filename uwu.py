@@ -1,3 +1,3 @@
-def foo(x):
- return 2*x
-print(foo("nya "+"uwu "))
+a=5*[1,[2,3]]
+a[1][0] = 4
+print(a)
