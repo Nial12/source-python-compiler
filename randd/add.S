@@ -25,6 +25,9 @@ mov rbx,rdx
 or rbx,rcx
 jmp END
 STRING:
+mov r8,rcx
+mov rcx,rdx
+mov rdx,r8
 mov rbx,rdx
 mov rdx,[rbx]
 add rdx,[rcx]
@@ -69,6 +72,9 @@ mov rax,0x04
 mov rbx,rdx
 jmp END
 LIST:
+mov r8,rcx
+mov rcx,rdx
+mov rdx,r8
 mov rbx,rdx
 mov rdx,[rbx]
 add rdx,[rcx]
