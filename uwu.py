@@ -1,1 +1,3 @@
-print([1,2]+[3,4,5])
+u = [1,2]
+for x in list(range(2)):
+ u[x] = 2

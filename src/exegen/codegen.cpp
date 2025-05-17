@@ -643,8 +643,8 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
         out.append(CodeTriple({0x41, 0x5F} /*pop r15*/));
         out.append(CodeTriple({0x41, 0x5F} /*pop r15*/));
       }
-      break;
     }
+    break;
   }
   case IFBLOCK: {
 #ifdef DEBUG
