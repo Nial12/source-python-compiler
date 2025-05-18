@@ -8,8 +8,7 @@
   mov rdx,r9
 AFTER_INT_MOVE:
   cmp rax,0x01
-  je FIRST_INT
-FIRST_INT:
+  jne ERROR
   cmp rbx,0x01
   je INT
   cmp rbx,0x04

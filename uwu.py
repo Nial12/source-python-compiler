@@ -1,3 +1,5 @@
-u = [1,2]
-for x in list(range(2)):
- u[x] = 2
+# u = [1,2]
+# for x in list(range(2)):
+#  u[x] = 2
+
+7 % True
