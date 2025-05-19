@@ -114,8 +114,7 @@ Position if_else_dead_code_check(Node *n) {
   return p;
 }
 
-bool func_dead_code_check(Node *n) {
-  bool out = true;
+void func_dead_code_check(Node *n) {
 
   std::vector<Node *> node_stack;
   std::vector<Node *> fun_stack;
@@ -130,7 +129,6 @@ bool func_dead_code_check(Node *n) {
       } break;
       case RETURN: {
         if (i + 1 != curr->children.size()) {
-          out = false;
           std::print("\x1b[33:5:9mWARNING\x1b[0m : Found unreachable code "
                      "after return {}\n",
                      child->position.to_string());
@@ -147,7 +145,6 @@ bool func_dead_code_check(Node *n) {
             std::print("\x1b[33:5:9mWARNING\x1b[0m : Found unreachable code "
                        "after if else block {}\n",
                        p2.to_string(), p1.to_string());
-            out = false;
           }
         } else if (child->children.size() == 2) {
           if_dead_code_check(&child->children[1]);
@@ -168,8 +165,6 @@ bool func_dead_code_check(Node *n) {
       curr = NULL;
     }
   }
-
-  return out;
 }
 
 bool check_dead_code(Node *n) {
@@ -208,7 +203,7 @@ bool check_dead_code(Node *n) {
   }
   Node *child = fun_stack[0];
   for (unsigned int i = 0; i < fun_stack.size(); child = fun_stack[++i]) {
-    out &= func_dead_code_check(child);
+    func_dead_code_check(child);
   }
 
   return out;
