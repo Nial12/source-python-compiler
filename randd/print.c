@@ -230,7 +230,7 @@ sys_print_aux(volatile int64_t x[2]) {
 }
 
 void __attribute__((optimize(0))) __attribute__((noinline))
-sys_print(volatile int64_t type, volatile int64_t value) {
+sys_println(volatile int64_t type, volatile int64_t value) {
   volatile int64_t x[2] = {type, value};
   sys_print_aux(x);
   /* printf("step 1\n"); */
@@ -241,10 +241,22 @@ sys_print(volatile int64_t type, volatile int64_t value) {
   return;
 }
 
+void __attribute__((optimize(0))) __attribute__((noinline))
+sys_print(volatile int64_t type, volatile int64_t value) {
+  volatile int64_t x[2] = {type, value};
+  sys_print_aux(x);
+  /* printf("step 1\n"); */
+  /* int64_t x[2] = {TYPE_NONE, 0}; */
+  /* sys_print_aux(x); */
+  /* printf("step 2\n"); */
+  return;
+}
+
 int main() {
-  sys_print(TYPE_NONE, 0);
-  sys_print(TYPE_BOOL, 0);
+  sys_println(TYPE_NONE, 0);
+  sys_println(TYPE_BOOL, 0);
   /* sys_print(TYPE_ARRAY, 1); */
-  sys_print(TYPE_INT, 1002003004005006007);
+  sys_println(TYPE_INT, 1002003004005006007);
+  sys_print(TYPE_ARRAY, 1002003004005006007);
   return 0;
 }
