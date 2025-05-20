@@ -854,20 +854,20 @@ CodeTriple gen_code(Node *ast, std::vector<SymbolTable> *tables) {
   auto out = CodeTriple(MALLOC_IMPL);
   std::println("{:x}", ENTRY);
   ENTRY += MALLOC_IMPL.size();
-  std::println("{:x}", ENTRY);
+  // std::println("{:x}", ENTRY);
   // is_true = base + sizeof(MALLOC_IMPL) + 0 = 0x80000258
   out.append(CodeTriple(IS_TRUE_IMPL));
   ENTRY += IS_TRUE_IMPL.size();
-  std::println("{:x}", ENTRY);
+  // std::println("{:x}", ENTRY);
   // std::println("sizeof IS_TRUE_IMPL = {}", sizeof(IS_TRUE_IMPL));
   // print = is_true + sizeof(IS_TRUE_IMPL) + 0 = 0x80000270
   out.append(CodeTriple(PRINT_IMPL));
   ENTRY += PRINT_IMPL.size();
-  std::println("{:x}", ENTRY);
+  // std::println("{:x}", ENTRY);
   auto a = gen_code_internal(ast, tables, 0);
-  std::println("{}:{}", out.code.size(), a.code.size());
+  // std::println("{}:{}", out.code.size(), a.code.size());
   out.append(a);
   out.append(CodeTriple(EXIT_0));
-  std::println("{}", out.code.size());
+  // std::println("{}", out.code.size());
   return out;
 }
