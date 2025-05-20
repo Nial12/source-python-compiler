@@ -6,14 +6,14 @@
     1154:	48 89 d7             	mov    rdi,rdx
     1157:	0f 05                	syscall
     1159:	48 89 c0             	mov    rax,rax
-    115c:	48 89 05 c5 2e 00 00 	mov    QWORD PTR [rip+0x2ec5+0x128e-0x4018],rax        # 4028 <heap_base>
+  115c:	48 89 05 c5 2e 00 00 	mov    QWORD PTR [rip+0x2ec5+0x128e-0x4018],rax        # 4028 <heap_base>
     1163:	48 89 05 b6 2e 00 00 	mov    QWORD PTR [rip+0x2eb6+0x128e-0x4018],rax        # 4020 <heap_end>
     116a:	c3                   	ret
 
  <_memcpy>:
     116b:	31 c0                	xor    eax,eax
     116d:	39 c2                	cmp    edx,eax
-    116f:	7e 0b                	jle    117c <_memcpy+0x11>
+    116f:	7e 0b jle    117c <_memcpy+0x11>
     1171:	8a 0c 06             	mov    cl,BYTE PTR [rsi+rax*1]
     1174:	88 0c 07             	mov    BYTE PTR [rdi+rax*1],cl
     1177:	48 ff c0             	inc    rax
@@ -65,6 +65,21 @@
     11f5:	48 8d 86 00 00 01 00 	lea    rax,[rsi+0x10000]
     11fc:	89 fa                	mov    edx,edi
     11fe:	48 97                	xchg   rdi,rax
+
+   push rdx
+   push rsi
+   push rdi
+   mov rdx, table_size
+   mov rsi, heap_end
+   mov rdi, rsi
+   add rdi, 0x2000
+   call _memcpy
+   pop rdi
+   pop rsi
+   pop rdx
+
+   
+
     1200:	e8 66 ff ff ff       	call   116b <_memcpy>
     1205:	48 63 35 0c 2e 00 00 	movsxd rsi,DWORD PTR [rip+0x2e0c+0x128e-0x4018]        # 4018 <table_size>
     120c:	48 8b 15 0d 2e 00 00 	mov    rdx,QWORD PTR [rip+0x2e0d+0x128e-0x4018]        # 4020 <heap_end>
