@@ -42,11 +42,11 @@ struct Symbol {
     this->stack_offset = s;
   }
 
-  Symbol(Type type, std::vector<Type> subtypes, Position p, int id,
-         bool is_stack, size_t replacement_index, size_t stack_offset);
-  Symbol(Type type, std::vector<Type> subtypes, Position p);
-  Symbol(Type type, std::vector<Type> subtypes);
-  Symbol();
+  // Symbol(Type type, std::vector<Type> subtypes, Position p, int id,
+  //        bool is_stack, size_t replacement_index, size_t stack_offset);
+  // Symbol(Type type, std::vector<Type> subtypes, Position p);
+  // Symbol(Type type, std::vector<Type> subtypes);
+  // Symbol();
 };
 
 struct SymbolTable {
