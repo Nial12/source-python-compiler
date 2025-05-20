@@ -1,5 +1,9 @@
-# u = [1,2]
-# for x in list(range(2)):
-#  u[x] = 2
+def f(b):
+ return b
 
-"5" % 8
+def a(x):
+ return x(x)
+
+print(a(f))
+
+
