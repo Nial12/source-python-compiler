@@ -43,10 +43,17 @@ struct Symbol {
 };
 
 struct SymbolTable {
+  // Index of the TDS in the vector `tables`
   int number;
+  // Index of the parent TDS in the vector `tables` or -1 if it is the TDS of
+  // the function `@main`
   int parent;
+  // Name of the function that matches this TDS, `@main` if it is the main body
+  // of the file.
   std::string function;
+  // Hashmap that links the symbol's name and the symbol
   std::unordered_map<std::string, Symbol> symbols;
+  // A pointer to the vector that contains all the files TDSs
   std::vector<SymbolTable> *tables;
 
   bool contains(std::string name, std::vector<SymbolTable> *tables);
