@@ -10,8 +10,6 @@
 #include <unordered_map>
 #include <vector>
 
-int ID = 0;
-
 std::string Symbol::to_string() {
   if (this->type != FUNCTION_T) {
     return std::string(TYPE_TXT[this->type]);
@@ -32,33 +30,6 @@ std::string Symbol::to_string() {
     return str;
   }
 }
-
-// Symbol::Symbol(Type type, std::vector<Type> subtypes, Position p, int id,
-//                bool is_stack, size_t replacement_index, size_t stack_offset)
-//                {
-//   this->type = type;
-//   this->subtypes = subtypes;
-//   this->p = p;
-//   this->id = id;
-//   this->is_stack = is_stack;
-//   this->replacement_index = replacement_index;
-//   this->stack_offset = stack_offset;
-// }
-//
-// Symbol::Symbol(Type type, std::vector<Type> subtypes, Position p) {
-//   this->type = type;
-//   this->subtypes = subtypes;
-//   this->p = p;
-//   this->id = ID++;
-// }
-//
-// Symbol::Symbol(Type type, std::vector<Type> subtypes) {
-//   this->type = type;
-//   this->subtypes = subtypes;
-//   this->id = ID++;
-// }
-//
-// Symbol::Symbol() {}
 
 bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(name)) {
@@ -160,12 +131,12 @@ SymbolTable::SymbolTable(int number, int parent, std::string function,
 
 void SymbolTable::insert(std::string s) {
   std::vector<Type> subtypes = std::vector<Type>();
-  this->insert(s, Symbol(UNKNOWN_T, subtypes, Position(-1, -1), ID++));
+  this->insert(s, Symbol(UNKNOWN_T, subtypes, Position(-1, -1)));
 }
 
 void SymbolTable::insert(Node *n) {
   std::vector<Type> subtypes = std::vector<Type>();
-  this->insert(n->value, Symbol(UNKNOWN_T, subtypes, n->position, ID++));
+  this->insert(n->value, Symbol(UNKNOWN_T, subtypes, n->position));
 }
 
 void SymbolTable::insert(std::string s, Symbol sy) {
@@ -223,7 +194,7 @@ void generate_symbol_table_aux_fun(Node *child, int number,
     v.push_back(UNKNOWN_T);
   }
   t->symbols[child->children[0].value] =
-      Symbol(FUNCTION_T, v, child->children[0].position, ID++);
+      Symbol(FUNCTION_T, v, child->children[0].position);
   (*t)[child->children[0].value].set_replacement_index(STATIC_KEYS++);
 
   generate_symbol_table_aux(child, table_count, tables, no_error);
