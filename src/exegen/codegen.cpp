@@ -1081,13 +1081,6 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     out2.append(CodeTriple(EMPTY_ADDRESS));
 
     std::string name = ast->children[0].value;
-    std::println("uwu{}",
-                 (*tables)[current_table_index][name].replacement_index);
-
-    (*tables)[current_table_index][name].set_replacement_index(47);
-
-    std::println("uwu{}",
-                 (*tables)[current_table_index][name].replacement_index);
 
     out2.replacement_indices.emplace(
         (*tables)[current_table_index][name].replacement_index,
@@ -1098,7 +1091,9 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 
     for (size_t i = 1; i < ast->children.size() - 1; i++) {
       int j = ast->children.size() - i;
-      (*tables)[child_index][ast->children[i].value].set_stack_offset(j * 16);
+      // ALED
+      (*tables)[child_index].symbols[ast->children[i].value].set_stack_offset(
+          j * 16);
     }
 
     STACK_INDICES.push_back(-16);
