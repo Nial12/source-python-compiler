@@ -81,7 +81,7 @@ int main(int argc, char **argv) {
   bool no_error = true;
   std::vector<SymbolTable> symbol_table = generate_symbol_table(n, &no_error);
 
-  std::print("{}", symbol_table_vec_to_string(symbol_table));
+  // std::print("{}", symbol_table_vec_to_string(symbol_table));
 
   bool is_ok = true;
   is_ok = check_list_range(n) && is_ok;
