@@ -28,7 +28,7 @@ struct Symbol {
   Position p;
 
   bool is_stack;
-  size_t replacement_index;
+  size_t replacement_index = -8000;
   size_t stack_offset;
 
   std::string to_string();
