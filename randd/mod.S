@@ -28,7 +28,7 @@ MISC_ERROR:
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
-  mov rsi,0x80000B5D # type 2
+  mov rsi,0x80000B91 # type 2
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
@@ -54,7 +54,7 @@ ERROR:
   mov rdi,0x04
   mov rsi,0x800009D9 # non integer type in %
   call rcx
-  mov rcx,0x800006F0
+  mov rcx,0x8000072F
   mov rdi,0x04
   mov rsi,0x80000B79 # \n
   call rcx

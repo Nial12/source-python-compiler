@@ -19,6 +19,10 @@ LIST_ERROR:
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
+  mov rsi,0x80000BBC # :
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
   mov rsi,0x80000915 # index value of type
   call rcx
   mov rcx,0x8000072F
@@ -39,11 +43,15 @@ INT_ERROR:
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
+  mov rsi,0x80000BBC # :
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
   mov rsi,0x8000094A # index list using value of type
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
-  mov rsi,0x80000B5D # type 2
+  mov rsi,0x80000B91 # type 2
   call rcx
   mov rcx,0x800006F0
   mov rdi,0x04
@@ -61,6 +69,10 @@ SIZE_ERROR:
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
+  mov rsi,0x80000BBC # :
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
   mov rsi,0x8000098E # index list of size
   call rcx
   mov rdi,0x01
@@ -70,14 +82,14 @@ SIZE_ERROR:
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
-  mov rsi,0x80000B6C # with integer value 
+  mov rsi,0x80000BA0 # with integer value 
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x01
   pop rdx
   mov rsi,rdx # index
   call rcx
-  mov rcx,0x800006F0
+  mov rcx,0x8000072F
   mov rdi,0x04
   mov rsi,0x80000B79 # \n
   call rcx
