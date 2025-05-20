@@ -1270,9 +1270,13 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
 #endif
     out.append(
         gen_code_internal(&ast->children[0], tables, current_table_index));
+    out.append(CodeTriple({0x57}));             // push rdi
+    out.append(CodeTriple({0x56}));             // push rsi
     out.append(CodeTriple({0x48, 0x89, 0xC7})); // mov rdi, rax
     out.append(CodeTriple({0x48, 0x89, 0xDE})); // mov rsi, rbx
     out.append(CodeTriple(CALL_ADDRESS((uint64_t)0x80000279 + 95 * 12 + 3)));
+    out.append(CodeTriple({0x5E})); // pop rsi
+    out.append(CodeTriple({0x5F})); // pop rdi
     break;
   }
   case MINUS: {

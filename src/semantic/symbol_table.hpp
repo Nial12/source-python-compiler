@@ -26,6 +26,7 @@ struct Symbol {
   Type type;
   std::vector<Type> subtypes;
   Position p;
+  int id;
 
   bool is_stack;
   size_t replacement_index;
@@ -40,6 +41,9 @@ struct Symbol {
     this->is_stack = true;
     this->stack_offset = s;
   }
+
+  Symbol(Type type, std::vector<Type> subtypes, Position p);
+  Symbol(Type type, std::vector<Type> subtypes);
 };
 
 struct SymbolTable {

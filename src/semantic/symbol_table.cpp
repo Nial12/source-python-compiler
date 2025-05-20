@@ -10,6 +10,8 @@
 #include <unordered_map>
 #include <vector>
 
+int ID = 0;
+
 std::string Symbol::to_string() {
   if (this->type != FUNCTION_T) {
     return std::string(TYPE_TXT[this->type]);
@@ -29,6 +31,19 @@ std::string Symbol::to_string() {
 
     return str;
   }
+}
+
+Symbol::Symbol(Type type, std::vector<Type> subtypes, Position p) {
+  this->type = type;
+  this->subtypes = subtypes;
+  this->p = p;
+  this->id = ID++;
+}
+
+Symbol::Symbol(Type type, std::vector<Type> subtypes) {
+  this->type = type;
+  this->subtypes = subtypes;
+  this->id = ID++;
 }
 
 bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
