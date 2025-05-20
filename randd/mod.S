@@ -2,6 +2,8 @@
   jne MISC_ERROR
   cmp rbx,0x01
   jne ERROR
+  cmp rdx,0
+  je DIVZ
   mov rax,rcx
   mov rbx,rdx
   xor rdx,rdx
@@ -9,6 +11,22 @@
   mov rbx,rdx
   mov rax,0x01
   jmp END
+DIVZ:
+  mov rcx,0x8000072F
+  mov rdi,0x04
+  mov rsi,0x800007f5 # position
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
+  mov rsi,0x80000B4E # div 0
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
+  mov rsi,0x80000B79 # \n
+  call rcx
+  mov rax,0x3c
+  mov rdi,0x1
+  syscall
 MISC_ERROR:
   mov rcx,0x8000072F
   mov rdi,0x04
