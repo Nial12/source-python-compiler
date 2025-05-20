@@ -901,6 +901,11 @@ CodeTriple gen_code_internal(Node *ast, std::vector<SymbolTable> *tables,
     std::println("uwu{}",
                  (*tables)[current_table_index][name].replacement_index);
 
+    (*tables)[current_table_index][name].set_replacement_index(47);
+
+    std::println("uwu{}",
+                 (*tables)[current_table_index][name].replacement_index);
+
     out2.replacement_indices.emplace(
         (*tables)[current_table_index][name].replacement_index,
         out2.code.size());
