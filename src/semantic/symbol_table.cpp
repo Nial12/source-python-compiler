@@ -33,6 +33,17 @@ std::string Symbol::to_string() {
   }
 }
 
+Symbol::Symbol(Type type, std::vector<Type> subtypes, Position p, int id,
+               bool is_stack, size_t replacement_index, size_t stack_offset) {
+  this->type = type;
+  this->subtypes = subtypes;
+  this->p = p;
+  this->id = id;
+  this->is_stack = is_stack;
+  this->replacement_index = replacement_index;
+  this->stack_offset = stack_offset;
+}
+
 Symbol::Symbol(Type type, std::vector<Type> subtypes, Position p) {
   this->type = type;
   this->subtypes = subtypes;
@@ -45,6 +56,8 @@ Symbol::Symbol(Type type, std::vector<Type> subtypes) {
   this->subtypes = subtypes;
   this->id = ID++;
 }
+
+Symbol::Symbol() {}
 
 bool SymbolTable::contains(std::string name, std::vector<SymbolTable> *tables) {
   if (this->symbols.contains(name)) {
