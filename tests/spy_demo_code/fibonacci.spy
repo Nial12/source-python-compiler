@@ -18,3 +18,23 @@ def fibo2(n):
  l[0] = 1
  l[1] = 1
  return fibo2_aux(n, l)
+
+u = list(range(20))
+
+for i in u:
+ print(fibo1(i))
+print("uwu")
+for j in u:
+ print(fibo2(j))
+
+print("nya")
+
+aaa = [1]*40
+for k in list(range(40-2)):
+ p = k+2
+ print(p)
+ uwu = aaa[p-2]+aaa[p-1]
+ print(uwu)
+ aaa[p] = uwu
+ print(aaa[p])
+ 

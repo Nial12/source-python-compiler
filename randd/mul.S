@@ -8,12 +8,13 @@
   mov rdx,r9
 AFTER_INT_MOVE:
   cmp rax,0x01
-  je FIRST_INT
-FIRST_INT:
+  jne ERROR
   cmp rbx,0x01
   je INT
-  cmp rbx,0x08
+  cmp rbx,0x04
   je STRING
+  cmp rbx,0x08
+  je LIST
   jmp ERROR
 INT:
   mov rax,rcx
@@ -43,23 +44,68 @@ STRING:
   mov rbx,rax
   mov r10,rdx
   add rax,8
-LOOP:
+STR_LOOP:
   cmp rcx,0
-  je LOOP_END
+  je STR_LOOP_END
   sub rcx,1
   mov rdx,r10
   mov r8,[rdx]
   add rdx,8
 STR_START:
   cmp r8,0
-  je LOOP
+  je STR_LOOP
   mov r9b, [rdx]
   mov [rax],r9b
   sub r8,1
   add rax,1
   add rdx,1
   jmp STR_START
-LOOP_END:
+STR_LOOP_END:
+  mov rax,0x04
+  jmp END
+LIST:
+  cmp rcx,0
+  jnge ERROR
+  mov rax,[rdx]
+  mov r8,rdx
+  imul rcx
+  mov r10,rax
+  mov r9,0x10
+  imul r9
+  mov rdx,r8
+  mov rdi,rax
+  add rdi,8
+  push rcx
+  push rdx
+  push r10
+  mov rax,0x800000ae
+  call rax
+  pop r8
+  pop rdx
+  pop rcx
+  mov [rax],r8
+  mov rbx,rax
+  mov r10,rdx
+  add rax,8
+LST_LOOP:
+  cmp rcx,0
+  je LST_LOOP_END
+  sub rcx,1
+  mov rdx,r10
+  mov r8,[rdx]
+  add rdx,8
+LST_START:
+  cmp r8,0
+  je LST_LOOP
+  mov r9, [rdx]
+  mov [rax],r9
+  mov r9, [rdx+8]
+  mov [rax+8],r9
+  sub r8,1
+  add rax,0x10
+  add rdx,0x10
+  jmp LST_START
+LST_LOOP_END:
   mov rax,0x08
   jmp END
 ERROR:

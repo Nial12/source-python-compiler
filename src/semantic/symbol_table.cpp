@@ -240,6 +240,7 @@ void generate_symbol_table_aux(Node *ast, int *table_count,
     for (unsigned int i = 0; i < curr->children.size(); i++) {
       Node *child = &curr->children[i];
       switch (child->construct) {
+      case FORBLOCK:
       case ASSIGN: {
         std::string name = child->children[0].value;
         if (name != "len" && name != "list" && name != "range") {
