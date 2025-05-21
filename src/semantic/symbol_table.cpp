@@ -196,7 +196,7 @@ void generate_symbol_table_aux_fun(Node *child, int number,
   t->symbols[child->children[0].value] =
       Symbol(FUNCTION_T, v, child->children[0].position);
   t->symbols[child->children[0].value].set_replacement_index(STATIC_KEYS++);
-  std::println("id:{}", STATIC_KEYS);
+  // std::println("id:{}", STATIC_KEYS);
 
   generate_symbol_table_aux(child, table_count, tables, no_error);
 }
