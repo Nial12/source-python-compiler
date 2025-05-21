@@ -3,7 +3,7 @@
   cmp rbx,0x01
   jne INT_ERROR
   cmp [rcx],rdx
-  jnge SIZE_ERROR
+  jle SIZE_ERROR
   add rcx,8
   mov rax,rdx
   mov r8,0x10

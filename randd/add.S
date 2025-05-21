@@ -73,10 +73,12 @@ LIST:
   mov rdx,[rbx]
   add rdx,[rcx]
   mov rdi,rdx
-  mov al,16
-  xor rdi,rdi
-  mul dil
-  add rdi,8
+  mov rax,0x10
+  # xor rdi,rdi
+  mul rdi
+  mov rdx,rdi
+  add rax,8
+  mov rdi,rax
   push rbx
   push rcx
   push rdx

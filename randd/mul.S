@@ -24,7 +24,7 @@ INT:
   jmp END
 STRING:
   cmp rcx,0
-  jnge ERROR
+  jnge VALUE_ERROR
   mov rax,[rdx]
   mov r8,rdx
   imul rcx
@@ -65,13 +65,13 @@ STR_LOOP_END:
   jmp END
 LIST:
   cmp rcx,0
-  jnge ERROR
+  jnge VALUE_ERROR
   mov rax,[rdx]
   mov r8,rdx
-  imul rcx
+  mul rcx
   mov r10,rax
   mov r9,0x10
-  imul r9
+  mul r9
   mov rdx,r8
   mov rdi,rax
   add rdi,8
@@ -136,6 +136,22 @@ MISC_ERROR:
   mov rcx,0x8000072F
   mov rdi,0x04
   mov rsi,0x8000080B # opp
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
+  mov rsi,0x80000B79 # \n
+  call rcx
+  mov rax,0x3c
+  mov rdi,0x1
+  syscall
+VALUE_ERROR:
+  mov rcx,0x8000072F
+  mov rdi,0x04
+  mov rsi,0x800007f5 # position
+  call rcx
+  mov rcx,0x8000072F
+  mov rdi,0x04
+  mov rsi,0x80000C04 # mismatched types
   call rcx
   mov rcx,0x8000072F
   mov rdi,0x04
