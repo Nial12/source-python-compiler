@@ -27,7 +27,7 @@ STRING:
   jnge VALUE_ERROR
   mov rax,[rdx]
   mov r8,rdx
-  imul rcx
+  mul rcx
   mov rdx,r8
   mov rdi,rax
   mov r8,rax

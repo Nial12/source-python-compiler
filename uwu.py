@@ -1,6 +1,4 @@
 def fork(n,k):
- print(n)
- print(k)
  if n <= 0 or k <= 0:
   return [-1]
  else:
