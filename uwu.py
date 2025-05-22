@@ -19,3 +19,18 @@ def f1():
   return "La formule 2 c'est bien"
  print(f2())
 f1()
+
+def fibo2_aux(n, v):
+ if v[n] != 0:
+  return v[n]
+ else:
+  v[n] = fibo2_aux(n - 1, v) + fibo2_aux(n - 2, v)
+  return v[n]
+
+def fibo2(n):
+ v = [0] * (n + 1)
+ v[0] = 1
+ v[1] = 1
+ return fibo2_aux(n, v)
+
+print(fibo2(5))
